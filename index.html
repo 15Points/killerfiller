@@ -2810,7 +2810,7 @@ function finishGame() {
   G.finished = true; G.busy = false; G.mode = null;
   updateVisibility(); renderAll();
   const s = G.s, w = s.winners || [];
-  if (G.online) { const mp = G.online.mySeat; if (w.length > 1 && w.includes(mp)) SFX.tie(); else if (w.includes(mp)) SFX.win(); else SFX.lose(); }
+  if (G.online) { const mp = G.online.mySeat; if (w.length > 1 && w.includes(mp)) SFX.tie(); else if (w.includes(mp)) SFX.win(); else SFX.lose(); G.online.saved = olSaveResult(); }
   else if (G.humanCount === 1) { const hp = G.humans.indexOf(true); if (w.length > 1 && w.includes(hp)) SFX.tie(); else if (w.includes(hp)) SFX.win(); else SFX.lose(); } else SFX.win();
   if (G.humanCount === 1 && !G.assisted && !G.online) {
     const hp = G.humans.indexOf(true), won = w.length === 1 && w[0] === hp, lost = !w.includes(hp);
@@ -2847,9 +2847,10 @@ function showResult() {
   else why = ', no tiles left to reach';
   const sub = w.length > 1 ? `Tied on ${sorted[0]} points${why}.` : `${mis ? 'Fewest wins: ' : ''}${sorted[0]} to ${sorted[1]} points${why}.`;
   const paid = s.sealCnt ? G.names.map((n, q) => s.sealCnt[q] > 0 ? `${n} ${s.sealCnt[q]}` : '').filter(Boolean).join(', ') : '';
-  overlay(`<h3>${resultTitle()}${w.length === 1 ? '!' : '.'}</h3><p class="sub num">${sub}</p>${paid ? `<p class="sub num">Sealed tiles added at the end: ${paid}.</p>` : ''}<div class="final">${rows}</div>` +
+  overlay(`<h3>${resultTitle()}${w.length === 1 ? '!' : '.'}</h3><p class="sub num">${sub}</p>${paid ? `<p class="sub num">Sealed tiles added at the end: ${paid}.</p>` : ''}${G.online ? '<p class="sub num" id="rRec" hidden></p>' : ''}<div class="final">${rows}</div>` +
     `<div class="btns"><button class="btn ink" id="rRe" type="button">Rematch</button>${G.daily ? '' : '<button class="btn" id="rNew" type="button">New board</button>'}<button class="btn" id="rView" type="button">View board</button><button class="btn" id="rMenu" type="button">${G.online ? 'Leave' : 'Setup'}</button></div>`);
   if (G.online) {
+    olShowRecord();
     $('#rRe').onclick = () => { $('#rRe').disabled = true; olBegin('rematch'); };
     $('#rNew').onclick = () => { $('#rNew').disabled = true; olBegin('new'); };
   } else {
@@ -2953,6 +2954,11 @@ const FB_VERSION = '10.12.2';
     be.on(path, cb, onError)       -> unsubscribe function; cb(value|null) runs once at first and after every change
     be.hold(path, value)           -> Promise: writes value now and removes it again when this client disconnects
     be.onConnected(cb)             -> unsubscribe function; cb(true|false) when the connection comes and goes
+    be.account()                   -> { uid, google, name, email } of the signed-in player (google: a Google account is linked)
+    be.signInGoogle(readOld)       -> Promise { switched, uid, old }. Links Google to this device's guest account (same uid, nothing is lost).
+                                      If that Google account already exists, signs in to it instead (switched: true, new uid); readOld(oldUid)
+                                      runs just before the switch so the guest's records can be carried over (its result is returned as old).
+    be.signOut()                   -> Promise; the next start of the page makes a fresh guest
 */
 function netConfig() {
   const c = FIREBASE_CONFIG || LS.get('hexfill.fbcfg', null);
@@ -2985,6 +2991,9 @@ function netError(e) {
   if (/Can't determine Firebase Database URL|databaseURL/i.test(both)) return 'The database address is missing. Create the Realtime Database first, then copy the web app settings again (they must contain databaseURL).';
   if (/permission[_ -]?denied/i.test(both)) return 'The database refused the request. Paste the rules from the setup guide into Realtime Database, Rules, and publish them.';
   if (/Failed to resolve module|Importing a module script failed|error loading dynamically|dynamically imported module/i.test(both)) return 'The Firebase library could not be loaded. Check the internet connection and any content blocker.';
+  if (/popup-blocked/i.test(both)) return 'The sign-in window was blocked. Allow pop-ups for this site and try again.';
+  if (/popup-closed-by-user|cancelled-popup-request|user-cancelled|redirect-cancelled/i.test(both)) return 'Sign-in was cancelled.';
+  if (/unauthorized-domain/i.test(both)) return 'This web address is not allowed for sign-in yet. In Firebase open Authentication, Settings, Authorized domains, and add ' + location.hostname + '.';
   if (/network-request-failed|network|offline|unavailable|failed to fetch|timed? ?out/i.test(both)) return 'No connection to Firebase. Check the internet connection.';
   return msg || 'Something went wrong.';
 }
@@ -2998,8 +3007,27 @@ async function makeFirebase(cfg) {
   if (!user) user = (await authM.signInAnonymously(auth)).user;
   const db = dbM.getDatabase(app), ref = p => dbM.ref(db, p);
   const clean = v => (v === undefined || v === null) ? null : JSON.parse(JSON.stringify(v));
+  const acct = () => {
+    const u = auth.currentUser, g = u && u.providerData.find(x => x.providerId === 'google.com');
+    return { uid: u ? u.uid : '', google: !!g, name: g ? (g.displayName || u.displayName || '') : '', email: g ? (g.email || '') : '' };
+  };
   return {
-    kind: 'firebase', uid: user.uid,
+    kind: 'firebase', get uid() { return auth.currentUser ? auth.currentUser.uid : user.uid; },
+    account: acct,
+    async signInGoogle(readOld) {              // call straight from a tap: the browser only opens the sign-in window for a direct click
+      const provider = new authM.GoogleAuthProvider(), cur = auth.currentUser, before = cur.uid;
+      try {
+        if (cur.isAnonymous) await authM.linkWithPopup(cur, provider); else await authM.signInWithPopup(auth, provider);
+        return { switched: false, uid: auth.currentUser.uid, old: null };
+      } catch (e) {
+        const cred = /credential-already-in-use|email-already-in-use/.test(String((e && e.code) || '')) ? authM.GoogleAuthProvider.credentialFromError(e) : null;
+        if (!cred) throw e;
+        let old = null; try { old = readOld ? await readOld(before) : null; } catch (x) { old = null; }
+        await authM.signInWithCredential(auth, cred);
+        return { switched: auth.currentUser.uid !== before, uid: auth.currentUser.uid, old };
+      }
+    },
+    signOut: () => authM.signOut(auth),
     get: async p => (await dbM.get(ref(p))).val(),
     set: (p, v) => dbM.set(ref(p), clean(v)),
     on: (p, cb, onErr) => dbM.onValue(ref(p), snap => cb(snap.val()), e => { if (onErr) onErr(e); }),
@@ -3255,9 +3283,11 @@ function renderHome(msg) {
   h += `<div class="sec"><h2>Your name</h2><div class="card"><div class="field"><input id="olName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Name your friends will see" value="${esc(LS.get(NAME_KEY, ''))}" aria-label="Your name"></div></div></div>`;
   h += `<div class="sec"><h2>Host a game</h2><div class="card"><p class="muted" style="margin:0">Uses the board and rules from the setup screen. Seats: ${esc(seatsTxt)}. Human seats are for friends; you can swap any seat for a computer in the lobby.</p><div class="modes">${cfgChips(cfg)}</div><button class="btn ink big" id="olCreate" type="button"${ready ? '' : ' disabled'}>Create room</button></div></div>`;
   h += `<div class="sec"><h2>Join a game</h2><div class="card"><div class="field"><input id="olCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code, 5 letters" aria-label="Room code"><button class="btn ink" id="olJoin" type="button"${ready ? '' : ' disabled'}>Join</button></div>${saved && saved.code ? `<div class="row"><span class="lab">Your last room<small>${esc(saved.code)}</small></span><button class="btn" id="olRejoin" type="button"${ready ? '' : ' disabled'}>Rejoin</button></div>` : ''}</div></div>`;
+  if (ready) h += `<div class="sec"><h2>Account and records</h2><div class="card" id="olAcct"><p class="muted" style="margin:0">Checking your account…</p></div></div>`;
   if (ready) h += `<div class="row" style="margin-top:18px"><button class="btn" id="olDiag" type="button">Test connection</button>${!FIREBASE_CONFIG && LS.get('hexfill.fbcfg', null) ? '<button class="btn" id="olCfgClear" type="button">Change Firebase settings</button>' : ''}</div>`;
-  box.innerHTML = h;
+  box._sub = null; box.innerHTML = h;
   const name = $('#olName'), code = $('#olCode'), say = t => { $('#olMsg').textContent = t || ''; };
+  if (ready) olAcctFill(say, () => renderHome());
   name.addEventListener('input', () => LS.set(NAME_KEY, cleanName(name.value)));
   const run = async fn => {
     box.classList.add('busy'); say('Connecting…');
@@ -3336,6 +3366,7 @@ function olBack() {
     } else olLeaveLobby();
     return;
   }
+  if ($('#olBody')._sub) { renderHome(); return; }                  // from Records back to the online start screen
   $('#online').hidden = true; $('#setup').hidden = false; renderSetup(); olRefreshEntry();
 }
 function olRefreshEntry() {
@@ -3504,6 +3535,123 @@ function olShowCode() {
   const inp = $('#codeOut'); inp.focus(); inp.select();
   $('#codeCopy').onclick = () => olCopy(inp.value, 'Link copied');
   $('#codeClose').onclick = closeOverlay;
+}
+
+/* ---------- account (Google sign-in) and records ---------- */
+/*
+  Every device starts as a guest (Firebase anonymous sign-in). "Sign in with Google" links a Google account to that guest, so the id stays the same.
+  On a second device the same Google account is signed in to instead (the id of the first device), and the guest's records are carried over.
+  A finished online game leaves one small record under the player's own id: results/<id>/<ROOM>_<game number>. It is written once
+  (the rules refuse a second write), so a game is never counted twice, and only its owner can read it.
+*/
+const googleError = e => /operation-not-allowed/i.test(String((e && e.code) || '') + ' ' + String((e && e.message) || '')) ? 'Google sign-in is switched off. In Firebase open Authentication, Sign-in method, Google, and enable it.' : netError(e);
+const lst = (v, n) => arr(v, n, null).filter(x => x != null);
+
+function olSaveResult() {
+  const o = G && G.online;
+  if (!o || !G.s.over || !netBackend || !(o.mySeat >= 0)) return Promise.resolve(false);
+  const s = G.s, be = netBackend, path = `results/${o.uid}/${o.code}_${o.n}`;
+  const rec = { room: o.code, n: o.n, t: Date.now(), seat: o.mySeat, uids: arr(o.uids, s.P, ''), names: arr(o.names, s.P, '').map(cleanName), score: Array.from(s.score), win: Array.from(s.winners), misere: !!s.misere };
+  return (async () => {
+    try { if (await be.get(path)) return true; await be.set(path, rec); return true; }       // already there (a reload after the game) is fine
+    catch (e) { return false; }
+  })();
+}
+
+// Wins, draws and losses over all saved games, and head to head against each person you played: who finished ahead in the games you both played.
+function olTally(map) {
+  const all = toObj(map), recs = Object.keys(all).map(k => all[k]).filter(r => r && typeof r === 'object' && r.score && r.win && Number.isInteger(r.seat))
+    .sort((a, b) => (b.t || 0) - (a.t || 0));
+  const total = { g: 0, w: 0, d: 0, l: 0 }, opp = new Map();
+  for (const r of recs) {
+    const me = r.seat, uids = arr(r.uids, 4, ''), names = arr(r.names, 4, ''), score = arr(r.score, 4, -1), win = lst(r.win, 4);
+    if (me < 0 || me > 3 || score[me] < 0) continue;
+    total.g++;
+    if (win.includes(me)) { if (win.length > 1) total.d++; else total.w++; } else total.l++;
+    for (let q = 0; q < 4; q++) {
+      if (q === me || !uids[q] || score[q] < 0) continue;
+      let o = opp.get(uids[q]);
+      if (!o) { o = { uid: uids[q], name: cleanName(names[q]) || 'Player', g: 0, w: 0, d: 0, l: 0, last: r.t || 0 }; opp.set(o.uid, o); }   // newest game first: the newest name and date
+      o.g++;
+      const diff = r.misere ? score[q] - score[me] : score[me] - score[q];
+      if (diff > 0) o.w++; else if (diff < 0) o.l++; else o.d++;
+    }
+  }
+  return { total, opp: Array.from(opp.values()).sort((a, b) => b.g - a.g || b.last - a.last) };
+}
+const h2h = o => `${o.w} – ${o.l}${o.d ? ` · ${o.d} drawn` : ''}`;
+
+// A line for the end-of-game sheet: your record against the people you just played.
+async function olRecordLine(g) {
+  const o = g.online, t = olTally(await netBackend.get('results/' + o.uid));
+  const others = Array.from(new Set(o.uids.filter(u => u && u !== o.uid)));
+  const parts = others.map(u => t.opp.find(x => x.uid === u)).filter(Boolean).map(e => `You ${e.w} – ${e.l} ${e.name}${e.d ? ` (${e.d} drawn)` : ''}`);
+  return parts.length ? 'Record: ' + parts.join(' · ') : '';
+}
+function olShowRecord() {
+  const g = G; if (!g || !g.online) return;
+  (g.online.saved || Promise.resolve(false)).then(ok => ok ? olRecordLine(g) : '').then(txt => {
+    const e = $('#rRec'); if (G === g && e && txt) { e.textContent = txt; e.hidden = false; }
+  }).catch(() => {});
+}
+
+// The account card. Works on the online start screen and on the Records screen; refresh() redraws the screen it sits on.
+function olAcctFill(say, refresh) {
+  const card = $('#olAcct'); if (!card) return;
+  const draw = be => {
+    if (!document.body.contains(card)) return;
+    const acc = be ? be.account() : null;
+    let h = '';
+    if (!acc) h = '<p class="muted" style="margin:0">Your account shows here once you are connected.</p>';
+    else if (acc.google) h = `<p style="margin:0"><b>Signed in with Google</b> as ${esc(acc.name || acc.email || 'your account')}</p><p class="muted" style="margin:0">Your records follow you to any device where you sign in.</p>`;
+    else h = '<p class="muted" style="margin:0">You are playing as a guest. Your records belong to this browser. Sign in with Google to keep them when you change device or clear your browser data.</p>';
+    h += '<div class="row" style="justify-content:flex-start">' + (acc && !acc.google ? '<button class="btn ink" id="olGoogle" type="button">Sign in with Google</button>' : '')
+      + (acc && acc.google ? '<button class="btn" id="olSignOut" type="button">Sign out</button>' : '') + ($('#olBody')._sub === 'records' ? '' : '<button class="btn" id="olRecBtn" type="button">Records</button>') + '</div>';
+    card.innerHTML = h;
+    if ($('#olGoogle')) $('#olGoogle').onclick = () => olSignIn(say, refresh);          // straight from the tap: the browser only opens the window for a real click
+    if ($('#olSignOut')) $('#olSignOut').onclick = () => olSignOutAsk(say);
+    if ($('#olRecBtn')) $('#olRecBtn').onclick = renderRecords;
+  };
+  if (netBackend) draw(netBackend); else netInit().then(draw, () => draw(null));
+}
+function olSignIn(say, refresh) {
+  const be = netBackend; if (!be) return;
+  let p; try { p = be.signInGoogle(uid => be.get('results/' + uid)); } catch (e) { p = Promise.reject(e); }
+  say('Opening Google…'); $('#olGoogle').disabled = true;
+  p.then(async r => {
+    if (r.switched && r.old) await Promise.all(Object.keys(toObj(r.old)).map(k => be.set(`results/${r.uid}/${k}`, r.old[k]).catch(() => {})));   // carry the guest's records over
+    const acc = be.account();
+    if (!cleanName(LS.get(NAME_KEY, '')) && acc.name) LS.set(NAME_KEY, cleanName(String(acc.name).split(' ')[0]));
+    if (r.switched) { LS.set(ROOM_KEY, null); toast('Signed in. Loading your account…'); setTimeout(() => location.reload(), 600); return; }
+    refresh(); setTimeout(() => { const m = $('#olMsg'); if (m) m.textContent = 'Signed in as ' + (acc.name || acc.email) + '.'; }, 0);
+  }).catch(e => { say(googleError(e)); if ($('#olGoogle')) $('#olGoogle').disabled = false; });
+}
+function olSignOutAsk(say) {
+  overlay(`<h3>Sign out?</h3><p class="sub">This device becomes a new guest. Your records stay with your Google account, and come back when you sign in again.</p><div class="btns"><button class="btn ink" id="soOk" type="button">Sign out</button><button class="btn" id="soNo" type="button">Cancel</button></div>`);
+  $('#soNo').onclick = closeOverlay;
+  $('#soOk').onclick = () => {
+    $('#soOk').disabled = true;
+    netBackend.signOut().then(() => { LS.set(ROOM_KEY, null); netReset(); location.reload(); }, e => { closeOverlay(); say(netError(e)); });
+  };
+}
+
+async function renderRecords() {
+  const box = $('#olBody'); box._sub = 'records';
+  $('#olTitle').textContent = 'Records';
+  box.innerHTML = '<p class="msg" id="olMsg" role="status"></p><p class="muted">Loading your records…</p>';
+  const say = t => { const m = $('#olMsg'); if (m) m.textContent = t || ''; };
+  let be, data;
+  try { be = await netInit(); data = await be.get('results/' + be.uid); }
+  catch (e) { if (box._sub === 'records') box.innerHTML = `<p class="msg" id="olMsg">${esc(netError(e))}</p>`; return; }
+  if (box._sub !== 'records') return;
+  const t = olTally(data), T = t.total, st = LS.get('hexfill.stats', {});
+  const cpu = ['Easy', 'Medium', 'Hard'].filter(n => st[n]).map(n => `<div class="seat"><span class="nm">${n}</span><span class="tag num">${st[n][0]} – ${st[n][1]}</span></div>`).join('');
+  box.innerHTML = `<p class="msg" id="olMsg" role="status"></p>
+    <div class="sec"><h2>Online games</h2><div class="card">${T.g ? `<div class="modes"><span>${T.g} played</span><span>${T.w} won</span><span>${T.d} drawn</span><span>${T.l} lost</span></div>` : '<p class="muted" style="margin:0">No online games yet. Finish a game with a friend and it is saved here.</p>'}</div></div>
+    ${t.opp.length ? `<div class="sec"><h2>Against each player</h2><div class="card"><div class="seats">${t.opp.map(o => `<div class="seat"><span class="nm">${esc(o.name)}</span><span class="tag num">${h2h(o)}</span></div>`).join('')}</div><p class="muted" style="margin:0">Your wins – their wins, from the games you both played: who finished ahead.</p></div></div>` : ''}
+    ${cpu ? `<div class="sec"><h2>Against the computer (this device)</h2><div class="card"><div class="seats">${cpu}</div><p class="muted" style="margin:0">Wins – losses in single-player games.</p></div></div>` : ''}
+    <div class="sec"><h2>Account</h2><div class="card" id="olAcct"></div></div>`;
+  olAcctFill(say, renderRecords);
 }
 
 setInterval(() => {
