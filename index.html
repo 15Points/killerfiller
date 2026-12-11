@@ -965,6 +965,44 @@ function hasFrontier(s) {
   return false;
 }
 
+/* A settled game. When every free tile left sits in a stretch that at most one player touches (a pocket reserved for one player,
+   or one nobody reaches), nobody can win or lose anything by playing on: the pockets are paid out and the game ends. It only
+   applies where pockets pay out at the end (no move limit, not the end-when-stuck mode), and not while a Bomb could still blow a
+   wall open, or a Swap could still take over land (see powersCanChange). */
+function hasContested(s) {
+  const N = s.N, own = s.own, kind = s.kind, nbr = s.nbr, st = ++SEAL_STAMP;
+  for (let i0 = 0; i0 < N; i0++) {
+    if (own[i0] !== -1 || kind[i0] === 1 || SEAL_SEEN[i0] === st) continue;
+    let n = 0, who = -1;
+    SEAL_SEEN[i0] = st; SEAL_Q[n++] = i0;
+    for (let h = 0; h < n; h++) {
+      const nb = nbr[SEAL_Q[h]];
+      for (let b = 0; b < nb.length; b++) {
+        const j = nb[b], o = own[j];
+        if (o >= 0) { if (who < 0) who = o; else if (who !== o) return true; }
+        else if (kind[j] !== 1 && SEAL_SEEN[j] !== st) { SEAL_SEEN[j] = st; SEAL_Q[n++] = j; }
+      }
+    }
+  }
+  return false;
+}
+// Powers that could still change who owns what: a Bomb (opens walls, so a reserved pocket could be joined to somebody else's land)
+// and a Swap (takes over an adjacent opponent's land). Either one, in a hand or lying on a free tile, keeps the game open.
+function powersCanChange(s) {
+  for (let p = 0; p < s.P; p++) if (s.inv[p * 4 + 2] > 0) return true;                       // a Swap in a hand
+  let walls = false, bomb = false;
+  for (let p = 0; p < s.P; p++) if (s.inv[p * 4] > 0) { bomb = true; break; }
+  for (let i = 0; i < s.N; i++) {
+    const k = s.kind[i];
+    if (k === 1) walls = true;
+    if (s.own[i] === -1 && k !== 1) { const it = s.item[i]; if (it === ITEM.SWAP) return true; if (it === ITEM.BOMB) bomb = true; }
+  }
+  return bomb && walls;
+}
+let SETTLE_RULE = true;                   // switched off only by tests that compare the outcome with playing on
+function setSettleRule(on) { SETTLE_RULE = !!on; }
+function isSettled(s) { return SETTLE_RULE && !s.limit && !s.stuckEnds && s.unowned > 0 && !hasContested(s) && !powersCanChange(s); }
+
 function movesSpent(s) {
   if (!s.limit || s.extra || s.free) return false;
   for (let p = 0; p < s.P; p++) if (s.left[p] > 0) return false;
@@ -979,6 +1017,7 @@ function checkEnd(s, full, trace) {
   if (!s.over && movesSpent(s)) s.over = true;
   if (!s.over && s.stuckEnds && full !== false) for (let p = 0; p < s.P; p++) if (!touchesFree(s, p)) { s.over = true; break; }
   if (!s.over && full !== false && !hasFrontier(s)) s.over = true;
+  if (!s.over && full !== false && isSettled(s)) s.over = true;
   if (s.over) {
     settlePockets(s, trace);              // reserved pockets pay out now (not in games with a move limit)
     s.winners = [];
@@ -1259,7 +1298,7 @@ function hintColor(s) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { buildBoard, generate, cloneState, flood, legal, captureMask, touchesFree, scanPockets, settlePockets, POCKET_PTS, POCKET_TILES, playColor, checkEnd, hasFrontier, applyPower, useBomb, bombArea, bombUseful, canUse, chooseColor, choosePower, hintColor, evalState, AI, ITEM, SIZES, SQ3, hashStr, mulberry32 };
+  module.exports = { buildBoard, generate, cloneState, flood, legal, captureMask, touchesFree, scanPockets, settlePockets, POCKET_PTS, POCKET_TILES, playColor, checkEnd, hasFrontier, hasContested, isSettled, setSettleRule, applyPower, useBomb, bombArea, bombUseful, canUse, chooseColor, choosePower, hintColor, evalState, AI, ITEM, SIZES, SQ3, hashStr, mulberry32 };
 }
 
 </script>
@@ -1563,9 +1602,13 @@ if (!LOOKS[LOOK]) LOOK = 'classic';
 const SPRITES = new Map();
 let LOOKDARK = false;
 const BASE_NAMES = PAL_NAMES.slice();
-function applyNames() { (LOOKS[LOOK].names || BASE_NAMES).forEach((n, i) => { PAL_NAMES[i] = n; }); }
-applyNames();
-LOOKS[LOOK].pal.forEach((h, i) => { PAL[i] = h; PAL_RGB[i] = hexToRgb(h); });   // palette of the saved look, before anything is built
+// Which look supplies the colours. Normally the player's own look. In an online game every player sees the colours of the look
+// the game was started with (PAL_LOOK), so "green" is green on every screen; the shading and shapes still follow each player's own look.
+let PAL_LOOK = null;
+function palLook() { return PAL_LOOK && LOOKS[PAL_LOOK] ? PAL_LOOK : LOOK; }
+function applyNames() { (LOOKS[palLook()].names || BASE_NAMES).forEach((n, i) => { PAL_NAMES[i] = n; }); }
+function applyPalette() { LOOKS[palLook()].pal.forEach((h, i) => { PAL[i] = h; PAL_RGB[i] = hexToRgb(h); }); applyNames(); }
+applyPalette();   // palette of the saved look, before anything is built
 
 function hexToRgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 function mixRgb(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
@@ -1846,13 +1889,20 @@ function resolveLook() {
 function applyLook(id) {
   LOOK = LOOKS[id] ? id : 'classic';
   LS.set('hexfill.look', LOOK);
-  LOOKS[LOOK].pal.forEach((h, i) => { PAL[i] = h; PAL_RGB[i] = hexToRgb(h); });
-  applyNames();
+  applyPalette();
   SPRITES.clear(); L.shKey = null;
   readTheme();
   renderLogo();
   if (G) { buildPalette(); layoutBoard(); renderAll(); requestDraw(); }
   renderLooks();
+}
+// Online games use the colours of the look the game was started with (id of a look, or null for the player's own look).
+function setRoomPalette(id) {
+  const next = id && LOOKS[id] ? id : null;
+  if (next === PAL_LOOK) return;
+  PAL_LOOK = next;
+  applyPalette();
+  SPRITES.clear(); L.shKey = null;
 }
 function cycleLook() {
   const next = LOOK_ORDER[(LOOK_ORDER.indexOf(LOOK) + 1) % LOOK_ORDER.length];
@@ -2337,7 +2387,8 @@ function startGame(cfg, opts) {
   if (G) { clearTimers(); if (G.online && G.online.unsub) { G.online.unsub(); G.online.unsub = null; } }
   cfg = normalizeCfg(Object.assign({}, cfg));
   const gen = generate(cfg);
-  const ol = (opts && opts.online) || null;      // an online game: { code, n, uid, uids, names }
+  const ol = (opts && opts.online) || null;      // an online game: { code, n, uid, uids, names, pal }
+  setRoomPalette(ol ? ol.pal : null);            // everyone in an online game sees the same colours
   // the next game started from the setup screen gets a fresh board, unless the player chose a seed on purpose (Rematch replays this one)
   if (!(opts && opts.daily) && !ol && !CFG.seedKeep) { CFG.seed = randomSeed(); LS.set('hexfill.cfg2', CFG); }
   const slots = cfg.slots.slice(0, cfg.players);
@@ -2354,7 +2405,7 @@ function startGame(cfg, opts) {
     explored: slots.map(() => new Uint8Array(gen.state.N)), viewer: ol ? Math.max(0, mySeat) : Math.max(0, humans.indexOf(true)),
     curtain: false, hintC: null, timers: [], msg: '', tip: '', lastHuman: -1,
     tmLeft: (cfg.timer | 0) * 1000, tmAt: performance.now(),
-    online: ol ? { code: ol.code, n: ol.n, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '' } : null
+    online: ol ? { code: ol.code, n: ol.n, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '' } : null
   };
   document.body.dataset.tile = G.board.sq ? 'sq' : 'hex';
   document.body.classList.toggle('online', !!ol);
@@ -2812,8 +2863,8 @@ function leaveGame() {
   if (G) clearTimers();
   const online = !!(G && G.online);
   if (online) olLeaveRoom(!G.s.over);        // an unfinished game keeps the seat, so "Rejoin" works later
-  closeOverlay(); G = null; document.body.classList.remove('online');
-  $('#game').hidden = true; $('#setup').hidden = false; renderSetup();
+  closeOverlay(); G = null; document.body.classList.remove('online'); setRoomPalette(null);
+  $('#game').hidden = true; $('#setup').hidden = false; renderSetup(); renderLooks();
   if (online) olRefreshEntry();
 }
 function askLeave() {
@@ -3123,7 +3174,7 @@ function olGone(msg) {
   if (G) clearTimers();
   olDetach();
   LS.set(ROOM_KEY, null);
-  if (hadGame) { closeOverlay(); G = null; document.body.classList.remove('online'); $('#game').hidden = true; }
+  if (hadGame) { closeOverlay(); G = null; document.body.classList.remove('online'); setRoomPalette(null); $('#game').hidden = true; }
   $('#setup').hidden = true; $('#online').hidden = false;
   renderOnline(msg);
 }
@@ -3154,7 +3205,7 @@ function olOnGame(v) {
   if (cfg.slots.slice(0, cfg.players).some((x, p) => x === 'H' && !uids[p])) { olGone('The game settings in this room are broken.'); return; }
   closeOverlay();
   $('#online').hidden = true;
-  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, names } });
+  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, names, pal: typeof v.pal === 'string' ? v.pal : null } });
 }
 // kind: 'start' (from the lobby), 'rematch' (same board) or 'new' (new board)
 async function olBegin(kind) {
@@ -3175,7 +3226,7 @@ async function olBegin(kind) {
     cfg = Object.assign({}, G.cfg); uids = G.online.uids.slice(); names = G.online.names.slice(); n = G.online.n + 1;
     if (kind === 'new') cfg.seed = randomSeed();
   }
-  const rec = { n, code: encodeCode(cfg), uids, names, by: me.uid, t: Date.now() };
+  const rec = { n, code: encodeCode(cfg), uids, names, by: me.uid, t: Date.now(), pal: kind === 'start' ? LOOK : ((G && G.online && G.online.pal) || LOOK) };   // pal: whose colours the whole room uses
   try { await me.be.set(`rooms/${me.code}/game`, rec); }
   catch (e) { toast(isDenied(e) ? 'Someone just started the next game.' : netError(e)); }
 }
