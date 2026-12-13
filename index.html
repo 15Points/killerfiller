@@ -133,6 +133,11 @@ details.how summary { font-weight: 700; cursor: pointer; }
 #boardwrap { grid-area: board; position: relative; min-height: 220px; background: var(--board); border-radius: 18px; overflow: hidden; touch-action: manipulation; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .curtain, .sheet-back { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); text-align: center; z-index: 5; }
+.starter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: 700 18px var(--display); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.22); pointer-events: none; animation: starterIn .22s ease-out; }
+.starter[hidden] { display: none; }
+.starter .dot { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px var(--on-ink); flex: none; }
+@keyframes starterIn { from { opacity: 0; transform: translate(-50%, -40%); } }
+@media (prefers-reduced-motion: reduce) { .starter { animation: none; } }
 .curtain .box { display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .curtain h3 { font: 700 20px var(--display); margin: 0; }
 #ctrl { grid-area: ctrl; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -411,6 +416,7 @@ body.online #btnUndo, body.online #btnHint { display: none; }
   <div id="scorebox"><div class="chips" id="chips"></div><div class="modes" id="modes" hidden></div><div class="share" id="share" aria-hidden="true"></div></div>
   <div id="boardwrap">
     <canvas id="cv" aria-label="Game board"></canvas>
+    <div class="starter" id="starter" hidden><span class="dot"></span><b id="starterT"></b></div>
     <div class="curtain" id="curtain" hidden><div class="box"><h3 id="curtainT">Pass the device</h3><button class="btn ink big" id="btnReady" type="button" style="width:auto">Ready</button></div></div>
   </div>
   <div id="ctrl">
@@ -2401,11 +2407,44 @@ let G = null;
 function later(fn, ms) { const id = setTimeout(() => { if (G) fn(); }, ms); G.timers.push(id); return id; }
 function clearTimers() { if (G) { G.timers.forEach(clearTimeout); G.timers = []; } }
 
+/* ---------- who moves first ----------
+   Moving first is a real advantage, so it changes hands. Offline: a random seat for the first game on this device, then the
+   next seat in turn order every game (stored under hexfill.first). The daily board always lets the player begin.
+   Online the seat order in the game record decides: seat 1 moves first, and olBegin picks a random order for a room's first
+   game and rotates it by one seat for every rematch or new board, so all devices agree and older pages replay games unchanged.
+   Tests that rely on seat 1 starting set window.__KF_FIXED_START. */
+const FIRST_KEY = 'hexfill.first';
+function fixedStart() { return !!window.__KF_FIXED_START; }
+function nextStarter(P) {
+  if (fixedStart()) return 0;
+  const last = LS.get(FIRST_KEY, null);
+  const p = Number.isInteger(last) && last >= 0 ? (last + 1) % P : Math.floor(Math.random() * P);
+  LS.set(FIRST_KEY, p);
+  return p;
+}
+// At the start of every game a short banner says who begins (the status line says it too).
+function maybeShowStarter() {
+  if (!G || G.starterShown || G.s.over || G.s.moves > 0 || G.s.used) return;
+  if (G.online && !G.online.live) return;                // online: wait until the move log has loaded (a game in progress shows none)
+  G.starterShown = true;
+  const p = G.s.turn, text = G.local[p] && (G.humanCount === 1 || G.online) ? 'You begin' : `${G.names[p]} begins`;
+  G.msg = text + '.';
+  const b = $('#starter');
+  $('#starterT').textContent = text;
+  b.querySelector('.dot').style.background = PAL[G.s.pcol[p]];
+  b.hidden = false;
+  later(hideStarter, 1800);
+}
+function hideStarter() { const b = $('#starter'); if (b) b.hidden = true; }
+// the computer waits a moment before its very first move, so the banner can be read
+function firstMoveHold() { return G && G.starterShown && G.s.moves === 0 ? 1200 : 0; }
+
 function startGame(cfg, opts) {
   if (G) { clearTimers(); if (G.online && G.online.unsub) { G.online.unsub(); G.online.unsub = null; } }
   cfg = normalizeCfg(Object.assign({}, cfg));
   const gen = generate(cfg);
   const ol = (opts && opts.online) || null;      // an online game: { code, n, uid, uids, names, pal }
+  if (!ol && !(opts && opts.daily)) gen.state.turn = nextStarter(cfg.players);   // online and on the daily board seat 1 begins
   setRoomPalette(ol ? ol.pal : null);            // everyone in an online game sees the same colours
   // the next game started from the setup screen gets a fresh board, unless the player chose a seed on purpose (Rematch replays this one)
   if (!(opts && opts.daily) && !ol && !CFG.seedKeep) { CFG.seed = randomSeed(); LS.set('hexfill.cfg2', CFG); }
@@ -2421,13 +2460,13 @@ function startGame(cfg, opts) {
     daily: (opts && opts.daily) || null, busy: false, mode: null, history: [], assisted: false, finished: false,
     anim: new Map(), symbols: LS.get('hexfill.symbols', false), inspect: null, vis: null, fogOn: false,
     explored: slots.map(() => new Uint8Array(gen.state.N)), viewer: ol ? Math.max(0, mySeat) : Math.max(0, humans.indexOf(true)),
-    curtain: false, hintC: null, timers: [], msg: '', tip: '', lastHuman: -1,
+    curtain: false, hintC: null, timers: [], msg: '', tip: '', lastHuman: -1, starterShown: false,
     tmLeft: (cfg.timer | 0) * 1000, tmAt: performance.now(),
-    online: ol ? { code: ol.code, n: ol.n, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '', async: !!ol.async, lastAt: ol.t || 0, done: {}, saved: null } : null
+    online: ol ? { code: ol.code, n: ol.n, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), orig: (ol.orig || ol.uids).slice(), asked: new Set(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '', async: !!ol.async, lastAt: ol.t || 0, done: {}, saved: null } : null
   };
   document.body.dataset.tile = G.board.sq ? 'sq' : 'hex';
   document.body.classList.toggle('online', !!ol);
-  $('#setup').hidden = true; $('#game').hidden = false; $('#overlays').innerHTML = '';
+  $('#setup').hidden = true; $('#game').hidden = false; $('#overlays').innerHTML = ''; hideStarter();
   if ($('#online')) $('#online').hidden = true;
   $('#gtitle').innerHTML = `KillerFiller<small>${shapeLabel(cfg)}${cfg.fair && cfg.players === 2 ? ' · fair' : ''} · ${ol ? 'room ' + ol.code : cfg.seed}</small>`;
   $('#btnSym').setAttribute('aria-pressed', String(G.symbols));
@@ -2444,6 +2483,7 @@ function beginMove() {
   if (s.over) { finishGame(); return; }
   const p = s.turn;
   G.busy = false; G.tip = '';
+  maybeShowStarter();
   if (G.local[p]) {
     G.viewer = p;
     if (G.cfg.fog && G.humanCount > 1 && G.lastHuman !== p && !G.online) {
@@ -2741,6 +2781,7 @@ function commitColor(c, prefix) {
   const s = G.s, p = s.turn, snap = snapView(), trace = [];
   const pre = { score: s.score[p], inv: Array.from(s.inv.slice(p * 4, p * 4 + 4)), pockets: pocketTilesNow() };
   const gained = playColor(s, c, trace);
+  hideStarter();
   startAnim(snap, trace);
   if (G.local[p]) SFX.pick(c); else SFX.opp(c);
   SFX.claim(s.lastCount, !!G.local[p]);
@@ -2754,6 +2795,7 @@ function doPower(a) {
   const s = G.s, p = s.turn, snap = snapView(), trace = [];
   const pre = { score: s.score[p], inv: Array.from(s.inv.slice(p * 4, p * 4 + 4)) };
   applyPower(s, a, trace);
+  hideStarter();
   startAnim(snap, trace);
   SFX.power(a.type);
   const name = POWER_INFO.find(x => x.key === a.type).name.toLowerCase();
@@ -2800,7 +2842,7 @@ function aiMove() {
       if (a) { doPower(a); if (s.over) { later(finishGame, G.animMs + 300); return; } later(aiMove, G.animMs + 520); return; }
     }
     commitColor(chooseColor(s, lv));
-  }, (LOOKS[LOOK].anim || {}).group && !REDUCED ? 220 : 420);
+  }, ((LOOKS[LOOK].anim || {}).group && !REDUCED ? 220 : 420) + firstMoveHold());
 }
 
 /* ---------- undo, hint ---------- */
@@ -2971,6 +3013,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
+const BUILD_ID = '142c247483d8'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -3127,6 +3170,65 @@ const randRoom = () => Array.from({ length: 5 }, () => ROOM_LETTERS[Math.floor(M
 const AI_LEVELS = ['E', 'M', 'D'];
 
 let OL = null;   // the room this device is in
+
+/* ---------- versions and agreement ----------
+   OL_V is the version of the game rules and of the move log this build plays. Every new game records it (game.rv; a game
+   without it counts as 1). A device whose OL_V is lower than a game's rv would play that game by older rules, so it asks for a
+   reload instead of starting it. Whoever changes the rules or adds a kind of move record raises OL_V, and keeps the old
+   behaviour for games with a lower rv (G.s.rv tells the engine which one it is playing).
+   Every colour or power record carries h, a short hash of the position right after it, as the writer computed it. Each device
+   checks it after applying the record; a different hash means the devices disagree about the game, and the game stops on that
+   device with a clear message instead of carrying on silently. Records without h (from older builds) are not checked. */
+const OL_V = 1;
+function olHash(s) {
+  let h = 2166136261 >>> 0;
+  const mix = v => { v |= 0; h = Math.imul(h ^ (v & 0xffff), 16777619); h = Math.imul(h ^ ((v >>> 16) & 0xffff), 16777619); };
+  for (const a of [s.col, s.own, s.kind, s.val, s.item, s.score, s.inv, s.pcol, s.locked, s.left]) { mix(a.length); for (let i = 0; i < a.length; i++) mix(a[i]); }
+  mix(s.turn); mix(s.stall); mix(s.moves); mix((s.over ? 1 : 0) | (s.used ? 2 : 0) | (s.extra ? 4 : 0) | (s.free ? 8 : 0));
+  return (h >>> 0).toString(36);
+}
+function olAfter(s, rec) { const t = cloneState(s); if (rec.t === 'c') playColor(t, rec.c); else applyPower(t, rec.a); return olHash(t); }
+function olDesync(who) {
+  const O = G && G.online; if (!O || O.desync) return;
+  O.desync = true; clearTimers(); G.busy = true; renderAll();
+  overlay(`<h3>This game is out of sync</h3><p class="sub">This device and ${esc(who || 'another player')} no longer agree about the board, so the game stops here instead of going on wrong. Reload the page to load the game again. If it happens again, one of you is on an older version: both reload.</p><div class="btns"><button class="btn ink" id="syncReload" type="button">Reload</button><button class="btn" id="syncLeave" type="button">Leave the game</button></div>`);
+  $('#syncReload').onclick = () => location.reload();
+  $('#syncLeave').onclick = () => { closeOverlay(); olGone(''); };
+}
+// A page left open for days keeps its old code. The hosted file carries BUILD_ID (set by make_online.js); now and then the page
+// fetches its own address and offers a reload when the file there has a different one.
+let OL_BUILD_T = 0, OL_BUILD_NEW = false;
+async function olCheckBuild(force) {
+  if (!BUILD_ID || OL_BUILD_NEW || !/^https?:$/.test(location.protocol)) return;
+  if (!force && Date.now() - OL_BUILD_T < 600000) return;
+  OL_BUILD_T = Date.now();
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+    const m = /const BUILD_ID = '([0-9a-z]+)'/.exec(await r.text());
+    if (m && m[1] !== BUILD_ID) olNewBuild();
+  } catch (e) { /* offline: try again later */ }
+}
+function olNewBuild() {
+  if (OL_BUILD_NEW) return;
+  OL_BUILD_NEW = true;
+  const t = el('div', { class: 'toast newv', role: 'status' }, 'A new version of KillerFiller is out. <button class="btn sm" id="newvReload" type="button">Reload</button>');
+  t.style.display = 'flex'; t.style.alignItems = 'center'; t.style.gap = '10px';
+  document.body.appendChild(t);
+  $('#newvReload').onclick = () => location.reload();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) olCheckBuild(false); });
+const OL_TYPES = ['c', 'p', 'ai'];                                       // move kinds this version understands
+function olNeedUpdate() {
+  olCheckBuild(true);
+  if (G) clearTimers();
+  overlay(`<h3>A newer version is needed</h3><p class="sub">This game was started with a newer version of KillerFiller. Reload the page to get it, then the game opens.</p><div class="btns"><button class="btn ink" id="updReload" type="button">Reload</button></div>`);
+  $('#updReload').onclick = () => location.reload();
+}
+// A guest who signs in to an existing Google account on another device gets a new id. rooms/<code>/moved/<old id> = { to: <new id> }
+// says so (written once, with a key only the guest could make), and from then on the new id plays the old id's seats.
+function olMoved(moved) { const m = {}; Object.entries(toObj(moved)).forEach(([u, v]) => { if (v && typeof v.to === 'string') m[u] = v.to; }); return m; }
+function olMap(uids, moved) { const m = olMoved(moved); return uids.map(u => (u && m[u]) || u); }
+function olIsHost(me, uid) { const h = me && me.meta && me.meta.host; return !!h && (h === uid || olMoved(me.moved)[h] === uid); }
 function olSeatOf(uid, seats) { seats = seats || OL.seats; for (let p = 0; p < 4; p++) { const s = seats['s' + p]; if (s && s.uid === uid) return p; } return -1; }
 function uniqueName(name, seats) {
   const taken = new Set(Object.keys(seats).map(k => seats[k] && seats[k].name).filter(Boolean));
@@ -3174,7 +3276,7 @@ async function olJoin(code) {
   if (!room || !room.meta) throw new Error('There is no room with that code. Check the letters.');
   const seats = toObj(room.seats), mine = olSeatOf(uid, seats);
   if (room.game) {
-    if (!arr(room.game.uids, 4, '').includes(uid)) throw new Error('That game has already started, and you are not in it.');
+    if (!olMap(arr(room.game.uids, 4, ''), room.moved).includes(uid)) throw new Error('That game has already started, and you are not in it.');
   } else if (mine < 0) {
     const name = olName(); if (!name) throw new Error('Type your name first.');
     const cfg = decodeCode(String(room.meta.code || '')), P = cfg ? cfg.players : 4;
@@ -3192,7 +3294,7 @@ async function olJoin(code) {
   olEnter(be, code);
 }
 function olEnter(be, code) {
-  const me = { be, uid: be.uid, code, meta: null, cfg: null, seats: {}, seatsLoaded: false, present: new Set(), presLoaded: false, absentSince: new Map(), gameN: 0, joined: false, wasConnected: false, unsubs: [] };
+  const me = { be, uid: be.uid, code, moved: {}, movedLoaded: false, gameV: null, meta: null, cfg: null, seats: {}, seatsLoaded: false, present: new Set(), presLoaded: false, absentSince: new Map(), gameN: 0, joined: false, wasConnected: false, unsubs: [] };
   OL = me;
   $('#setup').hidden = true; $('#online').hidden = false;
   const base = `rooms/${code}/`, live = fn => v => { if (OL === me) fn(v); }, fail = e => { if (OL === me) olGone(netError(e)); };
@@ -3212,6 +3314,10 @@ function olEnter(be, code) {
       renderAll(); olTick();
     } else renderOnline();
   }), fail));
+  me.unsubs.push(be.on(base + 'moved', live(v => {
+    me.moved = toObj(v); me.movedLoaded = true;
+    if (G && G.online) olRemap(); else if (me.gameV) olOnGame(me.gameV); else renderOnline();
+  }), () => { me.movedLoaded = true; if (me.gameV) olOnGame(me.gameV); }));
   me.unsubs.push(be.on(base + 'game', live(v => olOnGame(v)), fail));
   me.unsubs.push(be.onConnected(c => {
     if (OL !== me) return;
@@ -3243,7 +3349,7 @@ async function olLeaveLobby() {
   LS.set(ROOM_KEY, null);
   try {
     if (me.meta && me.meta.a) await olIndex(me.be, me.code, false);
-    if (me.meta && me.meta.host === me.uid) await me.be.set('rooms/' + me.code, null);        // the host closes the room
+    if (olIsHost(me, me.uid)) await me.be.set('rooms/' + me.code, null);        // the host closes the room
     else { const p = olSeatOf(me.uid, me.seats); if (p >= 0) await me.be.set(`rooms/${me.code}/seats/s${p}`, { o: 1 }); }
   } catch (e) { /* the room may be gone already */ }
   renderOnline();
@@ -3260,14 +3366,19 @@ function olLeaveRoom(keep) {
 function olOnGame(v) {
   const me = OL;
   if (!v || !Number.isInteger(v.n) || me.gameN === v.n) return;
+  me.gameV = v;
+  if (!me.movedLoaded) return;                                          // who moved to a new id decides which seat is ours
   me.gameN = v.n;
-  const cfg = decodeCode(String(v.code || '')), uids = cfg ? arr(v.uids, cfg.players, '') : [], names = cfg ? arr(v.names, cfg.players, '') : [];
+  const cfg = decodeCode(String(v.code || '')), orig = cfg ? arr(v.uids, cfg.players, '') : [], uids = olMap(orig, me.moved), names = cfg ? arr(v.names, cfg.players, '') : [];
   if (!cfg) { olGone('The game settings in this room could not be read.'); return; }
   if (!uids.includes(me.uid)) { olGone('That game has already started, and you are not in it.'); return; }
   if (cfg.slots.slice(0, cfg.players).some((x, p) => x === 'H' && !uids[p])) { olGone('The game settings in this room are broken.'); return; }
+  const rv = Number.isInteger(v.rv) && v.rv > 0 ? v.rv : 1;
+  if (rv > OL_V) { olNeedUpdate(); return; }
   closeOverlay();
   $('#online').hidden = true;
-  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, names, pal: typeof v.pal === 'string' ? v.pal : null, async: !!(me.meta && me.meta.a), t: Number.isFinite(v.t) ? v.t : 0 } });
+  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, orig, names, pal: typeof v.pal === 'string' ? v.pal : null, async: !!(me.meta && me.meta.a), t: Number.isFinite(v.t) ? v.t : 0 } });
+  G.s.rv = rv;
 }
 // kind: 'start' (from the lobby), 'rematch' (same board) or 'new' (new board)
 async function olBegin(kind) {
@@ -3288,7 +3399,14 @@ async function olBegin(kind) {
     cfg = Object.assign({}, G.cfg); uids = G.online.uids.slice(); names = G.online.names.slice(); n = G.online.n + 1;
     if (kind === 'new') cfg.seed = randomSeed();
   }
-  const rec = { n, code: encodeCode(cfg), uids, names, by: me.uid, t: Date.now(), pal: kind === 'start' ? LOOK : ((G && G.online && G.online.pal) || LOOK) };   // pal: whose colours the whole room uses
+  // Seat 1 moves first. A room's first game gets a random seat order, and every rematch or new board passes the first move on
+  // to the next player by rotating the order one seat. The order is part of the game record, so every device agrees.
+  const P = cfg.players, rot = fixedStart() ? 0 : kind === 'start' ? Math.floor(Math.random() * P) : 1;
+  if (rot) {
+    const turn = a => a.slice(0, P).map((x, p) => a[(p + rot) % P]);
+    uids = turn(uids); names = turn(names); cfg.slots = turn(cfg.slots).concat(cfg.slots.slice(P));
+  }
+  const rec = { n, rv: OL_V, code: encodeCode(cfg), uids, names, by: me.uid, t: Date.now(), pal: kind === 'start' ? LOOK : ((G && G.online && G.online.pal) || LOOK) };   // pal: whose colours the whole room uses
   try { await me.be.set(`rooms/${me.code}/game`, rec); }
   catch (e) { toast(isDenied(e) ? 'Someone just started the next game.' : netError(e)); }
 }
@@ -3350,7 +3468,7 @@ function renderLobby() {
   const me = OL, cfg = me.cfg, box = $('#olBody');
   $('#olTitle').textContent = 'Room ' + me.code;
   if (!cfg || !me.meta) { box.innerHTML = '<p class="muted">Loading the room…</p>'; return; }
-  const isHost = me.meta.host === me.uid;
+  const isHost = olIsHost(me, me.uid);
   const levelSel = (p, cur) => `<select data-seat="${p}" aria-label="Seat ${p + 1}"><option value="o"${cur === 'o' ? ' selected' : ''}>Open for a friend</option>${AI_LEVELS.map(l => `<option value="${l}"${cur === l ? ' selected' : ''}>Computer: ${LEVELS[l]}</option>`).join('')}</select>`;
   let rows = '', humans = 0, open = 0, hostName = 'the host';
   for (let p = 0; p < cfg.players; p++) {
@@ -3358,7 +3476,7 @@ function renderLobby() {
     let body;
     if (s && s.uid) {
       humans++;
-      const mine = s.uid === me.uid, isH = s.uid === me.meta.host, on = !me.presLoaded || mine || me.present.has(s.uid);
+      const mine = s.uid === me.uid, isH = olIsHost(me, s.uid), on = !me.presLoaded || mine || me.present.has(s.uid);
       if (isH) hostName = cleanName(s.name) || hostName;
       body = `<div class="seat"><span class="disc">${p + 1}</span><span class="nm">${esc(cleanName(s.name) || 'Player')}${mine ? ' <i>you</i>' : ''}${isH ? ' <i>host</i>' : ''}</span><span class="dot${on ? '' : ' off'}" title="${on ? 'Here' : 'Away'}"></span>${isHost && !mine ? `<button class="btn sm" data-kick="${p}" type="button">Remove</button>` : ''}</div>`;
     } else if (s && AI_LEVELS.includes(s.ai)) {
@@ -3396,7 +3514,7 @@ function olOpen(opts) {
 function olBack() {
   if (OL) {
     if (OL.meta && OL.meta.a) { olKeepRoom(); return; }
-    if (OL.meta && OL.meta.host === OL.uid) {
+    if (olIsHost(OL, OL.uid)) {
       overlay(`<h3>Close this room?</h3><p class="sub">Friends who already joined will be sent back to the start.</p><div class="btns"><button class="btn ink" id="clOk" type="button">Close room</button><button class="btn" id="clNo" type="button">Keep it</button></div>`);
       $('#clOk').onclick = () => { closeOverlay(); olLeaveLobby(); }; $('#clNo').onclick = closeOverlay;
     } else olLeaveLobby();
@@ -3455,19 +3573,21 @@ function olAbsentLong(p) {
 }
 
 // Is this record a valid move right now? Everybody answers the same, because everybody holds the same position.
-function olAccept(raw) { return olAcceptRaw(raw, G.s, G.humans, G.online.seatUid); }
+function olAccept(raw) { return olAcceptRaw(raw, G.s, G.humans, G.online.seatUid, G.online.orig); }
 // The same check without the screen: s is the position, humans[p] tells whether seat p is still a person, seatUid[p] who that is.
-function olAcceptRaw(raw, s, humans, seatUid) {
+// orig[p] is the id the game record gave seat p; seatUid[p] the id that plays it now (they differ after a guest signed in on another device).
+function olAcceptRaw(raw, s, humans, seatUid, orig) {
   if (!raw || typeof raw !== 'object') return null;
   const by = raw.by, seat = raw.seat;
-  if (!Number.isInteger(seat) || seat < 0 || seat >= s.P || typeof by !== 'string') return null;
-  const inGame = seatUid.includes(by);                                   // the writer must be one of the people in this game
+  if (!Number.isInteger(seat) || seat < 0 || seat >= s.P || typeof by !== 'string' || !by) return null;
+  orig = orig || seatUid;
+  const inGame = seatUid.includes(by) || orig.includes(by);             // the writer must be one of the people in this game
   if (raw.t === 'ai') {                                                  // "let the computer play this seat from now on"
     if (!humans[seat] || !inGame) return null;
     return { t: 'ai', seat };
   }
   if (s.over || seat !== s.turn) return null;
-  if (humans[seat]) { if (by !== seatUid[seat] && !(raw.px === 1 && inGame)) return null; }
+  if (humans[seat]) { if (by !== seatUid[seat] && by !== orig[seat] && !(raw.px === 1 && inGame)) return null; }
   else if (!inGame) return null;
   if (raw.t === 'c') {
     if (!Number.isInteger(raw.c) || !legal(s, seat).includes(raw.c)) return null;
@@ -3506,7 +3626,7 @@ function olApply(rec) {
 }
 function olDrain() {
   const O = G.online;
-  if (!O.synced || O.draining) return;
+  if (!O.synced || O.draining || O.desync) return;
   O.draining = true;
   let caught = false;
   try {
@@ -3518,17 +3638,35 @@ function olDrain() {
       const fast = !O.live || avail > 3;                                 // catching up after joining: skip the animations
       O.next++;
       if (Number.isFinite(raw.at)) O.lastAt = raw.at;
+      if (raw && typeof raw.t === 'string' && !OL_TYPES.includes(raw.t)) { O.next--; O.desync = true; olNeedUpdate(); return; }   // a move kind from a newer version
+      if (raw && typeof raw.by === 'string' && !O.seatUid.includes(raw.by) && !O.orig.includes(raw.by) && !O.asked.has(key)) { O.next--; olAskMoved(key); break; }
       const rec = olAccept(raw);
       if (!rec) continue;
       if (fast) { olApplyFast(rec); caught = true; } else olApply(rec);
+      if (typeof raw.h === 'string' && rec.t !== 'ai' && olHash(G.s) !== raw.h) { const O2 = G.online, w = Math.max(O2.seatUid.indexOf(raw.by), O2.orig.indexOf(raw.by)); olDesync(G.names[w] || ''); return; }
     }
     O.live = true;
   } finally { O.draining = false; }
   if (caught && !G.busy) { G.anim.clear(); G.mode = null; G.hintC = null; beginMove(); }
 }
+// A move from an id this device does not know: maybe a player moved to a new id a moment ago. Read the room's list before judging it.
+function olAskMoved(key) {
+  const O = G.online, me = OL; O.asked.add(key);
+  me.be.get(`rooms/${O.code}/moved`).then(v => { if (OL === me) { me.moved = toObj(v); me.movedLoaded = true; } }, () => {})
+    .then(() => { if (G && G.online === O) { olRemap(); olTick(); } });
+}
+function olRemap() {
+  const O = G && G.online; if (!O || !OL) return;
+  const now = olMap(O.orig, OL.moved);
+  if (now.every((u, p) => u === O.seatUid[p])) return;
+  O.seatUid = now; O.uids = now.slice();
+  renderAll(); olTick();
+}
 function olTick() {
-  if (!G || !G.online || !OL) return;
+  if (!G || !G.online || !OL || G.online.desync) return;
   olDrain();
+  olGameBadge();
+  if (G && G.online && G.online.live && !G.starterShown && !G.busy) { maybeShowStarter(); if (G.starterShown) renderAll(); }
   if (!G || G.busy || G.picking != null || G.s.over || !G.online.live) return;
   if (!G.humans[G.s.turn] && olIsDriver()) olSchedAI();
 }
@@ -3536,6 +3674,7 @@ function olSchedAI() {
   const O = G.online, idx = O.next;
   if (O.aiFor === idx) return;
   O.aiFor = idx;
+  const hold = firstMoveHold();
   later(() => {
     if (!G || G.online !== O || O.next !== idx || G.s.over || G.humans[G.s.turn] || !olIsDriver()) { if (O.aiFor === idx) O.aiFor = -1; return; }
     const s = G.s, lv = G.levels[s.turn];
@@ -3543,11 +3682,12 @@ function olSchedAI() {
     if (!s.used && G.cfg.powers) { const a = choosePower(s, lv); if (a) rec = { t: 'p', a }; }
     if (!rec) rec = { t: 'c', c: chooseColor(s, lv) };
     olPublish(rec);
-  }, (LOOKS[LOOK].anim || {}).group && !REDUCED ? 220 : 420);
+  }, ((LOOKS[LOOK].anim || {}).group && !REDUCED ? 220 : 420) + hold);
 }
 async function olPublish(rec) {
   const O = G.online, me = OL, idx = O.next, key = 'm' + idx;
   rec = Object.assign({ by: O.uid, seat: G.s.turn, at: Date.now() }, rec);
+  if (rec.t === 'c' || rec.t === 'p') rec.h = olAfter(G.s, rec);
   O.sending = true; O.pending.add(key);
   renderAll();
   try { await me.be.set(`rooms/${O.code}/moves/g${O.n}/${key}`, rec); }
@@ -3615,7 +3755,7 @@ function olGate() {
   const O = G && G.online; if (!O || !O.async || !G.s.over) return;
   const re = $('#rRe'), nw = $('#rNew'), wait = $('#rWait'); if (!re) return;
   const miss = [];
-  O.seatUid.forEach((u, p) => { if (u && G.humans[p] && !O.done[u]) miss.push(u === O.uid ? null : G.names[p]); });
+  O.seatUid.forEach((u, p) => { if (u && G.humans[p] && !O.done[u] && !O.done[O.orig[p]]) miss.push(u === O.uid ? null : G.names[p]); });
   const others = miss.filter(Boolean), lock = miss.length > 0;
   re.disabled = lock; if (nw) nw.disabled = lock;
   if (wait) { wait.hidden = !lock; wait.textContent = !lock ? '' : others.length ? `Waiting for ${others.join(' and ')} to look at the result.` : 'Saving your result…'; }
@@ -3625,14 +3765,14 @@ function olGate() {
 function olReplay(room) {
   const v = room.game, c0 = decodeCode(String(v.code || '')); if (!c0) throw new Error('settings');
   const cfg = normalizeCfg(Object.assign({}, c0)), s = generate(cfg).state;
-  const uids = arr(v.uids, cfg.players, ''), names = arr(v.names, cfg.players, '').map(cleanName);
+  const orig = arr(v.uids, cfg.players, ''), uids = olMap(orig, room.moved), names = arr(v.names, cfg.players, '').map(cleanName);
   const humans = cfg.slots.slice(0, cfg.players).map(x => x === 'H');
   const moves = toObj(toObj(room.moves)['g' + v.n]);
   let lastAt = Number.isFinite(v.t) ? v.t : 0;
   for (let i = 0; moves['m' + i]; i++) {
     const raw = moves['m' + i];
     if (raw && Number.isFinite(raw.at)) lastAt = raw.at;
-    const rec = olAcceptRaw(raw, s, humans, uids);
+    const rec = olAcceptRaw(raw, s, humans, uids, orig);
     if (!rec) continue;
     if (rec.t === 'c') playColor(s, rec.c); else if (rec.t === 'p') applyPower(s, rec.a); else humans[rec.seat] = false;
   }
@@ -3648,9 +3788,10 @@ function olSummarize(code, room, uid, results) {
     if (!cfg || mine < 0) return out;
     const others = []; let open = 0;
     for (let p = 0; p < cfg.players; p++) { const s = seats['s' + p]; if (s && s.uid) { if (s.uid !== uid) others.push(cleanName(s.name) || 'Player'); } else if (s && s.o) open++; }
-    out.sum = { code, st: 'lobby', t: room.meta.t || 0, with: others.join(', '), open, host: room.meta.host === uid };
+    out.sum = { code, st: 'lobby', t: room.meta.t || 0, with: others.join(', '), open, host: olIsHost(room, uid) };
     return out;
   }
+  if (Number.isInteger(room.game.rv) && room.game.rv > OL_V) { out.sum = { code, st: 'upd', t: room.meta.t || 0 }; return out; }
   let R; try { R = olReplay(room); } catch (e) { return out; }
   const me = R.uids.indexOf(uid); if (me < 0) return out;
   const others = R.names.filter((n, p) => p !== me && R.uids[p]), ai = R.humans.some((h, p) => !R.uids[p] || !h) ? ' + computer' : '';
@@ -3660,7 +3801,7 @@ function olSummarize(code, room, uid, results) {
     sum.st = 'over'; sum.res = w.includes(me) ? (w.length > 1 ? 'draw' : 'won') : 'lost';
     sum.sc = `${sc[me]} – ${opp.length ? (R.misere ? Math.min.apply(null, opp) : Math.max.apply(null, opp)) : 0}`;
     if (!toObj(results)[`${code}_${R.n}`]) out.save = { n: R.n, seat: me, s: R.s, uids: R.uids, names: R.names };
-    if (!toObj(toObj(toObj(room.done)['g' + R.n]))[uid]) out.mark = R.n;
+    const dn = toObj(toObj(room.done)['g' + R.n]); if (!dn[uid] && !dn[arr(room.game.uids, R.P, '')[me]]) out.mark = R.n;
   } else {
     // whose move is it? When the computer is up, the next person in turn order is the one who has to open the game
     let q = R.s.turn;
@@ -3672,12 +3813,26 @@ function olSummarize(code, room, uid, results) {
 }
 let OL_SCAN = null;
 function olScan() { return OL_SCAN || (OL_SCAN = olLoadGames().finally(() => { OL_SCAN = null; })); }
+// The parts of a room the list needs: settings, seats, the current game, and only that game's moves and "seen" marks
+// (a room keeps every earlier game's moves, so reading it whole costs more and more as friends keep playing).
+async function olRoomLite(be, code) {
+  const base = 'rooms/' + code + '/';
+  const [meta, seats, game] = await Promise.all([be.get(base + 'meta'), be.get(base + 'seats'), be.get(base + 'game')]);
+  if (!meta) return null;
+  const room = { meta, seats, game };
+  if (game && Number.isInteger(game.n)) {
+    const g = 'g' + game.n, [mv, dn] = await Promise.all([be.get(base + 'moves/' + g), be.get(base + 'done/' + g)]);
+    room.moves = { [g]: mv }; room.done = { [g]: dn };
+  }
+  room.moved = await be.get(base + 'moved');                             // after the moves: a new id is listed before it ever moves
+  return room;
+}
 // Reads the player's list, works out every game and saves the result of any finished game that has not been recorded yet.
 async function olLoadGames() {
   const be = await netInit(), uid = be.uid;
   let [idx, res] = await Promise.all([be.get(`users/${uid}/games`), be.get('results/' + uid)]);
   const codes = Object.keys(toObj(idx)).filter(c => /^[A-Z]{5}$/.test(c)).slice(0, 30);
-  const rooms = await Promise.all(codes.map(c => be.get('rooms/' + c).then(r => ({ r }), () => ({ r: undefined, e: 1 }))));
+  const rooms = await Promise.all(codes.map(c => olRoomLite(be, c).then(r => ({ r }), () => ({ r: undefined, e: 1 }))));
   const games = [], jobs = [];
   codes.forEach((code, i) => {
     if (rooms[i].e) { games.push({ code, st: 'err', t: 0 }); return; }
@@ -3687,7 +3842,7 @@ async function olLoadGames() {
     else if (o.mark != null) jobs.push(be.set(`rooms/${code}/done/g${o.mark}/${uid}`, true).catch(() => {}));
   });
   if (jobs.length) { await Promise.all(jobs); try { res = await be.get('results/' + uid); } catch (e) { /* keep the old list */ } }
-  const order = { yours: 0, wait: 1, lobby: 2, over: 3, err: 4, gone: 5 };
+  const order = { yours: 0, upd: 1, wait: 2, lobby: 3, over: 4, err: 5, gone: 6 };
   games.sort((a, b) => order[a.st] - order[b.st] || (b.t || 0) - (a.t || 0));
   return { uid, games, tally: olTally(res), res };
 }
@@ -3699,20 +3854,22 @@ function olGameText(g) {
     case 'lobby': return [g.with ? 'Waiting to start' : 'Waiting for friends', g.host ? (g.open ? `${g.open} seat${g.open === 1 ? '' : 's'} still open` : 'Everyone is in. Start it when you are ready.') : 'The host starts the game.'];
     case 'over': return [g.res === 'won' ? `You won ${g.sc}` : g.res === 'lost' ? `You lost ${g.sc}` : `Drawn ${g.sc}`, `With ${g.with}${age}`];
     case 'err': return ['Could not load this game', 'Check your connection.'];
+    case 'upd': return ['Needs a newer version', 'Reload the page to play this game.'];
     default: return ['This game is gone', 'It was closed, or you are no longer in it.'];
   }
 }
 function olGameRow(g) {
   const t = olGameText(g), done = g.st === 'over' || g.st === 'gone' || g.st === 'err';
   return `<div class="game ${g.st}" data-code="${g.code}"><div class="gi"><b>${esc(t[0])}</b><small>${esc(t[1])}</small></div>` +
-    (g.st === 'gone' || g.st === 'err' ? '' : `<button class="btn ${g.st === 'yours' ? 'ink ' : ''}sm" data-open type="button">${g.st === 'over' ? 'Result' : 'Open'}</button>`) +
+    (g.st === 'gone' || g.st === 'err' ? '' : g.st === 'upd' ? '<button class="btn ink sm" data-reload type="button">Reload</button>' : `<button class="btn ${g.st === 'yours' ? 'ink ' : ''}sm" data-open type="button">${g.st === 'over' ? 'Result' : 'Open'}</button>`) +
     (done ? '<button class="btn sm" data-del type="button" aria-label="Remove from my games">Remove</button>' : '') + '</div>';
 }
 function olGamesBind(root, onChange) {
   root.querySelectorAll('.game').forEach(row => {
     const code = row.dataset.code, op = row.querySelector('[data-open]'), del = row.querySelector('[data-del]');
     if (op) op.onclick = () => olOpenGame(code);
-    if (del) del.onclick = () => { del.disabled = true; netInit().then(be => olIndex(be, code, false)).then(() => { const c = LS.get(OL_CACHE, null); if (c && c.games) { c.games = c.games.filter(g => g.code !== code); LS.set(OL_CACHE, c); } onChange(); }); };
+    const rl = row.querySelector('[data-reload]'); if (rl) rl.onclick = () => location.reload();
+    if (del) del.onclick = () => { del.disabled = true; netInit().then(be => olIndex(be, code, false)).then(() => { const c = LS.get(OL_CACHE, null); if (c && c.games) { c.games = c.games.filter(g => g.code !== code); LS.set(OL_CACHE, c); olBadge(); } onChange(); }); };
   });
 }
 function olOpenGame(code) { olOpen({ code, auto: true }); }
@@ -3733,7 +3890,46 @@ function olGamesFill() {
 let OL_HOME_T = 0;
 function olCacheSet(r) {
   LS.set(OL_CACHE, { uid: r.uid, t: Date.now(), games: r.games, tally: { total: r.tally.total, opp: r.tally.opp.slice(0, 6).map(o => ({ uid: o.uid, name: o.name, g: o.g, w: o.w, d: o.d, l: o.l })) } });
+  olBadge();
 }
+
+/* ---------- "your turn" signal: tab title and app badge ----------
+   Both show how many turn-by-turn games wait for this player, from the same list the start screen shows. While the page is
+   open the list is looked at again every OL_POLL_MS (in a background tab too, which is when the title matters), but not
+   while a live online game is on screen. There are no push notifications: when the page is closed nothing changes. */
+const OL_TITLE = 'KillerFiller';
+function olWaiting() { const c = LS.get(OL_CACHE, null); return c && Array.isArray(c.games) ? c.games.filter(g => g.st === 'yours').length : 0; }
+function olBadge() {
+  if (!netAvailable()) return;
+  const n = olWaiting();
+  document.title = n ? `(${n}) Your turn · ${OL_TITLE}` : OL_TITLE;
+  try {
+    const p = n ? (navigator.setAppBadge && navigator.setAppBadge(n)) : (navigator.clearAppBadge && navigator.clearAppBadge());
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* badges not supported */ }
+}
+// Inside a turn-by-turn game the list entry for this room follows the game, so the title is right the moment you move.
+function olGameBadge() {
+  const O = G && G.online;
+  if (!O || !O.async || !O.live || G.s.over) return;
+  const c = LS.get(OL_CACHE, null), g = c && Array.isArray(c.games) && c.games.find(x => x.code === O.code);
+  if (!g) return;
+  let q = G.s.turn;
+  if (!G.humans[q]) for (let k = 1; k <= G.s.P; k++) { const x = (q + k) % G.s.P; if (G.humans[x]) { q = x; break; } }
+  const st = O.seatUid[q] === O.uid ? 'yours' : 'wait';
+  if (g.st === st && (st === 'yours' || g.who === G.names[q])) return;
+  g.st = st; g.who = G.names[q]; g.t = O.lastAt || g.t;
+  LS.set(OL_CACHE, c); olBadge();
+}
+const OL_POLL_MS = () => window.__OL_POLL_MS || 120000;
+let OL_POLL_T = Date.now();
+setInterval(() => {
+  if (Date.now() - OL_POLL_T < OL_POLL_MS()) return;
+  OL_POLL_T = Date.now();
+  if (G && G.online) return;                           // a live room is already listening
+  const c = LS.get(OL_CACHE, null);
+  if (c && Array.isArray(c.games) && c.games.length) olHomeRefresh(true);
+}, 1000);
 function olHomeDraw() {
   const sec = $('#olHome'); if (!sec) return;
   const c = LS.get(OL_CACHE, null), T = c && c.tally && c.tally.total, games = (c && c.games) || [];
@@ -3743,7 +3939,8 @@ function olHomeDraw() {
   let h = '';
   if (games.length) {
     h += `<div class="olh"><b>My games</b><span class="tag">${yours.length ? yours.length + ' waiting for you' : 'Nothing waiting for you'}</span></div>`;
-    if (yours.length) h += `<div class="glist">${yours.slice(0, 3).map(olGameRow).join('')}</div>`;
+    const act = games.filter(g => g.st === 'yours' || g.st === 'upd');           // games that need this player: their move, or a reload
+    if (act.length) h += `<div class="glist">${act.slice(0, 3).map(olGameRow).join('')}</div>`;
   }
   if (T && T.g) {
     h += `<div class="olh"><b>Online record</b><span class="tag num">${T.w} won · ${T.d} drawn · ${T.l} lost</span></div>`;
@@ -3848,12 +4045,43 @@ function olAcctFill(say, refresh) {
   };
   if (netBackend) draw(netBackend); else netInit().then(draw, () => draw(null));
 }
+// Signing in to a Google account that already exists on another device means a new id. Before the switch, still as the guest:
+// read its records and its list of turn-by-turn games, and leave a key per room that lets the new id claim the guest's seats there.
+async function olReadGuest(uid) {
+  const be = netBackend;
+  const [results, games] = await Promise.all([be.get('results/' + uid), be.get(`users/${uid}/games`)]);
+  const keys = {};
+  await Promise.all(Object.keys(toObj(games)).filter(c => /^[A-Z]{5}$/.test(c)).slice(0, 30).map(code => {
+    const b = new Uint8Array(16); crypto.getRandomValues(b);
+    const k = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    return be.set(`users/${uid}/move/${code}`, { k, t: Date.now() }).then(() => { keys[code] = k; }, () => {});
+  }));
+  return { uid, results, games: toObj(games), keys };
+}
+// After the switch, as the new id: say in the room that the guest's seats are ours now, take the lobby seats and list the room under My games.
+async function olCarryRoom(be, code, from, to, k, t) {
+  const base = 'rooms/' + code;
+  try {
+    if (!(await be.get(base + '/meta'))) return;                        // the room is gone
+    await be.set(`${base}/players/${to}`, true);
+    try { await be.set(`${base}/moved/${from}`, { to, k }); }
+    catch (e) { const m = await be.get(`${base}/moved/${from}`); if (!m || m.to !== to) return; }   // already done once before
+    const seats = toObj(await be.get(base + '/seats'));
+    await Promise.all(Object.keys(seats).filter(sk => seats[sk] && seats[sk].uid === from).map(sk => be.set(`${base}/seats/${sk}`, { uid: to, name: cleanName(seats[sk].name) || 'Player' })));
+    await be.set(`users/${to}/games/${code}`, { t: Number.isFinite(t) ? t : Date.now() });
+  } catch (e) { /* a room that cannot be carried over stays with the guest */ }
+}
 function olSignIn(say, refresh) {
   const be = netBackend; if (!be) return;
-  let p; try { p = be.signInGoogle(uid => be.get('results/' + uid)); } catch (e) { p = Promise.reject(e); }
+  let p; try { p = be.signInGoogle(olReadGuest); } catch (e) { p = Promise.reject(e); }
   say('Opening Google…'); $('#olGoogle').disabled = true;
   p.then(async r => {
-    if (r.switched && r.old) await Promise.all(Object.keys(toObj(r.old)).map(k => be.set(`results/${r.uid}/${k}`, r.old[k]).catch(() => {})));   // carry the guest's records over
+    if (r.switched && r.old) {                                           // carry the guest's records and turn-by-turn games over
+      const o = r.old;
+      await Promise.all(Object.keys(toObj(o.results)).map(k => be.set(`results/${r.uid}/${k}`, o.results[k]).catch(() => {})));
+      say('Bringing your games over…');
+      await Promise.all(Object.keys(toObj(o.keys)).map(code => olCarryRoom(be, code, o.uid, r.uid, o.keys[code], toObj(o.games[code]).t)));
+    }
     const acc = be.account();
     if (!cleanName(LS.get(NAME_KEY, '')) && acc.name) LS.set(NAME_KEY, cleanName(String(acc.name).split(' ')[0]));
     if (r.switched) { LS.set(ROOM_KEY, null); LS.set(OL_CACHE, null); toast('Signed in. Loading your account…'); setTimeout(() => location.reload(), 600); return; }
@@ -3899,6 +4127,8 @@ setInterval(() => {
 function olBoot() {
   olRefreshEntry();
   if (!netAvailable()) return;
+  if (LS.get('hexfill.olUsed', false)) olBadge();
+  setTimeout(() => olCheckBuild(true), 5000);
   setTimeout(() => olHomeRefresh(true), 400);
   $('#btnOlCreate').onclick = () => olOpen();
   $('#btnOlJoin').onclick = () => olOpen({ focusCode: true });
