@@ -266,6 +266,19 @@ body[data-look="pop"] .pick .badge, body[data-look="pop"] .pick .kb, body[data-l
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); flex: none; }
 .dot.off { background: var(--line); }
 .btn.sm { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.glist { display: flex; flex-direction: column; gap: 8px; }
+.game { display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 12px; border-radius: 12px; background: var(--surface-2); }
+.game.yours { box-shadow: inset 0 0 0 2px var(--focus); }
+.game.gone, .game.err { color: var(--ink-3); }
+.game .gi { flex: 1; min-width: 0; }
+.game .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game .gi small { display: block; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.olh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.olh .tag { font: 600 12px var(--text); color: var(--ink-3); }
+.olopt { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.olopt input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--focus); }
+.olopt b { display: block; }
+.olopt small { display: block; color: var(--ink-3); line-height: 1.3; }
 .diag { display: flex; flex-direction: column; gap: 10px; }
 .dg { display: flex; gap: 10px; align-items: flex-start; }
 .dg b { width: 18px; flex: none; text-align: center; }
@@ -314,6 +327,11 @@ body.online #btnUndo, body.online #btnHint { display: none; }
         <div class="row"><button class="btn ink" id="btnOlCreate" type="button">Host a game</button><button class="btn" id="btnOlJoin" type="button">Join with a code</button></div>
         <div class="row" id="olRejoinRow" hidden><span class="lab">An online game is waiting for you</span><button class="btn" id="olRejoinBtn" type="button">Rejoin</button></div>
       </div>
+    </div>
+
+    <div class="sec" id="olHome" hidden>
+      <h2>Online games</h2>
+      <div class="card" id="olHomeBody"></div>
     </div>
 
     <div class="sec">
@@ -2405,7 +2423,7 @@ function startGame(cfg, opts) {
     explored: slots.map(() => new Uint8Array(gen.state.N)), viewer: ol ? Math.max(0, mySeat) : Math.max(0, humans.indexOf(true)),
     curtain: false, hintC: null, timers: [], msg: '', tip: '', lastHuman: -1,
     tmLeft: (cfg.timer | 0) * 1000, tmAt: performance.now(),
-    online: ol ? { code: ol.code, n: ol.n, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '' } : null
+    online: ol ? { code: ol.code, n: ol.n, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '', async: !!ol.async, lastAt: ol.t || 0, done: {}, saved: null } : null
   };
   document.body.dataset.tile = G.board.sq ? 'sq' : 'hex';
   document.body.classList.toggle('online', !!ol);
@@ -2606,6 +2624,14 @@ function renderActionBar() {
     bar.hidden = false;
     bar.innerHTML = `<span class="tx">Game over</span><button class="btn ink" id="abRes" type="button">Results</button>`;
     $('#abRes').onclick = showResult; return;
+  }
+  if (G.online && G.online.async && G.humans[s.turn] && !G.local[s.turn]) {          // turn-by-turn: nobody is expected to be here, so offer a nudge instead
+    const who = esc(G.names[s.turn]), idle = olIdleHours();
+    bar.hidden = false;
+    bar.innerHTML = `<span class="tx">Waiting for ${who}${idle >= 1 ? ` (${olAgo(G.online.lastAt)})` : ''}.</span><button class="btn ink" id="abNudge" type="button">Nudge ${who}</button>${idle >= OL_TAKEOVER_H ? '<button class="btn" id="abAi" type="button">Let the computer play</button>' : ''}`;
+    $('#abNudge').onclick = () => olNudge(s.turn);
+    if ($('#abAi')) $('#abAi').onclick = () => olTakeoverAsk(s.turn);
+    return;
   }
   if (G.online && G.humans[s.turn] && !G.local[s.turn] && olAbsentLong(s.turn)) {
     bar.hidden = false;
@@ -2847,10 +2873,10 @@ function showResult() {
   else why = ', no tiles left to reach';
   const sub = w.length > 1 ? `Tied on ${sorted[0]} points${why}.` : `${mis ? 'Fewest wins: ' : ''}${sorted[0]} to ${sorted[1]} points${why}.`;
   const paid = s.sealCnt ? G.names.map((n, q) => s.sealCnt[q] > 0 ? `${n} ${s.sealCnt[q]}` : '').filter(Boolean).join(', ') : '';
-  overlay(`<h3>${resultTitle()}${w.length === 1 ? '!' : '.'}</h3><p class="sub num">${sub}</p>${paid ? `<p class="sub num">Sealed tiles added at the end: ${paid}.</p>` : ''}${G.online ? '<p class="sub num" id="rRec" hidden></p>' : ''}<div class="final">${rows}</div>` +
+  overlay(`<h3>${resultTitle()}${w.length === 1 ? '!' : '.'}</h3><p class="sub num">${sub}</p>${paid ? `<p class="sub num">Sealed tiles added at the end: ${paid}.</p>` : ''}${G.online ? '<p class="sub num" id="rRec" hidden></p><p class="sub" id="rWait" hidden></p>' : ''}<div class="final">${rows}</div>` +
     `<div class="btns"><button class="btn ink" id="rRe" type="button">Rematch</button>${G.daily ? '' : '<button class="btn" id="rNew" type="button">New board</button>'}<button class="btn" id="rView" type="button">View board</button><button class="btn" id="rMenu" type="button">${G.online ? 'Leave' : 'Setup'}</button></div>`);
   if (G.online) {
-    olShowRecord();
+    olShowRecord(); olGate();
     $('#rRe').onclick = () => { $('#rRe').disabled = true; olBegin('rematch'); };
     $('#rNew').onclick = () => { $('#rNew').disabled = true; olBegin('new'); };
   } else {
@@ -2862,16 +2888,16 @@ function showResult() {
 }
 function leaveGame() {
   if (G) clearTimers();
-  const online = !!(G && G.online);
+  const online = !!(G && G.online), saved = online ? G.online.saved : null;
   if (online) olLeaveRoom(!G.s.over);        // an unfinished game keeps the seat, so "Rejoin" works later
   closeOverlay(); G = null; document.body.classList.remove('online'); setRoomPalette(null);
   $('#game').hidden = true; $('#setup').hidden = false; renderSetup(); renderLooks();
-  if (online) olRefreshEntry();
+  if (online) { olRefreshEntry(); olHomeSoon(saved); }
 }
 function askLeave() {
   if (!G) return;
   if (G.s.over) { leaveGame(); return; }
-  overlay(`<h3>Leave this game?</h3><p class="sub">${G.online ? 'The game goes on without you. Come back with the room code and you pick up where you left off.' : 'Your progress on this board will be lost.'}</p><div class="btns"><button class="btn ink" id="lvOk" type="button">Leave</button><button class="btn" id="lvNo" type="button">Keep playing</button></div>`);
+  overlay(`<h3>Leave this game?</h3><p class="sub">${G.online ? (G.online.async ? 'The game waits for you. Open it again from My games on the start screen, whenever it is your turn.' : 'The game goes on without you. Come back with the room code and you pick up where you left off.') : 'Your progress on this board will be lost.'}</p><div class="btns"><button class="btn ink" id="lvOk" type="button">Leave</button><button class="btn" id="lvNo" type="button">Keep playing</button></div>`);
   $('#lvOk').onclick = leaveGame; $('#lvNo').onclick = closeOverlay;
 }
 function showCode() {
@@ -3114,10 +3140,11 @@ function olCopy(text, ok) {
 }
 
 /* ---------- entering and leaving a room ---------- */
-async function olCreate() {
+async function olCreate(turnBased) {
   const name = olName(); if (!name) throw new Error('Type your name first.');
   const be = await netInit();
   const cfg = normalizeCfg(JSON.parse(JSON.stringify(CFG)));
+  if (turnBased) cfg.timer = 0;                                          // nobody is watching a clock in a turn-by-turn game
   const hostSeat = Math.max(0, cfg.slots.slice(0, cfg.players).indexOf('H'));
   cfg.slots = cfg.slots.map((x, p) => p === hostSeat ? 'H' : x);
   const seats = {};
@@ -3128,16 +3155,18 @@ async function olCreate() {
     let taken;
     try { taken = await be.get('rooms/' + c); } catch (e) { throw new Error(netError(e)); }
     if (taken) continue;
-    try { await be.set('rooms/' + c, { meta: { host: be.uid, code: encodeCode(cfg), v: 1, t: Date.now() }, players: { [be.uid]: true }, seats }); code = c; }
+    try { await be.set('rooms/' + c, { meta: Object.assign({ host: be.uid, code: encodeCode(cfg), v: 1, t: Date.now() }, turnBased ? { a: true } : {}), players: { [be.uid]: true }, seats }); code = c; }
     catch (e) { if (!isDenied(e)) throw new Error(netError(e)); }       // somebody else took the code a moment ago: try another
   }
   if (!code) throw new Error(netError({ code: 'PERMISSION_DENIED' }));
   if (!CFG.seedKeep) { CFG.seed = randomSeed(); LS.set('hexfill.cfg2', CFG); }   // the setup screen moves on to a fresh board, as after any game
-  LS.set(ROOM_KEY, { code });
+  if (turnBased) olIndex(be, code, true); else LS.set(ROOM_KEY, { code });
+  LS.set('hexfill.olUsed', true);
   olEnter(be, code);
 }
+// "My games": a small list under the player's own id of the turn-by-turn rooms they are in.
+function olIndex(be, code, on) { return be.set(`users/${be.uid}/games/${code}`, on ? { t: Date.now() } : null).catch(() => {}); }
 async function olJoin(code) {
-  const name = olName(); if (!name) throw new Error('Type your name first.');
   code = cleanRoom(code); if (code.length !== 5) throw new Error('A room code has five letters.');
   const be = await netInit(), uid = be.uid, base = 'rooms/' + code;
   let room;
@@ -3147,6 +3176,7 @@ async function olJoin(code) {
   if (room.game) {
     if (!arr(room.game.uids, 4, '').includes(uid)) throw new Error('That game has already started, and you are not in it.');
   } else if (mine < 0) {
+    const name = olName(); if (!name) throw new Error('Type your name first.');
     const cfg = decodeCode(String(room.meta.code || '')), P = cfg ? cfg.players : 4;
     try { await be.set(`${base}/players/${uid}`, true); } catch (e) { throw new Error(netError(e)); }
     let ok = false;
@@ -3157,7 +3187,8 @@ async function olJoin(code) {
     }
     if (!ok) throw new Error('This room is full.');
   }
-  LS.set(ROOM_KEY, { code });
+  if (room.meta.a) olIndex(be, code, true); else LS.set(ROOM_KEY, { code });
+  LS.set('hexfill.olUsed', true);
   olEnter(be, code);
 }
 function olEnter(be, code) {
@@ -3211,11 +3242,14 @@ async function olLeaveLobby() {
   olDetach();
   LS.set(ROOM_KEY, null);
   try {
+    if (me.meta && me.meta.a) await olIndex(me.be, me.code, false);
     if (me.meta && me.meta.host === me.uid) await me.be.set('rooms/' + me.code, null);        // the host closes the room
     else { const p = olSeatOf(me.uid, me.seats); if (p >= 0) await me.be.set(`rooms/${me.code}/seats/s${p}`, { o: 1 }); }
   } catch (e) { /* the room may be gone already */ }
   renderOnline();
 }
+// A turn-by-turn room is not left by stepping out of it: it stays under My games until its host cancels it or the player leaves it for good.
+function olKeepRoom() { olDetach(); renderOnline(); }
 // Leaving a running game keeps the seat, so the player can come back with the room code.
 function olLeaveRoom(keep) {
   if (!keep) LS.set(ROOM_KEY, null);
@@ -3233,7 +3267,7 @@ function olOnGame(v) {
   if (cfg.slots.slice(0, cfg.players).some((x, p) => x === 'H' && !uids[p])) { olGone('The game settings in this room are broken.'); return; }
   closeOverlay();
   $('#online').hidden = true;
-  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, names, pal: typeof v.pal === 'string' ? v.pal : null } });
+  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, names, pal: typeof v.pal === 'string' ? v.pal : null, async: !!(me.meta && me.meta.a), t: Number.isFinite(v.t) ? v.t : 0 } });
 }
 // kind: 'start' (from the lobby), 'rematch' (same board) or 'new' (new board)
 async function olBegin(kind) {
@@ -3280,14 +3314,15 @@ function renderHome(msg) {
   $('#olTitle').textContent = 'Play online';
   let h = `<p class="msg" id="olMsg" role="status">${esc(msg || '')}</p>`;
   if (!ready) h += `<div class="sec"><h2>Connect</h2><div class="card"><p class="muted" style="margin:0">Online games run on a free Firebase project. Paste its web config once on this device. The setup guide shows where to find it.</p><div class="field"><textarea id="olCfg" rows="6" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  databaseURL: &quot;...&quot;,&#10;  projectId: &quot;...&quot;&#10;};" spellcheck="false" autocomplete="off" aria-label="Firebase config"></textarea></div><div class="row"><button class="btn ink" id="olCfgSave" type="button">Save settings</button></div></div></div>`;
+  if (ready) h += '<div class="sec" id="olGames" hidden><h2>My games</h2><div class="card" id="olGamesBody"></div></div>';
   h += `<div class="sec"><h2>Your name</h2><div class="card"><div class="field"><input id="olName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Name your friends will see" value="${esc(LS.get(NAME_KEY, ''))}" aria-label="Your name"></div></div></div>`;
-  h += `<div class="sec"><h2>Host a game</h2><div class="card"><p class="muted" style="margin:0">Uses the board and rules from the setup screen. Seats: ${esc(seatsTxt)}. Human seats are for friends; you can swap any seat for a computer in the lobby.</p><div class="modes">${cfgChips(cfg)}</div><button class="btn ink big" id="olCreate" type="button"${ready ? '' : ' disabled'}>Create room</button></div></div>`;
+  h += `<div class="sec"><h2>Host a game</h2><div class="card"><p class="muted" style="margin:0">Uses the board and rules from the setup screen. Seats: ${esc(seatsTxt)}. Human seats are for friends; you can swap any seat for a computer in the lobby.</p><div class="modes">${cfgChips(cfg)}</div><label class="olopt"><input type="checkbox" id="olAsync"${LS.get('hexfill.olAsync', false) ? ' checked' : ''}><span><b>Turn-by-turn</b><small>Nobody has to be online at the same time. Each player makes a move when they open the game, and finds it again under My games.</small></span></label><button class="btn ink big" id="olCreate" type="button"${ready ? '' : ' disabled'}>Create room</button></div></div>`;
   h += `<div class="sec"><h2>Join a game</h2><div class="card"><div class="field"><input id="olCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code, 5 letters" aria-label="Room code"><button class="btn ink" id="olJoin" type="button"${ready ? '' : ' disabled'}>Join</button></div>${saved && saved.code ? `<div class="row"><span class="lab">Your last room<small>${esc(saved.code)}</small></span><button class="btn" id="olRejoin" type="button"${ready ? '' : ' disabled'}>Rejoin</button></div>` : ''}</div></div>`;
   if (ready) h += `<div class="sec"><h2>Account and records</h2><div class="card" id="olAcct"><p class="muted" style="margin:0">Checking your account…</p></div></div>`;
   if (ready) h += `<div class="row" style="margin-top:18px"><button class="btn" id="olDiag" type="button">Test connection</button>${!FIREBASE_CONFIG && LS.get('hexfill.fbcfg', null) ? '<button class="btn" id="olCfgClear" type="button">Change Firebase settings</button>' : ''}</div>`;
   box._sub = null; box.innerHTML = h;
   const name = $('#olName'), code = $('#olCode'), say = t => { $('#olMsg').textContent = t || ''; };
-  if (ready) olAcctFill(say, () => renderHome());
+  if (ready) { olAcctFill(say, () => renderHome()); olGamesFill(); }
   name.addEventListener('input', () => LS.set(NAME_KEY, cleanName(name.value)));
   const run = async fn => {
     box.classList.add('busy'); say('Connecting…');
@@ -3301,14 +3336,14 @@ function renderHome(msg) {
     LS.set('hexfill.fbcfg', c); netReset(); renderHome('Saved. You can create or join a room now.');
   };
   if ($('#olCfgClear')) $('#olCfgClear').onclick = () => { LS.set('hexfill.fbcfg', null); netReset(); renderHome(); };
-  if ($('#olCreate')) $('#olCreate').onclick = () => { LS.set(NAME_KEY, olName()); run(olCreate); };
+  if ($('#olCreate')) $('#olCreate').onclick = () => { LS.set(NAME_KEY, olName()); const tb = !!$('#olAsync').checked; LS.set('hexfill.olAsync', tb); run(() => olCreate(tb)); };
   const doJoin = c => { LS.set(NAME_KEY, olName()); run(() => olJoin(c)); };
   if ($('#olJoin')) $('#olJoin').onclick = () => doJoin(code.value);
   code.addEventListener('input', () => { code.value = cleanRoom(code.value); });
   code.addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(code.value); });
   if ($('#olRejoin')) $('#olRejoin').onclick = () => doJoin(saved.code);
   if ($('#olDiag')) $('#olDiag').onclick = olDiagnose;
-  if (pre && pre.auto && ready && olName() && code.value.length === 5) doJoin(code.value);
+  if (pre && pre.auto && ready && code.value.length === 5) doJoin(code.value);
 }
 
 function renderLobby() {
@@ -3339,8 +3374,8 @@ function renderLobby() {
   box.innerHTML = `<p class="msg" id="olMsg" role="status"></p>
     <div class="sec"><h2>Invite friends</h2><div class="card"><div class="olcode" aria-label="Room code">${me.code}</div><p class="muted" style="margin:0;text-align:center">Friends open the game, press Join a game, and type this code. Or send the link.</p><div class="row" style="justify-content:center"><button class="btn" id="olCopy" type="button">Copy link</button>${navigator.share ? '<button class="btn" id="olShare" type="button">Share</button>' : ''}</div></div></div>
     <div class="sec"><h2>Players</h2><div class="card"><div class="seats">${rows}</div></div></div>
-    <div class="sec"><h2>Rules</h2><div class="card"><div class="modes">${cfgChips(cfg)}</div></div></div>
-    <div class="sec">${isHost ? `<button class="btn ink big" id="olStart" type="button"${ready ? '' : ' disabled'}>Start game</button><p class="muted" style="text-align:center">${hint}</p>` : `<p class="muted" style="text-align:center">Waiting for ${esc(hostName)} to start the game…</p>`}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="olLeave" type="button">${isHost ? 'Close room' : 'Leave room'}</button></div></div>`;
+    <div class="sec"><h2>Rules</h2><div class="card"><div class="modes">${me.meta.a ? '<span>Turn-by-turn</span>' : ''}${cfgChips(cfg)}</div>${me.meta.a ? '<p class="muted" style="margin:0">Turn-by-turn: this room stays under My games on the start screen. You can close the page and come back any time.</p>' : ''}</div></div>
+    <div class="sec">${isHost ? `<button class="btn ink big" id="olStart" type="button"${ready ? '' : ' disabled'}>Start game</button><p class="muted" style="text-align:center">${hint}</p>` : `<p class="muted" style="text-align:center">Waiting for ${esc(hostName)} to start the game…</p>`}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="olLeave" type="button">${me.meta.a ? (isHost ? 'Cancel this game' : 'Leave this game') : isHost ? 'Close room' : 'Leave room'}</button></div></div>`;
   $('#olCopy').onclick = () => olCopy(olLink(), 'Invite link copied');
   if ($('#olShare')) $('#olShare').onclick = () => navigator.share({ title: 'KillerFiller', text: 'Join my KillerFiller game. Room ' + me.code, url: olLink() }).catch(() => {});
   if ($('#olStart')) $('#olStart').onclick = () => { $('#olStart').disabled = true; olBegin('start'); };
@@ -3360,6 +3395,7 @@ function olOpen(opts) {
 }
 function olBack() {
   if (OL) {
+    if (OL.meta && OL.meta.a) { olKeepRoom(); return; }
     if (OL.meta && OL.meta.host === OL.uid) {
       overlay(`<h3>Close this room?</h3><p class="sub">Friends who already joined will be sent back to the start.</p><div class="btns"><button class="btn ink" id="clOk" type="button">Close room</button><button class="btn" id="clNo" type="button">Keep it</button></div>`);
       $('#clOk').onclick = () => { closeOverlay(); olLeaveLobby(); }; $('#clNo').onclick = closeOverlay;
@@ -3367,7 +3403,7 @@ function olBack() {
     return;
   }
   if ($('#olBody')._sub) { renderHome(); return; }                  // from Records back to the online start screen
-  $('#online').hidden = true; $('#setup').hidden = false; renderSetup(); olRefreshEntry();
+  $('#online').hidden = true; $('#setup').hidden = false; renderSetup(); olRefreshEntry(); olHomeRefresh(true);
 }
 function olRefreshEntry() {
   const entry = $('#olEntry'); if (!entry) return;
@@ -3375,6 +3411,7 @@ function olRefreshEntry() {
   const sv = LS.get(ROOM_KEY, null);
   $('#olRejoinRow').hidden = !(sv && sv.code);
   if (sv && sv.code) $('#olRejoinBtn').textContent = 'Rejoin ' + sv.code;
+  olHomeDraw();
 }
 function olDiagnose() {
   const rows = {};
@@ -3395,10 +3432,13 @@ function olDiagnose() {
 /* ---------- in the game: the shared move log ---------- */
 function olWatchMoves() {
   const O = G.online;
-  O.unsub = OL.be.on(`rooms/${O.code}/moves/g${O.n}`, v => {
+  const offMoves = OL.be.on(`rooms/${O.code}/moves/g${O.n}`, v => {
     if (!G || G.online !== O) return;
     O.recs = toObj(v); O.synced = true; olTick();
   }, e => olGone(netError(e)));
+  // turn-by-turn: who has seen this game's result (the next game waits until everybody has, so every record gets saved)
+  const offDone = O.async ? OL.be.on(`rooms/${O.code}/done/g${O.n}`, v => { if (G && G.online === O) { O.done = toObj(v); olGate(); } }, () => {}) : null;
+  O.unsub = () => { offMoves(); if (offDone) offDone(); };
 }
 function olPresent(uid) { return !OL || uid === OL.uid || !OL.presLoaded || OL.present.has(uid); }
 // The first human who is here calculates the computer players' moves.
@@ -3407,7 +3447,7 @@ function olIsDriver() {
   for (let p = 0; p < G.s.P; p++) if (G.humans[p] && O.seatUid[p] && olPresent(O.seatUid[p])) return O.seatUid[p] === O.uid;
   return false;
 }
-function olAbsent(p) { const O = G.online; return !!(O && OL && OL.presLoaded && G.humans[p] && !G.local[p] && O.seatUid[p] && !OL.present.has(O.seatUid[p])); }
+function olAbsent(p) { const O = G.online; return !!(O && !O.async && OL && OL.presLoaded && G.humans[p] && !G.local[p] && O.seatUid[p] && !OL.present.has(O.seatUid[p])); }
 function olAbsentLong(p) {
   if (!olAbsent(p)) return false;
   const t = OL.absentSince.get(G.online.seatUid[p]);
@@ -3415,18 +3455,19 @@ function olAbsentLong(p) {
 }
 
 // Is this record a valid move right now? Everybody answers the same, because everybody holds the same position.
-function olAccept(raw) {
-  const O = G.online, s = G.s;
+function olAccept(raw) { return olAcceptRaw(raw, G.s, G.humans, G.online.seatUid); }
+// The same check without the screen: s is the position, humans[p] tells whether seat p is still a person, seatUid[p] who that is.
+function olAcceptRaw(raw, s, humans, seatUid) {
   if (!raw || typeof raw !== 'object') return null;
   const by = raw.by, seat = raw.seat;
   if (!Number.isInteger(seat) || seat < 0 || seat >= s.P || typeof by !== 'string') return null;
-  const inGame = O.seatUid.includes(by);                                 // the writer must be one of the people in this game
+  const inGame = seatUid.includes(by);                                   // the writer must be one of the people in this game
   if (raw.t === 'ai') {                                                  // "let the computer play this seat from now on"
-    if (!G.humans[seat] || !inGame) return null;
+    if (!humans[seat] || !inGame) return null;
     return { t: 'ai', seat };
   }
   if (s.over || seat !== s.turn) return null;
-  if (G.humans[seat]) { if (by !== O.seatUid[seat] && !(raw.px === 1 && inGame)) return null; }
+  if (humans[seat]) { if (by !== seatUid[seat] && !(raw.px === 1 && inGame)) return null; }
   else if (!inGame) return null;
   if (raw.t === 'c') {
     if (!Number.isInteger(raw.c) || !legal(s, seat).includes(raw.c)) return null;
@@ -3476,6 +3517,7 @@ function olDrain() {
       let avail = 0; while (avail < 5 && O.recs['m' + (O.next + avail)]) avail++;
       const fast = !O.live || avail > 3;                                 // catching up after joining: skip the animations
       O.next++;
+      if (Number.isFinite(raw.at)) O.lastAt = raw.at;
       const rec = olAccept(raw);
       if (!rec) continue;
       if (fast) { olApplyFast(rec); caught = true; } else olApply(rec);
@@ -3505,7 +3547,7 @@ function olSchedAI() {
 }
 async function olPublish(rec) {
   const O = G.online, me = OL, idx = O.next, key = 'm' + idx;
-  rec = Object.assign({ by: O.uid, seat: G.s.turn }, rec);
+  rec = Object.assign({ by: O.uid, seat: G.s.turn, at: Date.now() }, rec);
   O.sending = true; O.pending.add(key);
   renderAll();
   try { await me.be.set(`rooms/${O.code}/moves/g${O.n}/${key}`, rec); }
@@ -3537,6 +3579,194 @@ function olShowCode() {
   $('#codeClose').onclick = closeOverlay;
 }
 
+/* ---------- turn-by-turn play ---------- */
+/*
+  A turn-by-turn room (meta.a) works like any other room, except nobody has to be there at the same time:
+  - no clock, and nobody is called "offline";
+  - each player keeps a small entry under users/<id>/games, which is the "My games" list;
+  - a list entry is worked out by replaying the room's moves on the device (the same replay a joining player does),
+    so the list can say "your turn", "waiting for Ben" or "you won 54 – 41" without anybody opening the game;
+  - the next game of a room waits until every player has seen the last result, so every record gets saved.
+*/
+const OL_TAKEOVER_H = 72;                      // after this many quiet hours the others may hand a player's seat to the computer
+const OL_CACHE = 'hexfill.olCache';
+function olAgo(t) {
+  if (!t) return '';
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (m < 2) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = Math.round(m / 60); if (h < 48) return h + ' h ago';
+  return Math.round(h / 24) + ' days ago';
+}
+function olIdleHours() { const O = G && G.online; return O && O.lastAt ? (Date.now() - O.lastAt) / 3600000 : 0; }
+// Nobody is pushed a notification (the free plan has no server), so a nudge goes through the phone's own share sheet.
+function olNudge(p) {
+  const O = G.online, name = G.names[p], url = olLink();
+  const text = `${name}, it is your move in our KillerFiller game (room ${O.code}).`;
+  if (navigator.share) navigator.share({ title: 'KillerFiller', text, url }).catch(() => {});
+  else olCopy(`${text} ${url}`, `Message copied. Paste it to ${name}.`);
+}
+function olTakeoverAsk(p) {
+  overlay(`<h3>Let the computer play for ${esc(G.names[p])}?</h3><p class="sub">The computer plays their moves from now on, for this game only.</p><div class="btns"><button class="btn ink" id="tkOk" type="button">Let the computer play</button><button class="btn" id="tkNo" type="button">Cancel</button></div>`);
+  $('#tkOk').onclick = () => { closeOverlay(); olTakeover(p); }; $('#tkNo').onclick = closeOverlay;
+}
+// The result sheet: Rematch and New board wait until every person has seen this result.
+function olGate() {
+  const O = G && G.online; if (!O || !O.async || !G.s.over) return;
+  const re = $('#rRe'), nw = $('#rNew'), wait = $('#rWait'); if (!re) return;
+  const miss = [];
+  O.seatUid.forEach((u, p) => { if (u && G.humans[p] && !O.done[u]) miss.push(u === O.uid ? null : G.names[p]); });
+  const others = miss.filter(Boolean), lock = miss.length > 0;
+  re.disabled = lock; if (nw) nw.disabled = lock;
+  if (wait) { wait.hidden = !lock; wait.textContent = !lock ? '' : others.length ? `Waiting for ${others.join(' and ')} to look at the result.` : 'Saving your result…'; }
+}
+
+// Replay a room's current game without the screen.
+function olReplay(room) {
+  const v = room.game, c0 = decodeCode(String(v.code || '')); if (!c0) throw new Error('settings');
+  const cfg = normalizeCfg(Object.assign({}, c0)), s = generate(cfg).state;
+  const uids = arr(v.uids, cfg.players, ''), names = arr(v.names, cfg.players, '').map(cleanName);
+  const humans = cfg.slots.slice(0, cfg.players).map(x => x === 'H');
+  const moves = toObj(toObj(room.moves)['g' + v.n]);
+  let lastAt = Number.isFinite(v.t) ? v.t : 0;
+  for (let i = 0; moves['m' + i]; i++) {
+    const raw = moves['m' + i];
+    if (raw && Number.isFinite(raw.at)) lastAt = raw.at;
+    const rec = olAcceptRaw(raw, s, humans, uids);
+    if (!rec) continue;
+    if (rec.t === 'c') playColor(s, rec.c); else if (rec.t === 'p') applyPower(s, rec.a); else humans[rec.seat] = false;
+  }
+  return { s, humans, uids, names, n: v.n, lastAt, P: cfg.players, misere: !!cfg.misere };
+}
+// One line of the My games list. Everything the list shows is in this small object, which is also what the start screen keeps in its cache.
+function olSummarize(code, room, uid, results) {
+  const out = { sum: { code, st: 'gone', t: 0 }, save: null, mark: null };
+  if (!room || !room.meta) return out;
+  const seats = toObj(room.seats);
+  if (!room.game) {
+    const cfg = decodeCode(String(room.meta.code || '')), mine = olSeatOf(uid, seats);
+    if (!cfg || mine < 0) return out;
+    const others = []; let open = 0;
+    for (let p = 0; p < cfg.players; p++) { const s = seats['s' + p]; if (s && s.uid) { if (s.uid !== uid) others.push(cleanName(s.name) || 'Player'); } else if (s && s.o) open++; }
+    out.sum = { code, st: 'lobby', t: room.meta.t || 0, with: others.join(', '), open, host: room.meta.host === uid };
+    return out;
+  }
+  let R; try { R = olReplay(room); } catch (e) { return out; }
+  const me = R.uids.indexOf(uid); if (me < 0) return out;
+  const others = R.names.filter((n, p) => p !== me && R.uids[p]), ai = R.humans.some((h, p) => !R.uids[p] || !h) ? ' + computer' : '';
+  const sum = { code, st: 'wait', t: R.lastAt, with: (others.join(', ') || 'the computer') + (others.length ? ai : '') };
+  if (R.s.over) {
+    const w = Array.from(R.s.winners || []), sc = Array.from(R.s.score), opp = sc.filter((x, p) => p !== me);
+    sum.st = 'over'; sum.res = w.includes(me) ? (w.length > 1 ? 'draw' : 'won') : 'lost';
+    sum.sc = `${sc[me]} – ${opp.length ? (R.misere ? Math.min.apply(null, opp) : Math.max.apply(null, opp)) : 0}`;
+    if (!toObj(results)[`${code}_${R.n}`]) out.save = { n: R.n, seat: me, s: R.s, uids: R.uids, names: R.names };
+    if (!toObj(toObj(toObj(room.done)['g' + R.n]))[uid]) out.mark = R.n;
+  } else {
+    // whose move is it? When the computer is up, the next person in turn order is the one who has to open the game
+    let q = R.s.turn;
+    if (!R.humans[q]) for (let k = 1; k <= R.P; k++) { const c = (q + k) % R.P; if (R.humans[c]) { q = c; break; } }
+    sum.st = R.uids[q] === uid ? 'yours' : 'wait'; sum.who = R.names[q];
+  }
+  out.sum = sum;
+  return out;
+}
+let OL_SCAN = null;
+function olScan() { return OL_SCAN || (OL_SCAN = olLoadGames().finally(() => { OL_SCAN = null; })); }
+// Reads the player's list, works out every game and saves the result of any finished game that has not been recorded yet.
+async function olLoadGames() {
+  const be = await netInit(), uid = be.uid;
+  let [idx, res] = await Promise.all([be.get(`users/${uid}/games`), be.get('results/' + uid)]);
+  const codes = Object.keys(toObj(idx)).filter(c => /^[A-Z]{5}$/.test(c)).slice(0, 30);
+  const rooms = await Promise.all(codes.map(c => be.get('rooms/' + c).then(r => ({ r }), () => ({ r: undefined, e: 1 }))));
+  const games = [], jobs = [];
+  codes.forEach((code, i) => {
+    if (rooms[i].e) { games.push({ code, st: 'err', t: 0 }); return; }
+    const o = olSummarize(code, rooms[i].r, uid, res);
+    games.push(o.sum);
+    if (o.save) jobs.push(olWriteResult(be, uid, code, o.save.n, o.save.seat, o.save.s, o.save.uids, o.save.names).then(ok => ok && o.mark != null ? be.set(`rooms/${code}/done/g${o.mark}/${uid}`, true).catch(() => {}) : null));
+    else if (o.mark != null) jobs.push(be.set(`rooms/${code}/done/g${o.mark}/${uid}`, true).catch(() => {}));
+  });
+  if (jobs.length) { await Promise.all(jobs); try { res = await be.get('results/' + uid); } catch (e) { /* keep the old list */ } }
+  const order = { yours: 0, wait: 1, lobby: 2, over: 3, err: 4, gone: 5 };
+  games.sort((a, b) => order[a.st] - order[b.st] || (b.t || 0) - (a.t || 0));
+  return { uid, games, tally: olTally(res), res };
+}
+function olGameText(g) {
+  const age = g.t ? ' · ' + olAgo(g.t) : '';
+  switch (g.st) {
+    case 'yours': return ['Your turn', `With ${g.with}${age}`];
+    case 'wait': return [`Waiting for ${g.who}`, `With ${g.with}${age}`];
+    case 'lobby': return [g.with ? 'Waiting to start' : 'Waiting for friends', g.host ? (g.open ? `${g.open} seat${g.open === 1 ? '' : 's'} still open` : 'Everyone is in. Start it when you are ready.') : 'The host starts the game.'];
+    case 'over': return [g.res === 'won' ? `You won ${g.sc}` : g.res === 'lost' ? `You lost ${g.sc}` : `Drawn ${g.sc}`, `With ${g.with}${age}`];
+    case 'err': return ['Could not load this game', 'Check your connection.'];
+    default: return ['This game is gone', 'It was closed, or you are no longer in it.'];
+  }
+}
+function olGameRow(g) {
+  const t = olGameText(g), done = g.st === 'over' || g.st === 'gone' || g.st === 'err';
+  return `<div class="game ${g.st}" data-code="${g.code}"><div class="gi"><b>${esc(t[0])}</b><small>${esc(t[1])}</small></div>` +
+    (g.st === 'gone' || g.st === 'err' ? '' : `<button class="btn ${g.st === 'yours' ? 'ink ' : ''}sm" data-open type="button">${g.st === 'over' ? 'Result' : 'Open'}</button>`) +
+    (done ? '<button class="btn sm" data-del type="button" aria-label="Remove from my games">Remove</button>' : '') + '</div>';
+}
+function olGamesBind(root, onChange) {
+  root.querySelectorAll('.game').forEach(row => {
+    const code = row.dataset.code, op = row.querySelector('[data-open]'), del = row.querySelector('[data-del]');
+    if (op) op.onclick = () => olOpenGame(code);
+    if (del) del.onclick = () => { del.disabled = true; netInit().then(be => olIndex(be, code, false)).then(() => { const c = LS.get(OL_CACHE, null); if (c && c.games) { c.games = c.games.filter(g => g.code !== code); LS.set(OL_CACHE, c); } onChange(); }); };
+  });
+}
+function olOpenGame(code) { olOpen({ code, auto: true }); }
+// "My games" on the online screen: shows what the start screen knows at once, then looks again.
+function olGamesFill() {
+  const sec = $('#olGames'); if (!sec) return;
+  const draw = games => {
+    if ($('#olGames') !== sec || !document.body.contains(sec)) return;
+    sec.hidden = !games.length;
+    $('#olGamesBody').innerHTML = `<div class="glist">${games.map(olGameRow).join('')}</div>`;
+    olGamesBind(sec, olGamesFill);
+  };
+  const c = LS.get(OL_CACHE, null); if (c && c.games) draw(c.games);
+  olScan().then(r => { olCacheSet(r); draw(r.games); }, () => {});
+}
+
+/* ---------- the online card on the start screen ---------- */
+let OL_HOME_T = 0;
+function olCacheSet(r) {
+  LS.set(OL_CACHE, { uid: r.uid, t: Date.now(), games: r.games, tally: { total: r.tally.total, opp: r.tally.opp.slice(0, 6).map(o => ({ uid: o.uid, name: o.name, g: o.g, w: o.w, d: o.d, l: o.l })) } });
+}
+function olHomeDraw() {
+  const sec = $('#olHome'); if (!sec) return;
+  const c = LS.get(OL_CACHE, null), T = c && c.tally && c.tally.total, games = (c && c.games) || [];
+  const show = netAvailable() && netReady() && c && (games.length || (T && T.g));
+  sec.hidden = !show; if (!show) return;
+  const yours = games.filter(g => g.st === 'yours');
+  let h = '';
+  if (games.length) {
+    h += `<div class="olh"><b>My games</b><span class="tag">${yours.length ? yours.length + ' waiting for you' : 'Nothing waiting for you'}</span></div>`;
+    if (yours.length) h += `<div class="glist">${yours.slice(0, 3).map(olGameRow).join('')}</div>`;
+  }
+  if (T && T.g) {
+    h += `<div class="olh"><b>Online record</b><span class="tag num">${T.w} won · ${T.d} drawn · ${T.l} lost</span></div>`;
+    const opp = (c.tally.opp || []).slice(0, 4);
+    if (opp.length) h += `<div class="seats">${opp.map(o => `<div class="seat"><span class="nm">${esc(o.name)}</span><span class="tag num">${h2h(o)}</span></div>`).join('')}</div>`;
+  }
+  h += `<div class="row" style="justify-content:flex-start">${games.length ? '<button class="btn" id="olHomeGames" type="button">All games</button>' : ''}${T && T.g ? '<button class="btn" id="olHomeRec" type="button">Records</button>' : ''}</div>`;
+  $('#olHomeBody').innerHTML = h;
+  olGamesBind($('#olHomeBody'), () => { olHomeDraw(); olHomeRefresh(true); });
+  if ($('#olHomeGames')) $('#olHomeGames').onclick = () => olOpen();
+  if ($('#olHomeRec')) $('#olHomeRec').onclick = () => { olOpen(); renderRecords(); };
+}
+// Looks at the games and records in the background. Only on devices that have used online play, and never more than every 20 seconds unless forced.
+async function olHomeRefresh(force) {
+  if (!netAvailable() || !netReady() || !LS.get('hexfill.olUsed', false)) return;
+  if (!force && Date.now() - OL_HOME_T < 20000) return;
+  OL_HOME_T = Date.now();
+  try { const r = await olScan(); olCacheSet(r); } catch (e) { return; }
+  if (!$('#setup').hidden) olHomeDraw();
+}
+function olHomeSoon(saved) { Promise.resolve(saved).catch(() => {}).then(() => olHomeRefresh(true)); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#setup') && !$('#setup').hidden) olHomeRefresh(false); });
+
 /* ---------- account (Google sign-in) and records ---------- */
 /*
   Every device starts as a guest (Firebase anonymous sign-in). "Sign in with Google" links a Google account to that guest, so the id stays the same.
@@ -3547,16 +3777,20 @@ function olShowCode() {
 const googleError = e => /operation-not-allowed/i.test(String((e && e.code) || '') + ' ' + String((e && e.message) || '')) ? 'Google sign-in is switched off. In Firebase open Authentication, Sign-in method, Google, and enable it.' : netError(e);
 const lst = (v, n) => arr(v, n, null).filter(x => x != null);
 
+async function olWriteResult(be, uid, code, n, seat, s, uids, names) {
+  const path = `results/${uid}/${code}_${n}`;
+  const rec = { room: code, n, t: Date.now(), seat, uids: arr(uids, s.P, ''), names: arr(names, s.P, '').map(cleanName), score: Array.from(s.score), win: Array.from(s.winners), misere: !!s.misere };
+  try { if (await be.get(path)) return true; await be.set(path, rec); return true; }          // already there (a reload after the game) is fine
+  catch (e) { return false; }
+}
 function olSaveResult() {
   const o = G && G.online;
   if (!o || !G.s.over || !netBackend || !(o.mySeat >= 0)) return Promise.resolve(false);
-  const s = G.s, be = netBackend, path = `results/${o.uid}/${o.code}_${o.n}`;
-  const rec = { room: o.code, n: o.n, t: Date.now(), seat: o.mySeat, uids: arr(o.uids, s.P, ''), names: arr(o.names, s.P, '').map(cleanName), score: Array.from(s.score), win: Array.from(s.winners), misere: !!s.misere };
-  return (async () => {
-    try { if (await be.get(path)) return true; await be.set(path, rec); return true; }       // already there (a reload after the game) is fine
-    catch (e) { return false; }
-  })();
+  const g = G;
+  return olWriteResult(netBackend, o.uid, o.code, o.n, o.mySeat, g.s, o.uids, o.names).then(ok => { if (ok && o.async) olMarkDone(o.code, o.n, o.uid); return ok; });
 }
+// "I have seen this result and my record is saved."
+function olMarkDone(code, n, uid) { return netBackend.set(`rooms/${code}/done/g${n}/${uid}`, true).catch(() => {}); }
 
 // Wins, draws and losses over all saved games, and head to head against each person you played: who finished ahead in the games you both played.
 function olTally(map) {
@@ -3622,7 +3856,7 @@ function olSignIn(say, refresh) {
     if (r.switched && r.old) await Promise.all(Object.keys(toObj(r.old)).map(k => be.set(`results/${r.uid}/${k}`, r.old[k]).catch(() => {})));   // carry the guest's records over
     const acc = be.account();
     if (!cleanName(LS.get(NAME_KEY, '')) && acc.name) LS.set(NAME_KEY, cleanName(String(acc.name).split(' ')[0]));
-    if (r.switched) { LS.set(ROOM_KEY, null); toast('Signed in. Loading your account…'); setTimeout(() => location.reload(), 600); return; }
+    if (r.switched) { LS.set(ROOM_KEY, null); LS.set(OL_CACHE, null); toast('Signed in. Loading your account…'); setTimeout(() => location.reload(), 600); return; }
     refresh(); setTimeout(() => { const m = $('#olMsg'); if (m) m.textContent = 'Signed in as ' + (acc.name || acc.email) + '.'; }, 0);
   }).catch(e => { say(googleError(e)); if ($('#olGoogle')) $('#olGoogle').disabled = false; });
 }
@@ -3631,7 +3865,7 @@ function olSignOutAsk(say) {
   $('#soNo').onclick = closeOverlay;
   $('#soOk').onclick = () => {
     $('#soOk').disabled = true;
-    netBackend.signOut().then(() => { LS.set(ROOM_KEY, null); netReset(); location.reload(); }, e => { closeOverlay(); say(netError(e)); });
+    netBackend.signOut().then(() => { LS.set(ROOM_KEY, null); LS.set(OL_CACHE, null); netReset(); location.reload(); }, e => { closeOverlay(); say(netError(e)); });
   };
 }
 
@@ -3665,6 +3899,7 @@ setInterval(() => {
 function olBoot() {
   olRefreshEntry();
   if (!netAvailable()) return;
+  setTimeout(() => olHomeRefresh(true), 400);
   $('#btnOlCreate').onclick = () => olOpen();
   $('#btnOlJoin').onclick = () => olOpen({ focusCode: true });
   $('#olRejoinBtn').onclick = () => { const sv = LS.get(ROOM_KEY, null); olOpen({ code: sv && sv.code, auto: true }); };
