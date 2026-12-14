@@ -42,9 +42,11 @@ svg.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-
 #setup { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 .wrap { max-width: 640px; margin: 0 auto; padding-bottom: 96px; }
 .brand { display: flex; align-items: center; gap: 14px; padding: 10px 0 4px; }
-.brand svg { width: 64px; height: 64px; flex: none; }
+.brand > svg { width: 64px; height: 64px; flex: none; }
 .brand h1 { font: 700 clamp(21px, 6.6vw, 30px)/1 var(--display); letter-spacing: -0.03em; margin: 0 0 6px; white-space: nowrap; }
 .brand p { margin: 0; color: var(--ink-2); max-width: 36ch; text-wrap: balance; }
+.brand > div { flex: 1; min-width: 0; }
+.brand #btnSoundSetup { align-self: flex-start; margin-top: 2px; }
 .sec { margin-top: 22px; }
 .sec > h2 { font: 600 12px/1 var(--text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
@@ -67,6 +69,11 @@ svg.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-
 .look span { font-size: 12px; color: var(--ink-3); line-height: 1.25; padding: 0 4px; }
 .look:hover { border-color: var(--ink-3); }
 .look[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.lookrow { display: flex; align-items: center; gap: 12px; }
+.lookrow canvas { width: 72px; height: 52px; border-radius: 9px; flex: none; display: block; }
+.lookrow .lab { flex: 1; min-width: 0; font-weight: 600; }
+.lookrow small { display: block; color: var(--ink-3); font-weight: 400; margin-top: 1px; }
+.sheet .looks { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 16px; }
 .slots { display: flex; flex-direction: column; gap: 8px; }
 .slot { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
 .slot .who { display: flex; align-items: center; gap: 10px; font-weight: 600; }
@@ -75,11 +82,22 @@ svg.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-
 .tog .t { min-width: 0; }
 .tog b { display: block; }
 .tog small { color: var(--ink-3); display: block; line-height: 1.3; }
-.sw { position: relative; width: 46px; height: 28px; flex: none; border-radius: 99px; border: 0; background: var(--line); transition: background .15s; }
-.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.sw { position: relative; width: 46px; height: 28px; flex: none; border-radius: 99px; border: 0; background: var(--line); transition: background .2s ease; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 99px; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), width .16s ease, background .2s ease; }
 .sw:disabled { opacity: .4; cursor: default; }
 .sw[aria-checked="true"] { background: var(--ink); }
 .sw[aria-checked="true"]::after { transform: translateX(18px); background: var(--on-ink); }
+/* pressing stretches the knob towards where it will go; a switch that was just flipped slides over stretched, settles with a small bounce and the track fades to its colour */
+.sw:active:not(:disabled)::after { width: 28px; }
+.sw[aria-checked="true"]:active:not(:disabled)::after { transform: translateX(12px); }
+.sw.flip::after { animation: swOff .34s cubic-bezier(.3, .7, .4, 1); }
+.sw.flip[aria-checked="true"]::after { animation: swOn .34s cubic-bezier(.3, .7, .4, 1); }
+.sw.flip { animation: swTrackOff .22s ease; }
+.sw.flip[aria-checked="true"] { animation: swTrackOn .22s ease; }
+@keyframes swOn { 0% { transform: translateX(0); width: 28px; background: var(--surface); } 50% { transform: translateX(12px); width: 28px; } 78% { transform: translateX(19.5px); width: 22px; } 100% { transform: translateX(18px); width: 22px; } }
+@keyframes swOff { 0% { transform: translateX(12px); width: 28px; background: var(--on-ink); } 50% { transform: translateX(0); width: 28px; } 78% { transform: translateX(-1.5px); width: 22px; } 100% { transform: translateX(0); width: 22px; } }
+@keyframes swTrackOn { from { background: var(--line); } }
+@keyframes swTrackOff { from { background: var(--ink); } }
 .field { display: flex; gap: 8px; width: 100%; }
 .field input { flex: 1; min-width: 0; background: var(--surface-2); border: 1px solid transparent; border-radius: 10px; padding: 9px 12px; font: 600 15px var(--text); color: var(--ink); letter-spacing: .02em; }
 .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 11px; padding: 8px 12px; font-weight: 600; min-height: 38px; display: inline-flex; align-items: center; gap: 6px; }
@@ -200,6 +218,7 @@ body[data-tile="sq"] .pick .hx { clip-path: none; border-radius: 14px; }
 body[data-tile="sq"] .chip .sw2 { clip-path: none; border-radius: 3px; width: 11px; height: 11px; }
 @media (max-width: 480px) { .ghead .ttl small { display: none; } }
 @media (max-width: 440px) { .ghead { gap: 4px; justify-content: space-between; } .ghead .ttl { display: none; } .ib { width: 36px; height: 36px; border-radius: 11px; } }
+@media (max-width: 350px) { .ghead { gap: 2px; } .ghead .ib { width: 33px; height: 33px; } }   /* eight buttons on a 320 px phone */
 /* palette buttons follow the board look */
 body[data-look="candy"] .pick .hx { border-radius: 16px; }
 body[data-look="candy"][data-tile="hex"] .pick .hx { clip-path: none; border-radius: 18px; }
@@ -280,10 +299,6 @@ body[data-look="pop"] .pick .badge, body[data-look="pop"] .pick .kb, body[data-l
 .game .gi small { display: block; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .olh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .olh .tag { font: 600 12px var(--text); color: var(--ink-3); }
-.olopt { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-.olopt input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--focus); }
-.olopt b { display: block; }
-.olopt small { display: block; color: var(--ink-3); line-height: 1.3; }
 .diag { display: flex; flex-direction: column; gap: 10px; }
 .dg { display: flex; gap: 10px; align-items: flex-start; }
 .dg b { width: 18px; flex: none; text-align: center; }
@@ -304,6 +319,7 @@ body.online #btnUndo, body.online #btnHint { display: none; }
         <h1>KillerFiller</h1>
         <p>Claim the board one color at a time. Walls, gems, power-ups and 1–4 players.</p>
       </div>
+      <button class="ib" id="btnSoundSetup" type="button" aria-label="Turn sound off" title="Sound (M)"></button>
     </div>
 
     <div class="sec">
@@ -313,8 +329,8 @@ body.online #btnUndo, body.online #btnHint { display: none; }
 
     <div class="sec">
       <h2>Board look</h2>
-      <div class="looks" id="looks" role="radiogroup" aria-label="Board look"></div>
-      <div class="card" style="margin-top:10px"><div class="tog" id="soundRow"></div></div>
+      <div class="card"><div class="lookrow"><canvas id="lookPv" aria-hidden="true"></canvas><span class="lab"><span id="lookName"></span><small id="lookText"></small></span><button class="btn" id="btnLooks" type="button" aria-haspopup="dialog">Change</button></div></div>
+      <div id="lookStore" hidden><div class="looks" id="looks" role="radiogroup" aria-label="Board look"></div></div>
     </div>
 
     <div class="sec">
@@ -409,6 +425,7 @@ body.online #btnUndo, body.online #btnHint { display: none; }
     <button class="ib" id="btnUndo" type="button" aria-label="Undo your last move" title="Undo (U)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button class="ib" id="btnHint" type="button" aria-label="Show a hint" title="Hint (H)"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
     <button class="ib" id="btnLook" type="button" aria-label="Change the board look" title="Change the board look"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.6-2-.4-1.2.2-2.2 1.5-2.2H17a4 4 0 0 0 4-4A9 9 0 0 0 12 3z"/><circle cx="7.6" cy="11.4" r=".9"/><circle cx="10.2" cy="7.2" r=".9"/><circle cx="14.8" cy="7.2" r=".9"/></svg></button>
+    <button class="ib" id="btnSound" type="button" aria-label="Turn sound off" title="Sound (M)"></button>
     <button class="ib" id="btnSym" type="button" aria-label="Show color symbols" aria-pressed="false" title="Color symbols"><svg class="i" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.2"/><rect x="14" y="3.8" width="6.4" height="6.4" rx="1"/><path d="M7 14l3.4 6H3.6z"/><path d="M14.5 14.5l5 5M19.5 14.5l-5 5"/></svg></button>
     <button class="ib" id="btnCode" type="button" aria-label="Share game code" title="Share game code"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6"/></svg></button>
     <button class="ib" id="btnHelp" type="button" aria-label="How to play" title="How to play"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></button>
@@ -1352,6 +1369,7 @@ const svgIcon = (d, cls) => `<svg class="${cls || 'i'}" viewBox="0 0 24 24"><pat
 const rgbStr = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
 const lumOf = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 function toast(msg) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());      // a new message replaces the last one (they sit in the same spot)
   const t = el('div', { class: 'toast', role: 'status' }, msg);
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
@@ -1447,6 +1465,15 @@ function renderLogo() {
     return `<polygon points="${pts}" fill="${PAL[c]}"/>`;
   }).join('');
 }
+// A switch. The setup screen is redrawn after every change, so the switch that was just flipped is new: it plays the slide (class flip).
+let SW_FLIP = null;
+function mkSwitch(label, on, onFlip, disabled) {
+  const b = el('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!on), 'aria-label': label });
+  if (disabled) b.disabled = true;
+  if (SW_FLIP === label) { SW_FLIP = null; b.classList.add('flip'); b.addEventListener('animationend', () => b.classList.remove('flip'), { once: true }); }
+  b.onclick = () => { SW_FLIP = label; onFlip(); if (SW_FLIP === label) SW_FLIP = null; };
+  return b;
+}
 function renderSetup() {
   normalizeCfg(CFG);
   seg('#segPlayers', [[2, '2'], [3, '3'], [4, '4']], CFG.players, v => { CFG.players = v; renderSetup(); });
@@ -1467,18 +1494,12 @@ function renderSetup() {
   $('#timerNote').textContent = CFG.timer ? 'When time runs out, a random color is played. Computer players are not timed.' : 'No clock.';
   const sr = $('#stuckRow');
   sr.innerHTML = `<div class="t"><b>End when a player is stuck</b><small>${CFG.stuck ? 'The game ends the moment a player has no tile left to claim. Sealing off tiles means nothing here.' : 'Off: a stuck player skips turns. Tiles only one player can reach are theirs when the game ends.'}</small></div>`;
-  const ssw = el('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!CFG.stuck), 'aria-label': 'End when a player is stuck' });
-  ssw.onclick = () => { CFG.stuck = !CFG.stuck; renderSetup(); };
-  sr.appendChild(ssw);
+  sr.appendChild(mkSwitch('End when a player is stuck', CFG.stuck, () => { CFG.stuck = !CFG.stuck; renderSetup(); }));
   const tr = $('#touchRow'); tr.innerHTML = '<div class="t"><b>Same colors may touch</b><small>Off: no two neighboring tiles share a color when the game starts.</small></div>';
-  const tsw = el('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!CFG.touch), 'aria-label': 'Same colors may touch' });
-  tsw.onclick = () => { CFG.touch = !CFG.touch; renderSetup(); };
-  tr.appendChild(tsw);
+  tr.appendChild(mkSwitch('Same colors may touch', CFG.touch, () => { CFG.touch = !CFG.touch; renderSetup(); }));
   const two = CFG.players === 2, fr = $('#fairRow');
   fr.innerHTML = `<div class="t"><b>Fair mode</b><small>${two ? 'Mirrors the board so both players start with exactly the same chances. Off: a random board.' : 'Only available with two players.'}</small></div>`;
-  const fsw = el('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(two && !!CFG.fair), 'aria-label': 'Fair mode' });
-  fsw.disabled = !two; fsw.onclick = () => { CFG.fair = !CFG.fair; renderSetup(); };
-  fr.appendChild(fsw);
+  fr.appendChild(mkSwitch('Fair mode', two && CFG.fair, () => { CFG.fair = !CFG.fair; renderSetup(); }, !two));
   const humans = CFG.slots.slice(0, CFG.players).filter(x => x === 'H').length;
   const slots = $('#slots'); slots.innerHTML = '';
   for (let p = 0; p < CFG.players; p++) {
@@ -1489,9 +1510,7 @@ function renderSetup() {
   const tw = $('#twists'); tw.innerHTML = '';
   TWISTS.forEach(([k, name, desc]) => {
     const row = el('div', { class: 'tog' }, `<div class="t"><b>${name}</b><small>${desc}</small></div>`);
-    const sw = el('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!CFG[k]), 'aria-label': name });
-    sw.onclick = () => { CFG[k] = !CFG[k]; renderSetup(); };
-    row.appendChild(sw); tw.appendChild(row);
+    row.appendChild(mkSwitch(name, CFG[k], () => { CFG[k] = !CFG[k]; renderSetup(); })); tw.appendChild(row);
   });
   const seedIn = $('#seed'); if (document.activeElement !== seedIn) seedIn.value = CFG.seed;
   $('#seedNote').textContent = CFG.seedKeep ? 'Your seed is kept: every game uses this board. Press Random to get a new board every time again.' : 'Every new game gets a new board. Type a seed to keep one.';
@@ -1910,9 +1929,11 @@ function resolveLook() {
   if (st.cssLook) document.body.dataset.gl = LOOK; else delete document.body.dataset.gl;
   return st;
 }
-function applyLook(id) {
+// fromAccount: the look comes from the player's Google account (u9_online.js), so it is not a new choice to save there
+function applyLook(id, fromAccount) {
   LOOK = LOOKS[id] ? id : 'classic';
   LS.set('hexfill.look', LOOK);
+  if (!fromAccount) { LS.set('hexfill.lookT', Date.now()); if (typeof olLookSave === 'function') olLookSave(); }
   applyPalette();
   SPRITES.clear(); L.shKey = null;
   readTheme();
@@ -2008,16 +2029,34 @@ function renderLooks() {
       box.appendChild(b);
     });
   }
-  const sr = $('#soundRow');
-  sr.innerHTML = `<div class="t"><b>Sound</b><small>Pops, bells and a tick for the last seconds. Made right here, no downloads.</small></div>`;
-  const ssw = el('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(SFX.on), 'aria-label': 'Sound' });
-  ssw.onclick = () => { SFX.setOn(!SFX.on); renderLooks(); };
-  sr.appendChild(ssw);
+  $('#lookName').textContent = LOOKS[LOOK].name; $('#lookText').textContent = LOOKS[LOOK].text;
+  drawLookPreview($('#lookPv'), LOOK, CFG.tile);
   box.querySelectorAll('.look').forEach(b => {
     b.setAttribute('aria-checked', String(b.dataset.look === LOOK));
-    drawLookPreview(b.querySelector('canvas'), b.dataset.look, CFG.tile);
+    if (!box.closest('[hidden]')) drawLookPreview(b.querySelector('canvas'), b.dataset.look, CFG.tile);   // the full picker is drawn when its sheet is open
   });
 }
+// The full picker lives in a hidden store on the setup screen and moves into a sheet while you choose (overlay() and closeOverlay() put it back).
+function parkLooks() { const l = $('#looks'), st = $('#lookStore'); if (l && st && l.parentNode !== st) st.appendChild(l); }
+function openLooks() {
+  const acct = netAvailable() && LS.get('hexfill.olAcct', false) ? ' Signed in with Google, your choice follows you to your other devices.' : '';
+  overlay(`<h3>Board look</h3><p class="sub">Changes how the tiles look. During a game the palette button in the top bar switches to the next look.${acct}</p><div id="lookSlot"></div><div class="btns"><button class="btn ink" id="lkDone" type="button">Done</button></div>`);
+  $('#lookSlot').replaceWith($('#looks'));
+  renderLooks();
+  $('#lkDone').onclick = closeOverlay;
+  const cur = $('.look[aria-checked="true"]'); if (cur) cur.focus();
+}
+const SOUND_ON = '<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+const SOUND_OFF = '<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function renderSoundBtn() {          // the speaker in the game's top bar and the one on the setup screen
+  ['#btnSound', '#btnSoundSetup'].forEach(sel => {
+    const b = $(sel); if (!b) return;
+    b.innerHTML = SFX.on ? SOUND_ON : SOUND_OFF;
+    b.setAttribute('aria-label', SFX.on ? 'Turn sound off' : 'Turn sound on');
+    b.title = (SFX.on ? 'Sound on' : 'Sound off') + ' (M)';
+  });
+}
+function toggleSound() { SFX.setOn(!SFX.on); renderSoundBtn(); toast(SFX.on ? 'Sound on' : 'Sound off'); }
 /* ===== KillerFiller interface: sound effects (all synthesized here with Web Audio, no audio files) ===== */
 const SFX = (() => {
   let ac = null, master = null, on = LS.get('hexfill.sound', true);
@@ -2895,13 +2934,14 @@ function finishGame() {
   later(showResult, 900);
 }
 function overlay(html, onClose) {
+  parkLooks();
   const root = $('#overlays'); root.innerHTML = '';
   const back = el('div', { class: 'sheet-back' }, `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`);
   back.addEventListener('pointerdown', e => { if (e.target === back) closeOverlay(); });
   root.appendChild(back); root._onClose = onClose || null;
   return back;
 }
-function closeOverlay() { const r = $('#overlays'); r.innerHTML = ''; r._onClose = null; }
+function closeOverlay() { parkLooks(); const r = $('#overlays'); r.innerHTML = ''; r._onClose = null; }
 function showResult() {
   if (!G || !G.s.over) return;
   const s = G.s, hi = Math.max.apply(null, Array.from(s.score)) || 1;
@@ -2935,6 +2975,7 @@ function leaveGame() {
   closeOverlay(); G = null; document.body.classList.remove('online'); setRoomPalette(null);
   $('#game').hidden = true; $('#setup').hidden = false; renderSetup(); renderLooks();
   if (online) { olRefreshEntry(); olHomeSoon(saved); }
+  if (typeof olLookSync === 'function') olLookSync();      // a look chosen on another device during the game comes now
 }
 function askLeave() {
   if (!G) return;
@@ -2990,8 +3031,13 @@ $('#btnHint').onclick = hint;
 $('#btnCode').onclick = showCode;
 $('#btnHelp').onclick = showHelp;
 $('#btnLook').onclick = cycleLook;
+$('#btnSound').onclick = toggleSound;
+$('#btnSoundSetup').onclick = toggleSound;
+$('#btnLooks').onclick = openLooks;
+renderSoundBtn();
 $('#btnSym').onclick = () => { if (!G) return; G.symbols = !G.symbols; LS.set('hexfill.symbols', G.symbols); $('#btnSym').setAttribute('aria-pressed', String(G.symbols)); renderAll(); };
 $('#btnReady').onclick = () => { G.curtain = false; $('#curtain').hidden = true; updateVisibility(); renderAll(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#game').hidden && $('#overlays').firstChild) closeOverlay(); });   // sheets on the setup screen (board look)
 document.addEventListener('keydown', e => {
   if (!G || $('#game').hidden || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'Escape') { if ($('#overlays').firstChild) closeOverlay(); else if (G.mode) { G.mode = null; renderAll(); } return; }
@@ -2999,6 +3045,7 @@ document.addEventListener('keydown', e => {
   if (/^[1-7]$/.test(e.key)) onPick(+e.key - 1);
   else if (e.key === 'u' || e.key === 'U') undo();
   else if (e.key === 'h' || e.key === 'H') hint();
+  else if (e.key === 'm' || e.key === 'M') toggleSound();
 });
 new ResizeObserver(() => layoutBoard()).observe($('#boardwrap'));
 function themeChanged() { readTheme(); renderLooks(); if (G && LOOKS[LOOK].cssLook && !$('#game').hidden) { buildPalette(); renderAll(); } requestDraw(); }
@@ -3013,7 +3060,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = '142c247483d8'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = 'dd0ac33c578a'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -3434,12 +3481,18 @@ function renderHome(msg) {
   if (!ready) h += `<div class="sec"><h2>Connect</h2><div class="card"><p class="muted" style="margin:0">Online games run on a free Firebase project. Paste its web config once on this device. The setup guide shows where to find it.</p><div class="field"><textarea id="olCfg" rows="6" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  databaseURL: &quot;...&quot;,&#10;  projectId: &quot;...&quot;&#10;};" spellcheck="false" autocomplete="off" aria-label="Firebase config"></textarea></div><div class="row"><button class="btn ink" id="olCfgSave" type="button">Save settings</button></div></div></div>`;
   if (ready) h += '<div class="sec" id="olGames" hidden><h2>My games</h2><div class="card" id="olGamesBody"></div></div>';
   h += `<div class="sec"><h2>Your name</h2><div class="card"><div class="field"><input id="olName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Name your friends will see" value="${esc(LS.get(NAME_KEY, ''))}" aria-label="Your name"></div></div></div>`;
-  h += `<div class="sec"><h2>Host a game</h2><div class="card"><p class="muted" style="margin:0">Uses the board and rules from the setup screen. Seats: ${esc(seatsTxt)}. Human seats are for friends; you can swap any seat for a computer in the lobby.</p><div class="modes">${cfgChips(cfg)}</div><label class="olopt"><input type="checkbox" id="olAsync"${LS.get('hexfill.olAsync', false) ? ' checked' : ''}><span><b>Turn-by-turn</b><small>Nobody has to be online at the same time. Each player makes a move when they open the game, and finds it again under My games.</small></span></label><button class="btn ink big" id="olCreate" type="button"${ready ? '' : ' disabled'}>Create room</button></div></div>`;
+  h += `<div class="sec"><h2>Host a game</h2><div class="card"><p class="muted" style="margin:0">Uses the board and rules from the setup screen. Seats: ${esc(seatsTxt)}. Human seats are for friends; you can swap any seat for a computer in the lobby.</p><div class="modes">${cfgChips(cfg)}</div><div class="tog" id="olAsyncRow"><div class="t"><b>Turn-by-turn</b><small>Nobody has to be online at the same time. Each player makes a move when they open the game, and finds it again under My games.</small></div></div><button class="btn ink big" id="olCreate" type="button"${ready ? '' : ' disabled'}>Create room</button></div></div>`;
   h += `<div class="sec"><h2>Join a game</h2><div class="card"><div class="field"><input id="olCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code, 5 letters" aria-label="Room code"><button class="btn ink" id="olJoin" type="button"${ready ? '' : ' disabled'}>Join</button></div>${saved && saved.code ? `<div class="row"><span class="lab">Your last room<small>${esc(saved.code)}</small></span><button class="btn" id="olRejoin" type="button"${ready ? '' : ' disabled'}>Rejoin</button></div>` : ''}</div></div>`;
   if (ready) h += `<div class="sec"><h2>Account and records</h2><div class="card" id="olAcct"><p class="muted" style="margin:0">Checking your account…</p></div></div>`;
   if (ready) h += `<div class="row" style="margin-top:18px"><button class="btn" id="olDiag" type="button">Test connection</button>${!FIREBASE_CONFIG && LS.get('hexfill.fbcfg', null) ? '<button class="btn" id="olCfgClear" type="button">Change Firebase settings</button>' : ''}</div>`;
   box._sub = null; box.innerHTML = h;
   const name = $('#olName'), code = $('#olCode'), say = t => { $('#olMsg').textContent = t || ''; };
+  // Turn-by-turn: the same switch as on the setup screen, remembered between visits; flipping it swaps in a new switch that plays the slide
+  const asyncSw = () => {
+    const sw = mkSwitch('Turn-by-turn', LS.get('hexfill.olAsync', false), () => { LS.set('hexfill.olAsync', !LS.get('hexfill.olAsync', false)); sw.replaceWith(asyncSw()); });
+    sw.id = 'olAsync'; return sw;
+  };
+  if ($('#olAsyncRow')) $('#olAsyncRow').appendChild(asyncSw());
   if (ready) { olAcctFill(say, () => renderHome()); olGamesFill(); }
   name.addEventListener('input', () => LS.set(NAME_KEY, cleanName(name.value)));
   const run = async fn => {
@@ -3454,7 +3507,7 @@ function renderHome(msg) {
     LS.set('hexfill.fbcfg', c); netReset(); renderHome('Saved. You can create or join a room now.');
   };
   if ($('#olCfgClear')) $('#olCfgClear').onclick = () => { LS.set('hexfill.fbcfg', null); netReset(); renderHome(); };
-  if ($('#olCreate')) $('#olCreate').onclick = () => { LS.set(NAME_KEY, olName()); const tb = !!$('#olAsync').checked; LS.set('hexfill.olAsync', tb); run(() => olCreate(tb)); };
+  if ($('#olCreate')) $('#olCreate').onclick = () => { LS.set(NAME_KEY, olName()); const tb = $('#olAsync').getAttribute('aria-checked') === 'true'; LS.set('hexfill.olAsync', tb); run(() => olCreate(tb)); };
   const doJoin = c => { LS.set(NAME_KEY, olName()); run(() => olJoin(c)); };
   if ($('#olJoin')) $('#olJoin').onclick = () => doJoin(code.value);
   code.addEventListener('input', () => { code.value = cleanRoom(code.value); });
@@ -4033,6 +4086,7 @@ function olAcctFill(say, refresh) {
     if (!document.body.contains(card)) return;
     const acc = be ? be.account() : null;
     let h = '';
+    if (acc) { const was = LS.get(OL_ACCT, false); LS.set(OL_ACCT, !!acc.google); if (acc.google && !was) olLookSync(); }   // the board look follows the account from now on
     if (!acc) h = '<p class="muted" style="margin:0">Your account shows here once you are connected.</p>';
     else if (acc.google) h = `<p style="margin:0"><b>Signed in with Google</b> as ${esc(acc.name || acc.email || 'your account')}</p><p class="muted" style="margin:0">Your records follow you to any device where you sign in.</p>`;
     else h = '<p class="muted" style="margin:0">You are playing as a guest. Your records belong to this browser. Sign in with Google to keep them when you change device or clear your browser data.</p>';
@@ -4084,7 +4138,9 @@ function olSignIn(say, refresh) {
     }
     const acc = be.account();
     if (!cleanName(LS.get(NAME_KEY, '')) && acc.name) LS.set(NAME_KEY, cleanName(String(acc.name).split(' ')[0]));
-    if (r.switched) { LS.set(ROOM_KEY, null); LS.set(OL_CACHE, null); toast('Signed in. Loading your account…'); setTimeout(() => location.reload(), 600); return; }
+    LS.set(OL_ACCT, true);                                               // the board look follows the account (an existing account brings its own: LOOK_T 0)
+    if (r.switched) { LS.set(LOOK_T, 0); LS.set(ROOM_KEY, null); LS.set(OL_CACHE, null); toast('Signed in. Loading your account…'); setTimeout(() => location.reload(), 600); return; }
+    olLookSync();                                                        // a newly linked account takes this device's look
     refresh(); setTimeout(() => { const m = $('#olMsg'); if (m) m.textContent = 'Signed in as ' + (acc.name || acc.email) + '.'; }, 0);
   }).catch(e => { say(googleError(e)); if ($('#olGoogle')) $('#olGoogle').disabled = false; });
 }
@@ -4093,7 +4149,7 @@ function olSignOutAsk(say) {
   $('#soNo').onclick = closeOverlay;
   $('#soOk').onclick = () => {
     $('#soOk').disabled = true;
-    netBackend.signOut().then(() => { LS.set(ROOM_KEY, null); LS.set(OL_CACHE, null); netReset(); location.reload(); }, e => { closeOverlay(); say(netError(e)); });
+    netBackend.signOut().then(() => { LS.set(OL_ACCT, false); LS.set(ROOM_KEY, null); LS.set(OL_CACHE, null); netReset(); location.reload(); }, e => { closeOverlay(); say(netError(e)); });
   };
 }
 
@@ -4123,6 +4179,38 @@ setInterval(() => {
   if (key !== G.online.absKey) { G.online.absKey = key; renderAll(); }
 }, 1000);
 
+/* ---------- the board look follows a Google account ----------
+   users/<uid>/look = { v: look id, t: when it was chosen }. Signed in with Google: every pick is saved there, and on start-up,
+   when the page comes back into view and after a game the newer of the two (this device's last pick, the account's) wins.
+   Guests keep their look on the device only, as before. The colours of an online room still come from whoever started it. */
+const OL_ACCT = 'hexfill.olAcct', LOOK_T = 'hexfill.lookT';
+function olLookSave(be) {
+  if (!netAvailable() || !netReady() || !LS.get(OL_ACCT, false)) return Promise.resolve(false);
+  return (be ? Promise.resolve(be) : netInit()).then(b => {
+    const a = b.account(); if (!a.google) return false;
+    return b.set(`users/${a.uid}/look`, { v: LOOK, t: LS.get(LOOK_T, 0) || Date.now() }).then(() => true);
+  }).catch(() => false);
+}
+let OL_LOOK_RUN = null;
+function olLookSync() {
+  if (!netAvailable() || !netReady() || !(LS.get(OL_ACCT, false) || LS.get('hexfill.olUsed', false))) return Promise.resolve();
+  if (OL_LOOK_RUN) return OL_LOOK_RUN;
+  return (OL_LOOK_RUN = (async () => {
+    let be; try { be = await netInit(); } catch (e) { return; }
+    const a = be.account();
+    if (!a.google) { LS.set(OL_ACCT, false); return; }
+    LS.set(OL_ACCT, true);
+    let r; try { r = await be.get(`users/${a.uid}/look`); } catch (e) { return; }
+    const mine = Number(LS.get(LOOK_T, 0)) || 0, t = r && Number(r.t);
+    if (r && LOOKS[r.v] && t >= mine) {
+      if (r.v === LOOK) { LS.set(LOOK_T, t); return; }
+      if (G && !$('#game').hidden) return;                 // never in the middle of a game; it comes after leaving
+      LS.set(LOOK_T, t); applyLook(r.v, true);
+    } else if (!r || !LOOKS[r.v] || mine > t) await olLookSave(be);
+  })().finally(() => { OL_LOOK_RUN = null; }));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) olLookSync(); });
+
 /* ---------- start-up ---------- */
 function olBoot() {
   olRefreshEntry();
@@ -4130,6 +4218,7 @@ function olBoot() {
   if (LS.get('hexfill.olUsed', false)) olBadge();
   setTimeout(() => olCheckBuild(true), 5000);
   setTimeout(() => olHomeRefresh(true), 400);
+  olLookSync();
   $('#btnOlCreate').onclick = () => olOpen();
   $('#btnOlJoin').onclick = () => olOpen({ focusCode: true });
   $('#olRejoinBtn').onclick = () => { const sv = LS.get(ROOM_KEY, null); olOpen({ code: sv && sv.code, auto: true }); };
