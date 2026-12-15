@@ -142,16 +142,28 @@ details.how summary { font-weight: 700; cursor: pointer; }
 #scene canvas { width: 100%; height: 100%; display: block; }
 body:not(:has(#game:not([hidden]))) #scene { display: none; }
 body.premium #boardwrap { -webkit-backdrop-filter: blur(5px) saturate(1.15); backdrop-filter: blur(5px) saturate(1.15); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 18px 40px -18px rgba(0,0,0,.55); }
-#scene .fx { position: absolute; inset: 0; opacity: .9; }
-#scene[data-scene="lava"] .fx { background: radial-gradient(circle at 20% 90%, #ffb347 0 1.6px, transparent 2.4px) 0 0/140px 260px, radial-gradient(circle at 70% 60%, #ff7a2a 0 1.2px, transparent 2px) 0 0/190px 320px, radial-gradient(circle at 45% 30%, #ffd27a 0 1px, transparent 1.8px) 0 0/120px 210px; animation: rise 14s linear infinite; }
-#scene[data-scene="glacier"] .fx { background: radial-gradient(circle at 30% 20%, #ffffff 0 1.4px, transparent 2px) 0 0/150px 220px, radial-gradient(circle at 75% 70%, #e6f7ff 0 1px, transparent 1.6px) 0 0/110px 170px; animation: sink 26s linear infinite; }
-#scene[data-scene="opal"] .fx { background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%) 0 0/300% 100%; animation: sheen 9s ease-in-out infinite alternate; }
-#scene[data-scene="tube"] .fx { background: radial-gradient(circle at 20% 30%, rgba(39,233,255,.8) 0 1.2px, transparent 2px) 0 0/130px 200px, radial-gradient(circle at 70% 80%, rgba(255,79,216,.7) 0 1px, transparent 1.8px) 0 0/170px 240px; animation: drift 30s linear infinite; }
-@keyframes rise { to { background-position: 0 -260px, 0 -320px, 0 -210px; } }
-@keyframes sink { to { background-position: 30px 220px, -20px 170px; } }
-@keyframes sheen { to { background-position: 100% 0; } }
-@keyframes drift { to { background-position: 130px -200px, -170px -240px; } }
-@media (prefers-reduced-motion: reduce) { #scene .fx { animation: none; } }
+/* the slow motion over a scene: layers of dots that move by exactly one tile of their pattern and start again. They move with
+   transform (the compositor does it, nothing is painted again), in steps of about 24 a second (a dot moves a pixel or less per step) */
+#scene .fx { position: absolute; inset: 0; opacity: .9; overflow: hidden; }
+#scene .fx b { position: absolute; inset: -340px; display: none; will-change: transform; }
+#scene[data-scene="lava"] .fx b, #scene[data-scene="glacier"] .fx b:nth-child(-n+2), #scene[data-scene="tube"] .fx b:nth-child(-n+2), #scene[data-scene="opal"] .fx b:first-child { display: block; }
+#scene[data-scene="lava"] .fx b:nth-child(1) { background: radial-gradient(circle at 20% 90%, #ffb347 0 1.6px, transparent 2.4px) 0 0/140px 260px; animation: fxL1 14s steps(336) infinite; }
+#scene[data-scene="lava"] .fx b:nth-child(2) { background: radial-gradient(circle at 70% 60%, #ff7a2a 0 1.2px, transparent 2px) 0 0/190px 320px; animation: fxL2 14s steps(336) infinite; }
+#scene[data-scene="lava"] .fx b:nth-child(3) { background: radial-gradient(circle at 45% 30%, #ffd27a 0 1px, transparent 1.8px) 0 0/120px 210px; animation: fxL3 14s steps(336) infinite; }
+#scene[data-scene="glacier"] .fx b:nth-child(1) { background: radial-gradient(circle at 30% 20%, #ffffff 0 1.4px, transparent 2px) 0 0/150px 220px; animation: fxG1 26s steps(624) infinite; }
+#scene[data-scene="glacier"] .fx b:nth-child(2) { background: radial-gradient(circle at 75% 70%, #e6f7ff 0 1px, transparent 1.6px) 0 0/110px 170px; animation: fxG2 26s steps(624) infinite; }
+#scene[data-scene="opal"] .fx b:nth-child(1) { inset: 0 auto 0 0; width: 300%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%); animation: fxO 9s ease-in-out infinite alternate; }
+#scene[data-scene="tube"] .fx b:nth-child(1) { background: radial-gradient(circle at 20% 30%, rgba(39,233,255,.8) 0 1.2px, transparent 2px) 0 0/130px 200px; animation: fxT1 30s steps(720) infinite; }
+#scene[data-scene="tube"] .fx b:nth-child(2) { background: radial-gradient(circle at 70% 80%, rgba(255,79,216,.7) 0 1px, transparent 1.8px) 0 0/170px 240px; animation: fxT2 30s steps(720) infinite; }
+@keyframes fxL1 { to { transform: translateY(-260px); } }
+@keyframes fxL2 { to { transform: translateY(-320px); } }
+@keyframes fxL3 { to { transform: translateY(-210px); } }
+@keyframes fxG1 { to { transform: translate(30px, 220px); } }
+@keyframes fxG2 { to { transform: translate(-20px, 170px); } }
+@keyframes fxO { to { transform: translateX(-66.6667%); } }
+@keyframes fxT1 { to { transform: translate(130px, -200px); } }
+@keyframes fxT2 { to { transform: translate(-170px, -240px); } }
+@media (prefers-reduced-motion: reduce) { #scene .fx b { animation: none; } }
 .look.premium { grid-column: 1 / -1; display: grid; grid-template-columns: 46% 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 12px; padding: 10px; min-height: 130px; background: linear-gradient(90deg, transparent 30%, rgba(4,12,24,.45) 60%, rgba(4,12,24,.55)), var(--scene) center/cover, #0b1a2c; color: #fff; order: 99; box-shadow: 0 10px 28px -10px rgba(0,0,0,.55), 0 0 0 1px rgba(255,215,120,.35); }
 .look.premium::after { padding: 2.5px; background: conic-gradient(from 210deg, #fff3c4, #ffc24b, #ff8a3d, #ffd36b, #fff8e0, #ffc24b, #fff3c4); }
 .look.premium canvas { grid-row: 1 / -1; margin: 0; align-self: center; box-shadow: 0 8px 20px -8px rgba(0,0,0,.6); }
@@ -183,11 +195,15 @@ body:not(.online) #oppScene, body:not(:has(#game:not([hidden]))) #oppScene { dis
 .wtag span { flex: 1; }
 .wtag small { display: block; font-weight: 500; opacity: .8; margin-top: 2px; }
 .wtag .btn { flex: none; padding: 6px 12px; }
+.wchg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0 0; padding: 9px 12px; border-radius: 14px; text-align: left; font: 600 13px/1.3 var(--text); color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.wchg > span { flex: 1; }
+.wchg .btn { flex: none; padding: 6px 12px; }
+.wchg .pkopts { flex-basis: 100%; }
 .wtag.premium { color: #6a250a; background: linear-gradient(135deg, rgba(212,86,26,.1), rgba(255,174,66,.2)); border: 1.5px solid #f3c96a; }
 @media (prefers-reduced-motion: reduce) { .wbanner { animation: none; } }
 /* legendary looks: after the premium cards (the order they unlock in), a white, ice-blue and gold frame that slowly turns */
 .look.legendary { order: 100; background: linear-gradient(90deg, transparent 30%, rgba(4,12,24,.4) 60%, rgba(4,12,24,.55)), var(--scene) center/cover, #0b2a45; box-shadow: 0 12px 32px -10px rgba(0,0,0,.6), 0 0 0 1px rgba(200,240,255,.45), 0 0 22px -4px rgba(120,220,255,.55); }
-.look.legendary::after { padding: 3px; background: conic-gradient(from var(--la, 0deg), #ffffff, #9ef0ff, #ffd36b, #ffffff, #7fd8ff, #ffe9a8, #ffffff); animation: legSpin 6s linear infinite; }
+.look.legendary::after { padding: 3px; background: conic-gradient(from var(--la, 0deg), #ffffff, #9ef0ff, #ffd36b, #ffffff, #7fd8ff, #ffe9a8, #ffffff); animation: legSpin 6s steps(144) infinite;   /* 24 steps a second: the frame is painted again each step */ }
 .look.legendary .sp { background: linear-gradient(135deg, #ffffff, #9ef0ff 45%, #ffd36b); color: #062036; }
 .look.legendary .lk { color: #bdefff; }
 @property --la { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
@@ -430,7 +446,9 @@ body[data-look="pop"] .pick .badge, body[data-look="pop"] .pick .kb, body[data-l
 .seat .nm { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seat .nm i { font: 600 11px/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-left: 6px; }
 .seat .tag { font: 600 12px var(--text); color: var(--ink-3); }
-.seat select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; font: 600 13px var(--text); max-width: 58%; min-width: 0; }
+.seat.hs { flex-wrap: wrap; }
+.seat .seatseg { flex-basis: 100%; display: flex; }
+.seat .seatseg button { flex: 1; padding: 7px 6px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); flex: none; }
 .dot.off { background: var(--line); }
 .btn.sm { min-height: 32px; padding: 4px 10px; font-size: 13px; }
@@ -546,9 +564,11 @@ body {
   --focus: #7fc8ff; --good: #52c58a; --warn: #f0a15a;
 }
 /* the sea behind every screen; in a game it replaces the grey Pop / Pop Glass room too (the tiles and the colour squares keep their look) */
-body, body[data-look]:has(#game:not([hidden])) { background: var(--bubbles) 0 0 / 220px 300px, var(--sea); background-attachment: fixed; color: var(--ink); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-look]:has(#game:not([hidden])) { background: var(--bubbles) 0 0 / 220px 300px, var(--sea); background-attachment: fixed; } }
-:root[data-theme="dark"] body[data-look]:has(#game:not([hidden])) { background: var(--bubbles) 0 0 / 220px 300px, var(--sea); background-attachment: fixed; }
+/* (on a fixed layer of its own rather than a fixed page background: scrolling and the board's frames then never paint it again) */
+body, body[data-look]:has(#game:not([hidden])) { background: var(--bg); color: var(--ink); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: var(--bubbles) 0 0 / 220px 300px, var(--sea); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-look]:has(#game:not([hidden])) { background: var(--bg); } }
+:root[data-theme="dark"] body[data-look]:has(#game:not([hidden])) { background: var(--bg); }
 /* Pop and Pop Glass set their own grey-room colours on #game; in Deep the game screen takes the sea's colours instead
    (--ga1/--ga2, how see-through the glass colour squares are, stay theirs) */
 body[data-look] #game { --surface: var(--glass-g); --surface-2: var(--glass-g2); --line: var(--glass-gl); --ink: var(--ink-g); --ink-2: var(--ink-g2); --ink-3: var(--ink-g3); --on-ink: var(--on-ink-g); --ib: var(--glass-g); }
@@ -616,20 +636,28 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
 @keyframes deepFade { from { opacity: 0; } }
 @keyframes deepRise { from { opacity: 0; transform: translateY(18px) scale(.97); } }
 
+/* the choices in the progress sheet (palette, claim effect, sound pack, win moment, title): like the mode buttons, the chosen one is
+   filled with the water and glows; the others are quiet glass; locked ones are dashed */
+.pko { background: var(--surface-2); border: 1.5px solid transparent; border-radius: 12px; color: var(--ink-2); box-shadow: none; }
+.pko[aria-checked="true"] { background: var(--water); color: #fff; border-color: transparent; box-shadow: 0 0 14px var(--glow), 0 1px 0 rgba(255,255,255,.4) inset; }
+.pko[aria-checked="true"] small { color: rgba(255,255,255,.85); }
+.pko[aria-checked="true"] .dots i { box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
+.pko.locked { background: transparent; border: 1.5px dashed var(--line); color: var(--ink-3); }
+
 /* ---------- motion: hover, press, choosing ---------- */
-.btn, .ib, .seg button, .preset, .look, .pw, .game, .lvrow, .chip { transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, background-color .2s ease, border-color .2s ease, color .2s ease, filter .2s ease; }
+.btn, .ib, .seg button, .pko, .preset, .look, .pw, .game, .lvrow, .chip { transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, background-color .2s ease, border-color .2s ease, color .2s ease, filter .2s ease; }
 @media (hover: hover) {
   .btn:hover:not(:disabled), .preset:hover, .look:hover, .pw:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--lift-hi); border-color: color-mix(in srgb, var(--w1) 60%, var(--line)); }
   .ib:hover:not(:disabled), #game .ib:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--lift-hi); }
   .btn.ink:hover:not(:disabled), .btn.big:hover:not(:disabled) { filter: brightness(1.08) saturate(1.1); box-shadow: 0 0 30px var(--glow), 0 10px 24px -10px rgba(30,80,200,.6); border-color: transparent; }
-  .seg button:not([aria-checked="true"]):hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--w1) 14%, transparent); }
+  .seg button:not([aria-checked="true"]):hover:not(:disabled), .pko:not([aria-checked="true"]):not(.locked):hover { color: var(--ink); background: color-mix(in srgb, var(--w1) 14%, transparent); }
   #game .btn:hover:not(:disabled), #game .pw:hover:not(:disabled) { transform: none; }   /* in a game the bars stay still: they glow instead of lifting */
   .game:hover { transform: translateX(2px); }
   .sw:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--w1), 0 0 12px -2px var(--glow); }
   .sw[aria-checked="true"]:hover:not(:disabled) { filter: brightness(1.08); }
 }
 /* pressing still sinks and springs back (as before), and wins over the hover lift */
-.btn:active:not(:disabled), .ib:active:not(:disabled), #game .ib:active:not(:disabled), .seg button:active:not(:disabled), .preset:active, .look:active, .pw:active:not(:disabled) { transform: scale(.93); transition: transform .08s ease-out; }
+.btn:active:not(:disabled), .ib:active:not(:disabled), #game .ib:active:not(:disabled), .seg button:active:not(:disabled), .pko:active, .preset:active, .look:active, .pw:active:not(:disabled) { transform: scale(.93); transition: transform .08s ease-out; }
 .btn.big:active:not(:disabled) { transform: scale(.97); }
 /* choosing an option: the water slides from the old choice to the new one (the script adds .segth for the slide) */
 .seg .segth { position: absolute; z-index: 0; border-radius: 11px; pointer-events: none; }
@@ -2301,9 +2329,9 @@ LOOKS.wood = {
 })();
 // Legendary looks: the owner's territory becomes one body of water, ice or lava, on every screen (u48_legendary.js).
 // The free tiles and the board come from the look each one grows out of; Ice and Lava also borrow its scene.
-LOOKS.flow = Object.assign({}, LOOKS.clear, { name: 'Flowing Water', text: 'Your territory is flowing water', legendary: 'flow', special: true });
-LOOKS.frozen = Object.assign({}, LOOKS.glacier, { name: 'Legendary Ice', text: 'Your territory freezes solid', legendary: 'frozen', special: true, scene: 'glacier' });
-LOOKS.magma = Object.assign({}, LOOKS.lava, { name: 'Legendary Lava', text: 'Your territory is creeping lava', legendary: 'magma', special: true, scene: 'lava' });
+LOOKS.flow = Object.assign({}, LOOKS.clear, { name: 'Poseidon\u2019s Reach', text: 'Your territory is Poseidon\u2019s sea', legendary: 'flow', special: true });
+LOOKS.frozen = Object.assign({}, LOOKS.glacier, { name: 'Boreas\u2019 Breath', text: 'Your territory is Boreas\u2019 ice', legendary: 'frozen', special: true, scene: 'glacier' });
+LOOKS.magma = Object.assign({}, LOOKS.lava, { name: 'Hephaestus\u2019 Forge', text: 'Your territory is forged metal', legendary: 'magma', special: true, scene: 'lava' });
 const LEGENDARY = ['flow', 'frozen', 'magma'];
 // each mastered variant sits right after its look; the legendary looks come last
 const LOOK_ORDER = ['classic', 'pop', 'popglass', 'frost', 'block', 'clear', 'candy', 'neon', 'paper', 'marbles', 'pixel', 'lava', 'chalk', 'glacier', 'wood']
@@ -2945,7 +2973,7 @@ function sceneUpdate() {
   const sc = sceneOf(LOOK), on = !!sc;
   document.body.classList.toggle('premium', !!on);
   if (!on) { if (host) host.hidden = true; return; }
-  if (!host) { host = document.createElement('div'); host.id = 'scene'; host.setAttribute('aria-hidden', 'true'); host.innerHTML = '<canvas></canvas><i class="fx"></i>'; document.body.prepend(host); }
+  if (!host) { host = document.createElement('div'); host.id = 'scene'; host.setAttribute('aria-hidden', 'true'); host.innerHTML = '<canvas></canvas><i class="fx"><b></b><b></b><b></b></i>'; document.body.prepend(host); }
   host.hidden = false; host.dataset.scene = sc;
   const cv = host.querySelector('canvas'), k = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight, dk = isDarkTheme(), key = [sc, dk, W, H, k].join('|');
   if (cv.dataset.key === key) return;
@@ -3177,9 +3205,71 @@ const SFX = (() => {
     fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 1800, t0);
     if (o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
     fl.Q.value = o.q || 0.8;
-    g.gain.setValueAtTime(o.vol == null ? 0.25 : o.vol, t0);
+    const vol = o.vol == null ? 0.25 : o.vol;
+    if (o.attack) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + o.attack); }   // (a swell, for wind and waves)
+    else g.gain.setValueAtTime(vol, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    if (o.sweep) { fl.frequency.setValueAtTime(o.f || 1800, t0); fl.frequency.exponentialRampToValueAtTime(o.sweep[0], t0 + dur * o.sweep[1]); fl.frequency.exponentialRampToValueAtTime(o.sweep[2], t0 + dur); }
     src.connect(fl); fl.connect(g); g.connect(master); src.start(t0);
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  /* Natural packs: things on a table, no notes and no tunes. Each is a short noise burst shaped by a filter, sometimes with a
+     low body under it; a little randomness so a run of tiles never sounds like a machine. */
+  const NATURAL = {
+    // wooden pieces: a dry clack, a hollow little knock under it
+    wood: {
+      hit(at, vol, low) {
+        const f = (low ? 520 : 760) * rnd(0.92, 1.08);
+        noise(at, 0.035, { type: 'bandpass', f: f * 2.6, q: 3.5, vol: vol * 1.4 });
+        tone(f, at, 0.07, { type: 'sine', to: f * 0.92, vol: vol * 0.9, attack: 0.002 });
+        tone(f * 2.76, at, 0.03, { type: 'sine', vol: vol * 0.25, attack: 0.001 });
+      }
+    },
+    // felt: a piece set down on a felt table, a soft muffled pat
+    felt: {
+      hit(at, vol, low) {
+        noise(at, 0.09, { type: 'lowpass', f: (low ? 380 : 560) * rnd(0.9, 1.1), q: 0.7, vol: vol * 2.2, attack: 0.004 });
+        tone((low ? 95 : 130) * rnd(0.95, 1.05), at, 0.1, { type: 'sine', to: 70, vol: vol * 0.9, attack: 0.004 });
+      }
+    },
+    // paper: a card laid down, a crisp flick with a little slide after it
+    paper: {
+      hit(at, vol, low) {
+        noise(at, 0.025, { type: 'highpass', f: (low ? 2200 : 3200) * rnd(0.9, 1.1), q: 0.7, vol: vol * 1.3 });
+        noise(at + 0.01, 0.12, { type: 'bandpass', f: (low ? 1500 : 2300) * rnd(0.85, 1.15), q: 0.6, vol: vol * 0.55, attack: 0.02 });
+      }
+    }
+  };
+  /* Legendary boards have their own voice when their player claims tiles (everybody at the table hears it, online too):
+     Poseidon's Reach a wave and its drops, Hephaestus' Forge a hammer on the anvil and the hiss of hot metal, Boreas' Breath
+     a gust of wind with ice cracking in it. A bigger claim is a bigger sound. */
+  function legend(kind, n, mine) {
+    const big = Math.min(1, Math.max(0, n) / 10), v = (mine ? 1 : 0.75) * (0.7 + 0.5 * big);
+    if (kind === 'flow') {   // a mighty wave: it rises as a deep rumble, breaks wide and heavy, and the foam hisses out
+      const d = 1.5 + 0.8 * big, w = 0.75 * v;
+      noise(0, 0.6, { type: 'lowpass', f: 160, to: 700, q: 0.7, vol: 0.3 * w, attack: 0.45 });                       // it rises
+      tone(48, 0.1, 0.9, { type: 'sine', to: 36, vol: 0.32 * w, attack: 0.4 });                                       // its weight
+      noise(0.45, d, { type: 'lowpass', f: 2400, sweep: [1400, 0.3, 300], q: 0.5, vol: 0.42 * w, attack: 0.1 });     // the break
+      noise(0.55, d * 0.9, { type: 'lowpass', f: 600, to: 120, q: 0.7, vol: 0.3 * w, attack: 0.12 });                 // its body
+      noise(0.7, d, { type: 'highpass', f: 2800, to: 1800, q: 0.4, vol: 0.06 * w, attack: 0.25 });                     // the foam
+    } else if (kind === 'magma') {
+      const blows = n >= 6 ? 2 : 1;
+      for (let b = 0; b < blows; b++) {   // a mighty swing onto solid metal: the hammer swishes down, a hard dense strike, a bright ring
+        const at = 0.05 + b * 0.5, hit = at + 0.24, vv = 0.65 * v * (b ? 0.75 : 1), ring = 0.9 + 0.5 * big;
+        noise(at, 0.26, { type: 'bandpass', f: 260, to: 900, q: 1.2, vol: 0.12 * vv, attack: 0.2 });                  // the swing
+        tone(85, hit, 0.22, { type: 'sine', to: 50, vol: 0.4 * vv, attack: 0.001 });                                   // the weight behind it
+        noise(hit, 0.025, { type: 'lowpass', f: 5000, vol: 0.4 * vv });                                                 // the hard contact
+        [[1180, 0.09, ring], [1730, 0.07, ring * 0.8], [2590, 0.05, ring * 0.6], [3420, 0.035, ring * 0.45], [4610, 0.02, ring * 0.3]]
+          .forEach(([f, vol, d]) => tone(f * rnd(0.997, 1.003), hit, d, { type: 'sine', vol: vol * vv, attack: 0.001 }));
+      }
+      noise(0.6 + 0.5 * blows, 0.5 + 0.5 * big, { type: 'highpass', f: 4200, to: 2600, q: 0.5, vol: 0.08 * v, attack: 0.06 });   // the hiss of the quench
+    } else if (kind === 'frozen') {
+      const d = 0.9 + 0.7 * big;
+      noise(0, d, { type: 'bandpass', f: 420, sweep: [1100, 0.45, 520], q: 1.6, vol: 0.32 * v, attack: d * 0.4 });   // the gust
+      noise(0.08, d * 0.9, { type: 'bandpass', f: 1600, sweep: [2600, 0.5, 1400], q: 4, vol: 0.06 * v, attack: d * 0.35 });   // its whistle
+      const cracks = 2 + Math.round(4 * big);
+      for (let i = 0; i < cracks; i++) { const at = 0.2 + i * rnd(0.05, 0.12); noise(at, 0.02, { type: 'highpass', f: rnd(3000, 5000), vol: 0.16 * v }); tone(rnd(2600, 4200), at, 0.09, { type: 'sine', vol: 0.025 * v, attack: 0.001 }); }
+    }
   }
   const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
   const hz = (base, semi) => base * Math.pow(2, semi / 12);
@@ -3194,12 +3284,14 @@ const SFX = (() => {
     get on() { return on; },
     get pack() { return pack; },
     setPack(p) { pack = p || 'classic'; },
+    legend,
     setOn(v) { on = !!v; LS.set('hexfill.sound', on); if (on) this.tap(); },
     unlock() { ready(); },
     // a soft click for buttons and toggles
     tap() { tone(900, 0, 0.05, { type: 'triangle', vol: 0.1 }); },
     // your own pick: a quick upward bloop; the colour decides the pitch a little
     pick(ci) {
+      if (NATURAL[pack]) { NATURAL[pack].hit(0, 0.2, false); return; }
       if (pack === 'marimba') { mallet(hz(392, [0, 2, 4, 7, 9, 12, 14][(ci || 0) % 7]), 0, 0.22); return; }
       const base = 330 * Math.pow(2, ((ci || 0) % 7) / 12 * 1.2);
       tone(base, 0, 0.13, { type: 'sine', to: base * 2, vol: 0.22 });
@@ -3207,6 +3299,7 @@ const SFX = (() => {
     },
     // the opponent's pick: a plainer wooden tick
     opp(ci) {
+      if (NATURAL[pack]) { NATURAL[pack].hit(0, 0.14, true); return; }
       if (pack === 'marimba') { mallet(hz(262, [0, 2, 4, 7, 9, 12, 14][(ci || 0) % 7]), 0, 0.13); return; }
       const base = 262 * Math.pow(2, ((ci || 0) % 7) / 12);
       tone(base, 0, 0.1, { type: 'triangle', to: base * 1.5, vol: 0.14 });
@@ -3214,6 +3307,11 @@ const SFX = (() => {
     // tiles claimed: a little run of bell notes, one per tile (at most six)
     claim(n, mine) {
       const k = Math.min(6, Math.max(0, n | 0));
+      if (NATURAL[pack]) {   // the pieces settle one after the other, not quite evenly
+        let at = 0.1;
+        for (let i = 0; i < k; i++) { NATURAL[pack].hit(at, (mine ? 0.14 : 0.095) * (1 - i * 0.08), !mine); at += rnd(0.045, 0.075); }
+        return;
+      }
       if (pack === 'marimba') {
         for (let i = 0; i < k; i++) mallet(hz(mine ? 523.25 : 392, PENTA[i]), 0.09 + i * 0.06, mine ? 0.15 : 0.09);
         if (n === 0) mallet(196, 0.08, 0.1);
@@ -3297,6 +3395,9 @@ const UNLOCKS = [
   { kind: 'fx', key: 'splash', lv: 4 },
   { kind: 'look', key: 'lava', lv: 5 },
   { kind: 'snd', key: 'marimba', lv: 6 },
+  // natural sound packs (Classic stays the default)
+  { kind: 'snd', key: 'wood', lv: 17 }, { kind: 'snd', key: 'felt', lv: 19 }, { kind: 'snd', key: 'paper', lv: 22 },
+  { kind: 'win', key: 'ripple', free: true },   // everybody's first win moment, on until they pick another (or None)
   { kind: 'win', key: 'confetti', lv: 7 },
   { kind: 'pal', key: 'ocean', lv: 8 },
   { kind: 'look', key: 'chalk', lv: 10 },
@@ -3312,6 +3413,8 @@ const UNLOCKS = [
   // premium win moments: finish WIN_GAMES games with a premium board to get the moment that belongs to it
   { kind: 'win', key: 'eruption', mast: 'lava', n: WIN_GAMES }, { kind: 'win', key: 'freeze', mast: 'glacier', n: WIN_GAMES },
   { kind: 'win', key: 'bloom', mast: 'opal', n: WIN_GAMES }, { kind: 'win', key: 'neonsign', mast: 'tube', n: WIN_GAMES },
+  // the Greek trio's own win moments: WIN_GAMES games with that legendary board
+  { kind: 'win', key: 'tidal', mast: 'flow', n: WIN_GAMES }, { kind: 'win', key: 'forge', mast: 'magma', n: WIN_GAMES }, { kind: 'win', key: 'gale', mast: 'frozen', n: WIN_GAMES },
   // legendary looks: the top of the ladder plus real time with the board each grows out of (see legParts)
   { kind: 'look', key: 'flow', leg: { lv: LV_MAX, wins: ['eruption', 'freeze', 'bloom', 'neonsign'] } },
   { kind: 'look', key: 'frozen', leg: { look: 'flow', star: 3, games: ['glacier', 50] } },
@@ -3322,13 +3425,16 @@ const KINDS = {
   pal: { label: 'Colour palette', none: "Look's own", names: k => PALETTES[k].name },
   fx: { label: 'Claim effect', none: 'None', names: k => ({ splash: 'Splash', ink: 'Ink bleed' })[k] },
   win: { label: 'Win moment', none: 'None', names: k => (WIN_INFO[k] || {}).name },
-  snd: { label: 'Sound pack', none: 'Classic', names: k => ({ marimba: 'Marimba' })[k] }
+  snd: { label: 'Sound pack', none: 'Classic', names: k => ({ marimba: 'Marimba', wood: 'Wooden pieces', felt: 'Felt', paper: 'Paper' })[k] }
 };
 table(KINDS);
 // Win moments. Online, everybody sees the winner's own moment, signed with their name (progWinMoment).
-const WIN_INFO = { confetti: { name: 'Confetti' }, eruption: { name: 'Eruption', look: 'lava' }, freeze: { name: 'Deep Freeze', look: 'glacier' }, bloom: { name: 'Opal Bloom', look: 'opal' }, neonsign: { name: 'Neon Sign', look: 'tube' } };
+const WIN_INFO = { ripple: { name: 'Ripples' }, confetti: { name: 'Confetti' }, eruption: { name: 'Eruption', look: 'lava' }, freeze: { name: 'Deep Freeze', look: 'glacier' }, bloom: { name: 'Opal Bloom', look: 'opal' }, neonsign: { name: 'Neon Sign', look: 'tube' }, tidal: { name: 'Poseidon\u2019s Wave', look: 'flow' }, forge: { name: 'Hephaestus\u2019 Hammer', look: 'magma' }, gale: { name: 'Boreas\u2019 Gale', look: 'frozen' } };
 table(WIN_INFO);
 const KIND_PICK = { pal: 'pal', fx: 'fx', win: 'win', snd: 'snd' };
+// The win moment in use: Ripples until the player picks another; 'none' when they chose None.
+const WIN_FREE = 'ripple';
+function winPick() { const v = PROG.pick.win; return v === 'none' ? null : v && WIN_INFO[v] ? v : WIN_FREE; }
 table(KIND_PICK);
 
 /* ---------- stored progress ---------- */
@@ -3349,7 +3455,7 @@ var TESTING = false;
 const TEST_PROG_KEY = 'hexfill.testProg';
 function progSave() { LS.set(TESTING ? TEST_PROG_KEY : PROG_KEY, PROG); }
 function progLevel() { return levelOf(PROG.xp); }
-function isUnlocked(u, lv, feats) { if (TESTING && lv == null && !feats) return true; return u.leg ? legParts(u.leg).every(x => x[1]) : u.mast ? mastGames(u.mast) >= mastN(u) : u.lv ? (lv == null ? progLevel() : lv) >= u.lv : !!(feats || PROG.feats)[u.feat]; }
+function isUnlocked(u, lv, feats) { if (TESTING && lv == null && !feats) return true; return u.free ? true : u.leg ? legParts(u.leg).every(x => x[1]) : u.mast ? mastGames(u.mast) >= mastN(u) : u.lv ? (lv == null ? progLevel() : lv) >= u.lv : !!(feats || PROG.feats)[u.feat]; }
 // What a legendary look asks for: [text, done] for each part
 function legParts(g) {
   const out = [];
@@ -3371,14 +3477,14 @@ function lookHow(id) {   // "Unlocks at Level 5" or "Unlocks after 25 Classic ga
   if (u.leg) { const need = legParts(u.leg).filter(x => !x[1]).map(x => x[0]); return need.length ? 'Still needs ' + andList(need) : ''; }   // only what is missing
   return u.mast ? `Unlocks after ${mastN(u)} ${LOOKS[u.mast].name} games (${Math.min(mastN(u), mastGames(u.mast))}/${mastN(u)})` : 'Unlocks at ' + unlockHow(u);
 }
-function unlockHow(u) { return u.leg ? andList(legParts(u.leg).map(x => x[0])) : u.mast ? `${mastN(u)} games with ${LOOKS[u.mast].name} (${Math.min(mastN(u), mastGames(u.mast))}/${mastN(u)})` : u.lv ? 'Level ' + u.lv : 'Feat: ' + FEATS.find(f => f.id === u.feat).name; }
+function unlockHow(u) { return u.free ? 'Free' : u.leg ? andList(legParts(u.leg).map(x => x[0])) : u.mast ? `${mastN(u)} games with ${LOOKS[u.mast].name} (${Math.min(mastN(u), mastGames(u.mast))}/${mastN(u)})` : u.lv ? 'Level ' + u.lv : 'Feat: ' + FEATS.find(f => f.id === u.feat).name; }
 // A pick that is no longer unlocked (storage edited, progress reset) falls back to the default.
 function progTitles() {   // titles to show under your name online: feats you have, and rivals you beat 5 times
   return FEATS.filter(f => PROG.feats[f.id]).map(f => f.name).concat(Object.keys(PROG.riv).filter(u => PROG.riv[u].n >= NEMESIS_WINS).map(u => PROG.riv[u].nm + '\u2019s nemesis'));
 }
 function progCheckPicks() {
   if (PROG.pick.ti && !progTitles().includes(PROG.pick.ti)) delete PROG.pick.ti;
-  for (const k in KIND_PICK) { const v = PROG.pick[k]; if (v && !(unlockFor(k, v) && isUnlocked(unlockFor(k, v)))) delete PROG.pick[k]; }
+  for (const k in KIND_PICK) { const v = PROG.pick[k]; if (v && !(k === 'win' && v === 'none') && !(unlockFor(k, v) && isUnlocked(unlockFor(k, v)))) delete PROG.pick[k]; }
 }
 function progApplyPicks() {
   if ((PROG.pick.pal || null) !== MY_PAL) setMyPalette(PROG.pick.pal || null);
@@ -3387,6 +3493,7 @@ function progApplyPicks() {
 function progPick(kind, key) {
   if (kind === 'ti') { if (key && !progTitles().includes(key)) return; }
   else if (key) { const u = unlockFor(kind, key); if (!u || !isUnlocked(u)) return; }
+  if (kind === 'win' && !key) key = 'none';   // None stays None (no key at all means the free default)
   if (key) PROG.pick[kind] = key; else delete PROG.pick[kind];
   PROG.stT = Date.now(); progSave(); progApplyPicks(); progSyncSoon();
   if (kind === 'win' && typeof olStyleSync === 'function') olStyleSync();
@@ -3572,7 +3679,7 @@ function legNew(u) { if (!isUnlocked(u) || PROG.legGot[u.key]) return false; PRO
 function progNewUnlocks(res) {
   const a = levelOf(res.before), b = levelOf(res.after), fs = res.feats.map(f => f.id);
   const m = res.mast;
-  return UNLOCKS.filter(u => u.leg ? legNew(u) : u.mast ? !!m && m.look === u.mast && m.before < mastN(u) && m.after >= mastN(u) : u.lv ? u.lv > a && u.lv <= b : fs.includes(u.feat));
+  return UNLOCKS.filter(u => u.free ? false : u.leg ? legNew(u) : u.mast ? !!m && m.look === u.mast && m.before < mastN(u) && m.after >= mastN(u) : u.lv ? u.lv > a && u.lv <= b : fs.includes(u.feat));
 }
 
 /* ---------- drawings ---------- */
@@ -3603,7 +3710,7 @@ function renderProgRow() {
 function showProgress() {
   const L = progLevel(), sp = lvSpan(PROG.xp), wk = progWeek(), st = starsOf(PROG.xp);
   const pickers = Object.keys(KINDS).filter(kind => KINDS[kind].picker !== false).map(kind => {
-    const cur = PROG.pick[kind] || '', opts = [['', KINDS[kind].none, true]].concat(UNLOCKS.filter(u => u.kind === kind).map(u => [u.key, unlockName(u), isUnlocked(u), u]));
+    const cur = kind === 'win' ? winPick() || '' : PROG.pick[kind] || '', opts = [['', KINDS[kind].none, true]].concat(UNLOCKS.filter(u => u.kind === kind).map(u => [u.key, unlockName(u), isUnlocked(u), u]));
     return `<div class="pk"><b>${KINDS[kind].label}</b><div class="pkopts" role="radiogroup" aria-label="${KINDS[kind].label}">` + opts.map(([k, n, ok, u]) =>
       `<button type="button" class="pko${ok ? '' : ' locked'}" role="radio" data-kind="${kind}" data-key="${k}" aria-checked="${k === cur}"${ok ? '' : ' aria-disabled="true"'}>${kind === 'pal' ? `<span class="dots">${palDots(k)}</span>` : ''}<span>${n}</span>${ok ? '' : `<small>${unlockHow(u)}</small>`}</button>`).join('') + '</div></div>';
   }).join('');
@@ -3668,12 +3775,15 @@ function progResultRefresh() {   // the online result arrived after the sheet op
 function progLevelUp(res) {
   const L1 = levelOf(res.after), up = $('#xpUp'); if (!up) return;
   const news = progNewUnlocks(res), titles = res.titles || [];
+  const nw = news.filter(u => u.kind === 'win').pop();   // a new win moment is put to use at once (the card says so)
+  if (nw && winPick() !== nw.key) progPick('win', nw.key);
   if (levelOf(res.before) !== L1 || titles.length || news.length) SFX.levelUp();
   if (!news.length && !titles.length && levelOf(res.before) === L1) return;
   up.innerHTML = `<div class="lvup"><b>${levelOf(res.before) !== L1 ? `Level ${L1}!` : titles.length && !news.length ? 'New title!' : 'Unlocked!'}</b>${rankOf(L1) !== rankOf(levelOf(res.before)) ? `<span>New rank: ${rankOf(L1)}</span>` : ''}` +
     titles.map(t => `<div class="un"><span>${esc(t)} <small>title</small></span><button class="btn" type="button" data-kind="ti" data-key="${esc(t)}">Use it</button></div>`).join('') +
-    news.map(u => `<div class="un"><span>${u.kind === 'pal' ? `<span class="dots">${palDots(u.key)}</span>` : ''}${unlockName(u)} <small>${KINDS[u.kind].label.toLowerCase()}</small></span><button class="btn" type="button" data-kind="${u.kind}" data-key="${u.key}">Use it</button></div>`).join('') + '</div>';
+    news.map(u => `<div class="un"><span>${u.kind === 'pal' ? `<span class="dots">${palDots(u.key)}</span>` : ''}${unlockName(u)} <small>${KINDS[u.kind].label.toLowerCase()}</small></span>${u === nw ? `<button class="btn" type="button" data-kind="win" data-key="${u.key}" data-play="1">In use · Play</button>` : `<button class="btn" type="button" data-kind="${u.kind}" data-key="${u.key}">Use it</button>`}</div>`).join('') + '</div>';
   up.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (b.dataset.play) { playWinMoment(b.dataset.key); return; }
     if (b.dataset.kind === 'look') applyLook(b.dataset.key); else progPick(b.dataset.kind, b.dataset.key);
     b.disabled = true; b.textContent = 'In use';
     if (b.dataset.kind === 'win') playWinMoment(b.dataset.key);
@@ -3730,12 +3840,13 @@ function playWinMoment(kind, who) {
   document.querySelectorAll('canvas.confetti, .wbanner').forEach(x => x.remove());
   if (who && !who.me) winBanner(kind, who);
   if (REDUCED) return;
-  const cv = el('canvas', { class: 'confetti', 'aria-hidden': 'true' }), dpr = Math.min(2, window.devicePixelRatio || 1);
+  // soft full-screen effects are drawn at 1x (a blur looks the same at any sharpness); confetti and the neon letters stay sharp
+  const cv = el('canvas', { class: 'confetti', 'aria-hidden': 'true' }), dpr = Math.min(kind === 'confetti' || kind === 'neonsign' ? 2 : 1, window.devicePixelRatio || 1);
   const W = window.innerWidth, H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr;
   document.body.appendChild(cv);
   const c = cv.getContext('2d'); c.scale(dpr, dpr);
   const col = who && PAL[who.ci] ? PAL[who.ci] : PAL[3];
-  const frame = WIN_DRAW[kind](c, W, H, col, who, dpr), DUR = kind === 'confetti' ? 2600 : 3400, t0 = performance.now();
+  const frame = WIN_DRAW[kind](c, W, H, col, who, dpr), DUR = kind === 'confetti' || kind === 'ripple' ? 2600 : WIN_INFO[kind].look && LOOKS[WIN_INFO[kind].look] && LOOKS[WIN_INFO[kind].look].legendary ? 4200 : 3400, t0 = performance.now();
   (function step(now) {
     const ms = now - t0;
     c.clearRect(0, 0, W, H);
@@ -3753,12 +3864,46 @@ function winBanner(kind, who) {
   setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 500); }, 3600);
 }
 const easeOut = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+// A glow around a line without shadowBlur (which is slow on phones): two wider, fainter strokes under it.
+// blur as shadowBlur had it: in screen pixels (so on a 2x screen half as many page pixels)
+const SCR = () => Math.min(2, window.devicePixelRatio || 1);
+function glowStroke(c, col, w, blur) {
+  blur /= SCR();
+  c.save(); c.strokeStyle = col;
+  c.globalAlpha *= 0.16; c.lineWidth = w + blur * 1.1; c.stroke();
+  c.globalAlpha /= 0.16; c.globalAlpha *= 0.3; c.lineWidth = w + blur * 0.5; c.stroke();
+  c.restore();
+}
+// a small round glow, painted once and then only copied
+function glowDot(r, col, glow, blur) {
+  const s = Math.ceil(r + blur * 1.2) + 2, o = document.createElement('canvas'); o.width = o.height = 2 * s;
+  const g = o.getContext('2d'); g.shadowColor = glow; g.shadowBlur = blur; g.fillStyle = col; g.beginPath(); g.arc(s, s, r, 0, 7); g.fill();
+  return { cv: o, s };
+}
 // a canvas the size of the screen with a scene painted once
 function winTexture(W, H, dpr, paint) {
   const o = document.createElement('canvas'); o.width = Math.round(W * dpr); o.height = Math.round(H * dpr);
   const g = o.getContext('2d'); g.scale(dpr, dpr); paint(g); return o;
 }
 const WIN_DRAW = {
+  // Ripples (free): rings of the winner's colour spread over the screen from three drops, and bubbles rise
+  ripple(c, W, H, col) {
+    const drops = [[0.5, 0.45, 0], [0.28, 0.62, 0.35], [0.73, 0.32, 0.6]], R = Math.hypot(W, H) * 0.55, bub = [];
+    for (let k = 0; k < 26; k++) bub.push({ x: Math.random() * W, y: H * (0.7 + Math.random() * 0.5), r: 3 + Math.random() * 7, v: H * (0.18 + Math.random() * 0.3), w: Math.random() * 6 });
+    return t => {
+      const g0 = c.globalAlpha; c.lineCap = 'round';
+      for (const [dx, dy, d0] of drops) for (let k = 0; k < 3; k++) {
+        const e = t - d0 - k * 0.32; if (e <= 0) continue;
+        const f = easeOut(e / 1.9), r = 8 + f * R * (1 - k * 0.12), a = Math.max(0, 1 - e / 1.9);
+        c.beginPath(); c.arc(W * dx, H * dy, r, 0, 7);
+        c.globalAlpha = g0 * a * 0.55; c.strokeStyle = col; c.lineWidth = 10 * (1 - f) + 2; c.stroke();
+        c.globalAlpha = g0 * a * 0.8; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+      }
+      c.globalAlpha = g0 * 0.7; c.strokeStyle = '#fff'; c.lineWidth = 1.5;
+      for (const b of bub) { const y = b.y - b.v * t; if (y < -20) continue; c.beginPath(); c.arc(b.x + Math.sin(t * 3 + b.w) * 6, y, b.r, 0, 7); c.stroke(); }
+      c.globalAlpha = g0;
+    };
+  },
   confetti(c, W, H) {
     const cols = PAL.slice(0, 7), bits = [];
     for (let k = 0; k < 150; k++) bits.push({ x: W * (0.15 + 0.7 * Math.random()), y: H * 0.42, vx: (Math.random() - 0.5) * W * 1.1, vy: -H * (0.55 + Math.random() * 0.75), r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, w: 6 + Math.random() * 6, col: cols[k % cols.length] });
@@ -3774,6 +3919,7 @@ const WIN_DRAW = {
   eruption(c, W, H, col, who, dpr) {
     const tex = winTexture(W, H, dpr, g => SCENES.lava(g, W, H, true));
     const embers = []; for (let k = 0; k < 70; k++) embers.push({ x: Math.random() * W, d: 0.25 + Math.random() * 0.5, v: 0.35 + Math.random() * 0.6, r: 1.5 + Math.random() * 3.5, w: (Math.random() - 0.5) * 60 });
+    for (const e of embers) e.sp = glowDot(e.r, `rgb(255,${150 + (e.d * 160 | 0)},60)`, '#ff7a1a', 10 / SCR());
     return (t, u) => {
       const lvl = H * 0.34 * (easeOut(u / 0.3) - easeOut((u - 0.72) / 0.28)), top = H - lvl;
       const wave = x => top + Math.sin(x * 0.03 + t * 3) * 12 + Math.sin(x * 0.011 + 1 - t * 2) * 20;
@@ -3783,14 +3929,14 @@ const WIN_DRAW = {
       c.drawImage(tex, 0, -H * 0.3 + (H - top) * 0.2, W, H * 1.3);
       const g = c.createLinearGradient(0, top - 30, 0, H); g.addColorStop(0, 'rgba(255,180,70,.9)'); g.addColorStop(0.2, 'rgba(235,90,20,.6)'); g.addColorStop(1, 'rgba(90,20,5,.35)');
       c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
-      c.save(); c.strokeStyle = '#ffd27a'; c.lineWidth = 4; c.shadowColor = '#ff8a1e'; c.shadowBlur = 18; c.beginPath();
+      c.save(); c.beginPath();
       for (let x = 0; x <= W + 6; x += 6) { const y = wave(x); x ? c.lineTo(x, y) : c.moveTo(x, y); }
-      c.stroke(); c.restore();
-      c.save(); c.globalCompositeOperation = 'lighter'; c.shadowColor = '#ff7a1a'; c.shadowBlur = 10;
+      glowStroke(c, '#ff8a1e', 4, 18); c.strokeStyle = '#ffd27a'; c.lineWidth = 4; c.stroke(); c.restore();
+      if (lvl < 8) return;
+      c.save(); c.globalCompositeOperation = 'lighter';
       for (const e of embers) {
-        const a = (t * e.v + e.d) % 1, y = top - a * H * 0.5, x = e.x + Math.sin(t * 2 + e.d * 9) * 10 + e.w * a;
-        if (lvl < 8) continue;
-        c.beginPath(); c.arc(x, y, e.r * (1 - a * 0.6), 0, 7); c.fillStyle = `rgba(255,${150 + (e.d * 160 | 0)},60,${(1 - a) * 0.9})`; c.fill();
+        const a = (t * e.v + e.d) % 1, y = top - a * H * 0.5, x = e.x + Math.sin(t * 2 + e.d * 9) * 10 + e.w * a, k = (1 - a * 0.6), sp = e.sp;
+        c.globalAlpha = (1 - a) * 0.9; c.drawImage(sp.cv, x - sp.s * k, y - sp.s * k, 2 * sp.s * k, 2 * sp.s * k);
       }
       c.restore();
     };
@@ -3812,16 +3958,19 @@ const WIN_DRAW = {
       const r1 = R * (1.05 - 0.3 * p), g = c.createRadialGradient(W / 2, H / 2, r1 * 0.55, W / 2, H / 2, r1);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
-      c.save(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.shadowColor = '#bfe9ff'; c.shadowBlur = 8; c.lineCap = 'round';
+      c.save(); c.lineCap = 'round';
+      const trunks = new Path2D(), twigs = new Path2D();   // all spikes in two paths, each stroked once with its glow
       for (const s of spikes) {
         const q = Math.max(0, Math.min(1, (p - s.d) / (1 - s.d))), L = s.len * q; if (L < 2) continue;
-        const ex = s.x + Math.cos(s.a) * L, ey = s.y + Math.sin(s.a) * L;
-        c.lineWidth = 2.2; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(ex, ey); c.stroke();
-        c.lineWidth = 1.3;
+        trunks.moveTo(s.x, s.y); trunks.lineTo(s.x + Math.cos(s.a) * L, s.y + Math.sin(s.a) * L);
         for (const b of [0.35, 0.6, 0.82]) {
           const bx = s.x + Math.cos(s.a) * L * b, by = s.y + Math.sin(s.a) * L * b, bl = L * 0.22 * (1 - b * 0.5);
-          for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + Math.cos(s.a + sg * 0.75) * bl, by + Math.sin(s.a + sg * 0.75) * bl); c.stroke(); }
+          for (const sg of [-1, 1]) { twigs.moveTo(bx, by); twigs.lineTo(bx + Math.cos(s.a + sg * 0.75) * bl, by + Math.sin(s.a + sg * 0.75) * bl); }
         }
+      }
+      for (const [path, w] of [[trunks, 2.2], [twigs, 1.3]]) {
+        c.save(); c.strokeStyle = '#bfe9ff'; c.globalAlpha = 0.16; c.lineWidth = w + 9 / SCR(); c.stroke(path); c.globalAlpha = 0.3; c.lineWidth = w + 4 / SCR(); c.stroke(path); c.restore();
+        c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = w; c.stroke(path);
       }
       c.restore();
     };
@@ -3836,9 +3985,9 @@ const WIN_DRAW = {
         const r = easeOut(q) * R, a = 1 - q;
         const g = c.createConicGradient ? c.createConicGradient(t * 1.5 + k, W / 2, H / 2) : null;
         if (g) ['#ff9ad5', '#ffe48a', '#8affc8', '#8ad8ff', '#c39bff', '#ff9ad5'].forEach((h, i, arr) => g.addColorStop(i / (arr.length - 1), h));
-        c.strokeStyle = g || '#c9e4ff'; c.globalAlpha = a * 0.75; c.lineWidth = 26 * a + 4;
-        c.shadowColor = '#fff'; c.shadowBlur = 20;
-        c.beginPath(); c.arc(W / 2, H / 2, r, 0, 7); c.stroke();
+        c.beginPath(); c.arc(W / 2, H / 2, r, 0, 7);
+        c.globalAlpha = a * 0.75; glowStroke(c, '#fff', 26 * a + 4, 20);
+        c.strokeStyle = g || '#c9e4ff'; c.lineWidth = 26 * a + 4; c.stroke();
       }
       c.globalAlpha = 1;
       for (const p of sp) {
@@ -3850,26 +3999,107 @@ const WIN_DRAW = {
     };
   },
   // The winner's name lights up as a neon sign above the result, after a flicker, inside a neon frame.
-  neonsign(c, W, H, col, who) {
+  neonsign(c, W, H, col, who, dpr) {
     const text = who && !who.me ? (who.name + ' wins').toUpperCase() : 'YOU WIN';
     const font = getComputedStyle(document.body).getPropertyValue('--display') || 'system-ui';
     let fs = 44; c.font = `900 ${fs}px ${font}`; const tw = c.measureText(text).width; if (tw > W * 0.86) fs = Math.max(18, fs * W * 0.86 / tw);
-    const flick = [0.08, 0.14, 0.2, 0.3, 0.34, 0.42];
+    const flick = [0.08, 0.14, 0.2, 0.3, 0.34, 0.42], y = Math.max(fs, H * 0.1) + (who && !who.me ? 34 : 0);   // below the banner
+    // the lit sign is painted once (its glow too) and then only copied, brighter or dimmer
+    const sign = winTexture(W, Math.ceil(fs * 3), dpr, g => {
+      g.font = `900 ${fs}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const yy = fs * 1.5;
+      g.shadowColor = col; g.shadowBlur = 28; g.lineWidth = 3; g.strokeStyle = col; g.strokeText(text, W / 2, yy);
+      g.shadowBlur = 10; g.fillStyle = '#fff'; g.fillText(text, W / 2, yy);
+    });
     return (t, u) => {
       let on = 1; if (t < 0.5) on = flick.some((f, i) => t > f && i % 2 === 0 && t < (flick[i + 1] || 1)) ? 1 : 0.15;
-      c.save(); c.font = `900 ${fs}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      const y = Math.max(fs, H * 0.1) + (who && !who.me ? 34 : 0);   // below the banner
+      c.save();
       c.fillStyle = 'rgba(5,6,20,.35)'; c.fillRect(0, 0, W, H);
       c.globalAlpha *= on;
-      c.shadowColor = col; c.shadowBlur = 28; c.lineWidth = 3; c.strokeStyle = col; c.strokeText(text, W / 2, y);
-      c.shadowBlur = 10; c.fillStyle = '#fff'; c.fillText(text, W / 2, y);
+      c.drawImage(sign, 0, y - fs * 1.5, W, Math.ceil(fs * 3));
       // the frame draws itself around the screen
       const m = 10, per = 2 * (W + H - 4 * m), q = Math.min(1, t / 1.2);
-      c.setLineDash([per * q, per]); c.lineWidth = 4; c.strokeStyle = '#ff5fd2'; c.shadowColor = '#ff5fd2'; c.shadowBlur = 18;
-      c.beginPath(); c.roundRect ? c.roundRect(m, m, W - 2 * m, H - 2 * m, 22) : c.rect(m, m, W - 2 * m, H - 2 * m); c.stroke();
+      c.setLineDash([per * q, per]);
+      c.beginPath(); c.roundRect ? c.roundRect(m, m, W - 2 * m, H - 2 * m, 22) : c.rect(m, m, W - 2 * m, H - 2 * m);
+      glowStroke(c, '#ff5fd2', 4, 18); c.lineWidth = 4; c.strokeStyle = '#ff5fd2'; c.stroke();
       c.restore();
     };
   }
+};
+// ---- the Greek trio's own win moments (legendary looks) ----
+// Poseidon: a huge wave rolls in from the side, breaks over the screen, and a giant trident rises out of the foam.
+WIN_DRAW.tidal = function (c, W, H, col, who, dpr) {
+  const foam = []; for (let k = 0; k < 60; k++) foam.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 5, v: 0.5 + Math.random() });
+  return (t, u) => {
+    const crest = W * (1.25 - 1.6 * easeOut(u / 0.45)), lift = H * (0.62 - 0.18 * easeOut(u / 0.45)), fall = easeOut((u - 0.42) / 0.4);
+    const top = x => lift + fall * H * 0.5 + Math.sin(x * 0.012 + t * 2.4) * 18 + Math.sin(x * 0.03 - t * 3) * 8;
+    c.save(); c.beginPath(); c.moveTo(-10, H);
+    for (let x = -10; x <= W + 10; x += 8) { const over = x > crest ? 0 : Math.min(1, (crest - x) / (W * 0.35)); c.lineTo(x, top(x) - over * H * 0.18 * (1 - fall)); }
+    c.lineTo(W + 10, H); c.closePath();
+    let g = c.createLinearGradient(0, lift - H * 0.2, 0, H); g.addColorStop(0, 'rgba(120,215,255,.92)'); g.addColorStop(0.35, 'rgba(30,120,220,.9)'); g.addColorStop(1, 'rgba(6,40,110,.95)');
+    c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 5; c.stroke();
+    c.clip(); c.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of foam) { const x = (f.x * W + t * 90 * f.v) % W, y = top(x) + f.y * 40; c.beginPath(); c.arc(x, y, f.r, 0, 7); c.fill(); }
+    c.restore();
+    // the trident rises out of the water, glowing
+    const tr = easeOut((u - 0.35) / 0.35) * (1 - easeOut((u - 0.85) / 0.15)); if (tr <= 0) return;
+    const size = Math.min(W, H) * 0.55, x = W / 2, y = H * 0.42 + (1 - tr) * H * 0.35;
+    c.save(); c.globalAlpha *= tr; c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24); c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(160,230,255,.35)'; c.lineWidth = 4.5; c.stroke(path2d(GREEK.flow.sign));
+    c.strokeStyle = '#fff3c4'; c.lineWidth = 1.8; c.stroke(path2d(GREEK.flow.sign)); c.restore();
+  };
+};
+// Hephaestus: an anvil at the bottom, three hammer blows, a fountain of sparks and a white-hot flash.
+WIN_DRAW.forge = function (c, W, H, col, who, dpr) {
+  const sparks = []; for (let k = 0; k < 120; k++) sparks.push({ a: -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v: 0.4 + Math.random() * 0.8, b: Math.floor(Math.random() * 3), r: Math.random() });
+  const dot = glowDot(2.4, '#ffe2a0', '#ff7a1a', 8 / SCR());
+  return (t, u) => {
+    const ax = W / 2, ay = H * 0.72, s = Math.min(W, H) / 240;
+    c.save(); c.translate(ax, ay); c.scale(s, s);   // the anvil
+    c.fillStyle = '#2b2a2e'; c.beginPath(); c.moveTo(-70, -18); c.lineTo(60, -18); c.quadraticCurveTo(100, -16, 110, -4); c.lineTo(40, -4); c.lineTo(30, 8); c.lineTo(36, 30); c.lineTo(-36, 30); c.lineTo(-30, 8); c.lineTo(-44, -4); c.lineTo(-70, -6); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(-70, -18, 170, 3); c.restore();
+    for (let b = 0; b < 3; b++) {
+      const t0 = 0.12 + b * 0.22, q = (u - t0) / 0.22; if (q < -0.3 || q > 1) continue;
+      const land = 0.35, ang = q < land ? -1.1 * Math.pow(1 - Math.max(0, q) / land, 2) : 0.04 * Math.sin((q - land) * 30) * (1 - q);
+      if (q >= land) {   // flash and sparks
+        const e = (q - land) / (1 - land), g = c.createRadialGradient(ax, ay - 20 * s, 0, ax, ay - 20 * s, 220 * s * (0.4 + e));
+        g.addColorStop(0, `rgba(255,250,225,${0.9 * (1 - e)})`); g.addColorStop(1, 'rgba(255,140,40,0)');
+        c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(0, 0, W, H);
+        for (const p of sparks) { if (p.b !== b) continue; const d = p.v * e * H * 0.55, x = ax + Math.cos(p.a) * d, y = ay - 20 * s + Math.sin(p.a) * d + e * e * H * 0.35, k = 1 - e * 0.5;
+          c.globalAlpha = 1 - e; c.drawImage(dot.cv, x - dot.s * k, y - dot.s * k, 2 * dot.s * k, 2 * dot.s * k); }
+        c.restore();
+      }
+      if (q < 0.7) {   // the hammer swings from the wrist (the end of its handle)
+        const k = s * 1.3, px = 58 * k, py = -107 * k;
+        c.save(); c.translate(ax + 10 * s + px, ay - 18 * s + py); c.rotate(ang); c.translate(-px, -py); c.scale(k, k); hammerShape(c); c.restore();
+      }
+    }
+    // the anvil glows from the blows
+    const heat = Math.max(0, Math.min(1, (u - 0.15) * 2)) * (1 - easeOut((u - 0.8) / 0.2));
+    const g = c.createRadialGradient(ax, ay - 18 * s, 0, ax, ay - 18 * s, 140 * s); g.addColorStop(0, `rgba(255,120,30,${0.55 * heat})`); g.addColorStop(1, 'rgba(255,80,20,0)');
+    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+  };
+};
+// Boreas: gusts sweep across the whole screen with snow, frost creeps in from the edges, an aurora hangs at the top.
+WIN_DRAW.gale = function (c, W, H, col, who, dpr) {
+  const flakes = []; for (let k = 0; k < 220; k++) flakes.push({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random(), r: 0.8 + Math.random() * 2.2 });
+  return (t, u) => {
+    const on = easeOut(u / 0.2) * (1 - easeOut((u - 0.8) / 0.2)), gust = 0.5 + 0.5 * Math.sin(t * 2.2);
+    c.save(); c.globalAlpha *= on;
+    for (const [cl, k, w] of [['rgba(120,255,200,.22)', 0, 60], ['rgba(170,120,255,.18)', 1.3, 44], ['rgba(120,220,255,.16)', 2.4, 36]]) {   // aurora
+      c.strokeStyle = cl; c.lineWidth = w; c.beginPath();
+      for (let x = -20; x <= W + 20; x += 12) { const y = H * (0.12 + 0.05 * k) + Math.sin(x / W * 6 + t * 0.8 + k) * 26; x < -10 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      c.stroke();
+    }
+    const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) / 2);   // frost at the edges
+    g.addColorStop(0, 'rgba(235,248,255,0)'); g.addColorStop(1, `rgba(235,248,255,${0.75 * on})`); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineCap = 'round';   // snow in the wind
+    for (const f of flakes) {
+      const sp = (220 + 260 * gust) * f.v, x = ((f.x * (W + 200) + t * sp) % (W + 200)) - 100, y = (f.y * H + t * 60 * f.v + Math.sin(t * 3 + f.x * 20) * 10) % H, L2 = 4 + 18 * gust * f.v;
+      c.lineWidth = f.r; c.beginPath(); c.moveTo(x, y); c.lineTo(x - L2, y - L2 * 0.3); c.stroke();
+    }
+    c.restore();
+  };
 };
 table(WIN_DRAW);
 // Called by showResult. The winner's own device plays their own pick. Online, everybody else sees the winner's moment too,
@@ -3878,16 +4108,31 @@ function progWinMoment() {
   if (!G) return;
   const me = progSeat(G), w = G.s.winners || [];
   if (w.length !== 1) return;
-  if (w[0] === me) { if (PROG.pick.win) playWinMoment(PROG.pick.win, { me: true, ci: G.s.pcol[me], name: G.names[me] }); return; }
+  if (w[0] === me) { if (winPick()) playWinMoment(winPick(), { me: true, ci: G.s.pcol[me], name: G.names[me] }); winChangeRow(); return; }
   if (!G.online || typeof olSeatStyle !== 'function') return;
   const st = olSeatStyle(w[0]); if (!st || !st.win) return;
   const who = { name: G.names[w[0]], look: st.lk, ci: G.s.pcol[w[0]] };
   playWinMoment(st.win, who);
   winTag(st.win, who);
 }
+// After your win: which moment played, and a quick way to change it right there.
+function winChangeRow() {
+  const sheet = document.querySelector('#overlays .sheet .final'); if (!sheet || $('#wChg')) return;
+  const cur = winPick(), opts = [['', 'None', true]].concat(UNLOCKS.filter(u => u.kind === 'win').map(u => [u.key, unlockName(u), isUnlocked(u)])).filter(o => o[2]);
+  sheet.insertAdjacentHTML('afterend', `<div class="wchg" id="wChg"><span>Win moment: <b id="wChgN">${cur ? WIN_INFO[cur].name : 'None'}</b></span><button class="btn" type="button" id="wChgB" aria-expanded="false">Change win moment</button>` +
+    `<div class="pkopts" role="radiogroup" aria-label="Win moment" hidden>${opts.map(([k, n]) => `<button type="button" class="pko" role="radio" data-key="${k}" aria-checked="${k === (cur || '')}"><span>${n}</span></button>`).join('')}</div></div>`);
+  const box = $('#wChg'), list = box.querySelector('.pkopts'), btn = $('#wChgB');
+  btn.onclick = () => { list.hidden = !list.hidden; btn.setAttribute('aria-expanded', String(!list.hidden)); };
+  list.querySelectorAll('.pko').forEach(b => b.onclick = () => {
+    progPick('win', b.dataset.key || null);
+    list.querySelectorAll('.pko').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    $('#wChgN').textContent = winPick() ? WIN_INFO[winPick()].name : 'None';
+    if (winPick()) playWinMoment(winPick(), { me: true, ci: G && G.s ? G.s.pcol[progSeat(G)] : 3 });
+  });
+}
 // On the result sheet of the others: "Like Anna's Eruption? Finish 10 games with Lava to get it (3/10)." or "You have it too: Use it".
 function winTag(kind, who) {
-  const sheet = document.querySelector('#overlays .sheet .final'), u = unlockFor('win', kind); if (!sheet || !u || PROG.pick.win === kind) return;
+  const sheet = document.querySelector('#overlays .sheet .final'), u = unlockFor('win', kind); if (!sheet || !u || winPick() === kind) return;
   const img = who.look && LOOKS[who.look] ? `<img src="${lookMini(who.look, who.ci)}" alt="">` : '', nm = WIN_INFO[kind].name;
   let txt, btn = '';
   if (isUnlocked(u)) { txt = `You have ${nm} too.`; btn = `<button class="btn" type="button" id="wtUse">Use it</button>`; }
@@ -3933,6 +4178,22 @@ function legendClaim(changed, snap, delay, now) {
     for (const j of s.nbr[i]) { if (snap.own[j] === p) { src = j; break; } if (src < 0 && s.own[j] === p && (delay.has(j) ? delay.get(j) : 0) < d) src = j; }
     L0.src.set(i, src);
   }
+  if (REDUCED) return;
+  for (let p = 0; p < s.P; p++) {   // the Greek trio: a swell after a big move (Poseidon), a hammer and sparks for each new plate (Hephaestus)
+    if (!kinds[p]) continue;
+    const mine = changed.filter(i => s.own[i] === p && snap.own[i] !== p); if (!mine.length) continue;
+    const at = i => now + (delay.has(i) ? delay.get(i) : 0) * LEGEND[kinds[p]].step;
+    if (kinds[p] === 'flow' && mine.length >= 6) {
+      const c = G.starts[p], x = L.px[c], y = L.py[c]; let R = 0;
+      for (let i = 0; i < s.N; i++) if (s.own[i] === p) R = Math.max(R, Math.hypot(L.px[i] - x, L.py[i] - y));
+      (L0.swell || (L0.swell = []))[p] = { t: now, x, y, R: R + L.s * 2 };
+    }
+    if (kinds[p] === 'magma') {
+      const fx = L0.fx || (L0.fx = []), order = mine.slice().sort((a, b) => at(a) - at(b));
+      [order[0], order[Math.floor(order.length / 2)], order[order.length - 1]].filter((i, k, a) => a.indexOf(i) === k).forEach(i => fx.push({ k: 'hammer', i, t0: at(i) - 280 }));
+      order.slice(0, 24).forEach(i => fx.push({ k: 'sparks', i, t0: at(i) }));
+    }
+  }
 }
 // how far a tile has filled (1 when it is simply part of the territory)
 function legendFill(i, kind, now) {
@@ -3948,7 +4209,7 @@ function legendFrame() {
   for (let p = 0; p < G.s.P; p++) { k.push(legendOf(p)); if (k[p]) any = true; }
   return any ? k : null;
 }
-let LEG_LAYERS = null, LEG_TICK = 0;
+let LEG_LAYERS = null;
 function legLayers() {
   const w = Math.round(L.w * L.dpr), h = Math.round(L.h * L.dpr);
   if (!LEG_LAYERS || LEG_LAYERS.w !== w || LEG_LAYERS.h !== h) {
@@ -3956,7 +4217,7 @@ function legLayers() {
     const facets = [], cracks = [], W = L.w, H = L.h;
     for (let k = 0; k < Math.round(W * H / 1800); k++) { const x = Math.random() * W, y = Math.random() * H, a = Math.random() * Math.PI, d = 0.6 + Math.random() * 1.2; facets.push([x, y, a, d]); }
     for (let k = 0; k < Math.round(W * H / 2300); k++) { let x = Math.random() * W, y = Math.random() * H, a = Math.random() * 7; const pts = [[x, y]]; for (let q = 0; q < 6; q++) { a += (Math.random() - 0.5) * 1.3; x += Math.cos(a) * 0.43; y += Math.sin(a) * 0.43; pts.push([x, y]); } cracks.push(pts); }
-    LEG_LAYERS = { w, h, m: mk(), t: mk(), e: mk(), facets, cracks };
+    LEG_LAYERS = { w, h, mk, t: mk(), e: mk(), facets, cracks, pc: [], still: {} };
   }
   return LEG_LAYERS;
 }
@@ -3970,68 +4231,155 @@ function legPath(g, sq, x, y) {
 const legMix = (a, b, t) => [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * t));
 const legRgb = (a, al) => `rgba(${a[0]},${a[1]},${a[2]},${al == null ? 1 : al})`;
 // Draws every legendary territory on the board (after the tiles, under barriers and borders).
-function drawLegend(kinds, fogs, now) {
-  const s = G.s, b = G.board, sq = b.sq, LY = legLayers(), [mC, m] = LY.m, [tC, t] = LY.t, [eC, e] = LY.e, W = L.w, H = L.h;
+// What only changes with the territory (its shape, the light rim, the shadow under it) is kept per player until the territory
+// changes; the moving texture is drawn every frame, but only in the box around the territory. The game asks for frames
+// (u5_js_draw.js): about 30 a second while the territory just lies there, every frame while new tiles flow in.
+// part: 'shadow' (only the shadow, into the cached tile layer while nothing changes), 'body' (all but the shadow), or both
+function drawLegend(kinds, fogs, now, part) {
+  const s = G.s, b = G.board, sq = b.sq, LY = legLayers(), [tC, t] = LY.t, [eC, e] = LY.e, W = L.w, H = L.h, k = L.dpr;
   const T = REDUCED ? 0 : now / 1000, u = L.s / 21;   // the textures were drawn for tiles of 21 px
-  for (const g of [m, t, e]) g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
   for (let p = 0; p < s.P; p++) {
     const kind = kinds[p]; if (!kind) continue;
-    m.clearRect(0, 0, W, H); m.fillStyle = '#fff'; m.strokeStyle = '#fff'; m.lineJoin = 'round'; m.lineWidth = 2.5 * u;
-    let fresh = [];
+    // the shape of the territory: kept while it does not change
+    let fresh = [], sig = 2166136261, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const tiles = [];
     for (let i = 0; i < s.N; i++) {
       if (s.own[i] !== p || fogs[i] !== 2 || s.kind[i] === 1) continue;
       const f = legendFill(i, kind, now); if (f <= 0) continue;
-      const x = L.px[i], y = L.py[i];
-      m.save();
-      if (f < 1) { const j = G.leg.src.get(i), cx = j >= 0 ? (x + L.px[j]) / 2 : x, cy = j >= 0 ? (y + L.py[j]) / 2 : y; m.beginPath(); m.arc(cx, cy, f * L.s * 2.4, 0, 7); m.clip(); fresh.push([i, f, cx, cy]); }
-      m.beginPath(); legPath(m, sq, x, y); m.fill(); m.stroke(); m.restore();
+      tiles.push([i, f]); sig = Math.imul(sig ^ (i + 1), 16777619);
+      if (f < 1) { const j = G.leg.src.get(i); fresh.push([i, f, j >= 0 ? (L.px[i] + L.px[j]) / 2 : L.px[i], j >= 0 ? (L.py[i] + L.py[j]) / 2 : L.py[i]]); }
+      if (L.px[i] < x0) x0 = L.px[i]; if (L.px[i] > x1) x1 = L.px[i]; if (L.py[i] < y0) y0 = L.py[i]; if (L.py[i] > y1) y1 = L.py[i];
     }
+    if (!tiles.length) continue;
+    const key = [sig, tiles.length, kind, W, H, k, L.s].join('|');
+    const pc = LY.pc[p] || (LY.pc[p] = { m: LY.mk(), r: LY.mk(), sh: null, key: null });
+    const [mC, m] = pc.m, [rC, rg] = pc.r;
+    // the box around it (device pixels): the textures, rims and the glow are only drawn in there
+    const pad = L.s * 1.3 + 4 + (kind === 'magma' ? 22 : 10);
+    const bx = Math.max(0, Math.floor((x0 - pad) * k)), by = Math.max(0, Math.floor((y0 - pad) * k));
+    const bw = Math.min(LY.w, Math.ceil((x1 + pad) * k)) - bx, bh = Math.min(LY.h, Math.ceil((y1 + pad) * k)) - by;
+    if (bw <= 0 || bh <= 0) continue;
+    if (fresh.length || pc.key !== key) {
+      pc.key = fresh.length ? null : key;
+      // While tiles flow in, the settled part of the shape is kept (pc.set) and only the flowing tiles are added each frame
+      const shape = (g, list) => {
+        g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.lineWidth = 2.5 * u;
+        for (const [i, f] of list) {
+          const x = L.px[i], y = L.py[i];
+          g.save();
+          if (f < 1) { const fr = fresh.find(q => q[0] === i); g.beginPath(); g.arc(fr[2], fr[3], f * L.s * 2.4, 0, 7); g.clip(); }
+          g.beginPath(); legPath(g, sq, x, y); g.fill(); g.stroke(); g.restore();
+        }
+      };
+      pc.lines = greekLines(p, tiles); pc.cells = tiles.map(q => q[0]);   // (the Greek trio's edge, seams and embers)
+      m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, LY.w, LY.h);
+      if (fresh.length) {
+        const done = tiles.filter(q => q[1] >= 1), dk = done.map(q => q[0]).join();
+        if (!pc.set || pc.setKey !== dk + '|' + key) {
+          pc.set = pc.set || LY.mk(); pc.setKey = dk + '|' + key;
+          const g = pc.set[1]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, LY.w, LY.h); g.setTransform(k, 0, 0, k, 0, 0); shape(g, done);
+        }
+        m.drawImage(pc.set[0], bx, by, bw, bh, bx, by, bw, bh);
+        m.setTransform(k, 0, 0, k, 0, 0); shape(m, tiles.filter(q => q[1] < 1));
+      } else { m.setTransform(k, 0, 0, k, 0, 0); shape(m, tiles); }
+    }
+    // the rim and the shadow follow the shape; while it flows they are brought up to date 10 times a second (nobody sees them lag)
+    if (pc.rimKey !== key && (!fresh.length || !(now - pc.rimT < 100))) {
+      pc.rimKey = fresh.length ? null : key; pc.rimT = now;
+      // a light rim on the top left and a shade on the bottom right: one raised body
+      rg.setTransform(1, 0, 0, 1, 0, 0); rg.clearRect(0, 0, LY.w, LY.h);
+      for (const [dx, dy, c] of [[1.6, 2.2, kind === 'magma' ? 'rgba(255,190,120,.45)' : 'rgba(255,255,255,.7)'], [-1.6, -2.2, 'rgba(0,20,40,.3)']]) {
+        e.setTransform(1, 0, 0, 1, 0, 0); e.globalCompositeOperation = 'source-over'; e.clearRect(bx, by, bw, bh); e.drawImage(mC, bx, by, bw, bh, bx, by, bw, bh);
+        e.globalCompositeOperation = 'destination-out'; e.drawImage(mC, bx, by, bw, bh, bx + dx * u * k, by + dy * u * k, bw, bh);
+        e.globalCompositeOperation = 'source-in'; e.fillStyle = c; e.fillRect(bx, by, bw, bh); e.globalCompositeOperation = 'source-over';
+        rg.drawImage(eC, bx, by, bw, bh, bx, by, bw, bh);
+      }
+      // the shadow (a glow for lava) under it, at half size: nobody can tell a soft blur from a sharper one
+      const hw = Math.max(1, Math.ceil(bw / 2)), hh = Math.max(1, Math.ceil(bh / 2));
+      if (!pc.sh || pc.sh.width < hw || pc.sh.height < hh) { pc.sh = document.createElement('canvas'); pc.sh.width = hw; pc.sh.height = hh; }
+      const sg = pc.sh.getContext('2d'), OFF = hw + 200;
+      sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, pc.sh.width, pc.sh.height);
+      sg.shadowColor = kind === 'magma' ? 'rgba(255,110,30,.55)' : 'rgba(0,40,80,.3)'; sg.shadowBlur = (kind === 'magma' ? 14 : 6) * k / 2;
+      sg.shadowOffsetX = OFF; sg.shadowOffsetY = kind === 'magma' ? 0 : k;
+      sg.drawImage(mC, bx, by, bw, bh, -OFF, 0, bw / 2, bh / 2);
+      pc.shw = [hw, hh, bx, by];
+    }
+    if (part !== 'body') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pc.sh, 0, 0, pc.shw[0], pc.shw[1], pc.shw[2], pc.shw[3], pc.shw[0] * 2, pc.shw[1] * 2); ctx.restore(); }
+    if (part === 'shadow') continue;
     // the colour: the player's current colour, changing like a wave after a new pick
     let base = PAL_RGB[s.pcol[p]] || [128, 128, 128];
     const cc = G.leg && G.leg.col[p];
     if (cc && !REDUCED) { const q = (now - cc.t) / 650; if (q < 1) base = legMix(cc.from, base, Math.max(0, q)); }
-    t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H);
-    if (kind === 'flow') legWater(t, base, W, H, T, u, fresh, now);
-    else if (kind === 'frozen') legIce(t, base, W, H, T, u, p, now);
-    else legLava(t, base, W, H, T, u, p, now);
-    t.globalCompositeOperation = 'destination-in'; t.setTransform(1, 0, 0, 1, 0, 0); t.drawImage(mC, 0, 0); t.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); t.globalCompositeOperation = 'source-over';
-    // a light rim on the top left and a shade on the bottom right: one raised body
-    for (const [dx, dy, c] of [[1.6, 2.2, kind === 'magma' ? 'rgba(255,190,120,.45)' : 'rgba(255,255,255,.7)'], [-1.6, -2.2, 'rgba(0,20,40,.3)']]) {
-      e.setTransform(1, 0, 0, 1, 0, 0); e.globalCompositeOperation = 'source-over'; e.clearRect(0, 0, LY.w, LY.h); e.drawImage(mC, 0, 0);
-      e.globalCompositeOperation = 'destination-out'; e.drawImage(mC, dx * u * L.dpr, dy * u * L.dpr);
-      e.globalCompositeOperation = 'source-in'; e.fillStyle = c; e.fillRect(0, 0, LY.w, LY.h); e.globalCompositeOperation = 'source-over';
-      t.setTransform(1, 0, 0, 1, 0, 0); t.drawImage(eC, 0, 0); t.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
-    }
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.shadowColor = kind === 'magma' ? 'rgba(255,110,30,.55)' : 'rgba(0,40,80,.3)'; ctx.shadowBlur = (kind === 'magma' ? 14 : 6) * L.dpr; ctx.shadowOffsetY = kind === 'magma' ? 0 : 2 * L.dpr;
-    ctx.drawImage(tC, 0, 0); ctx.restore();
+    // Water and ice are painted only inside the shape (the shape first, then each layer 'atop' it: cheaper than cutting the
+    // texture out afterwards); lava adds its glow ('lighter'), so it is painted whole and then cut out with the shape.
+    const atop = kind !== 'magma';
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    if (atop) { t.globalCompositeOperation = 'copy'; t.drawImage(mC, bx, by, bw, bh, bx, by, bw, bh); t.globalCompositeOperation = 'source-atop'; }
+    else t.globalCompositeOperation = 'source-over';   // (no need to clear: the lava starts with an opaque fill)
+    t.save(); t.beginPath(); t.rect(bx, by, bw, bh); t.clip(); t.setTransform(k, 0, 0, k, 0, 0);
+    const box = [bx / k, by / k, (bx + bw) / k, (by + bh) / k];
+    if (kind === 'flow') legWater(t, base, W, H, T, u, fresh, now, box);
+    else if (kind === 'frozen') legIce(t, base, W, H, T, u, p, now, box);
+    else legLava(t, base, W, H, T, u, p, now, box);
+    greekInside(kind, t, p, pc, T, u, now, box);
+    t.restore();
+    if (!atop) { t.globalCompositeOperation = 'destination-in'; t.drawImage(mC, bx, by, bw, bh, bx, by, bw, bh); }
+    t.globalCompositeOperation = 'source-over';
+    t.drawImage(rC, bx, by, bw, bh, bx, by, bw, bh);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tC, bx, by, bw, bh, bx, by, bw, bh); ctx.restore();
   }
-  // keep it moving (about 30 frames a second while a legendary territory is on the board)
-  if (!REDUCED && !LEG_TICK) LEG_TICK = setTimeout(() => { LEG_TICK = 0; requestDraw(); }, 33);
 }
-function legWater(t, base, W, H, T, u, fresh) {
+// a picture that only changes with the size of the board (and the colour): the ice's facets, the lava's glowing cracks
+function legStill(name, colKey, paint) {
+  const LY = LEG_LAYERS, o = LY.still[name];
+  if (o && o.key === colKey) return o.cv;
+  const cv = (o && o.cv) || document.createElement('canvas'); cv.width = LY.w; cv.height = LY.h;
+  const g = cv.getContext('2d'); g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); paint(g);
+  LY.still[name] = { cv, key: colKey };
+  return cv;
+}
+function legWater(t, base, W, H, T, u, fresh, now, box) {
   let g = t.createLinearGradient(0, 0, W, H); g.addColorStop(0, legRgb(legMix(base, [255, 255, 255], 0.18))); g.addColorStop(1, legRgb(legMix(base, [0, 30, 60], 0.25)));
   t.fillStyle = g; t.fillRect(0, 0, W, H);
   t.lineWidth = 1.6 * u; t.strokeStyle = 'rgba(255,255,255,.22)'; const sp = 17 * u;
+  const xa = Math.max(-10, box[0] - 8 * u), xb = Math.min(W + 10, box[2] + 8 * u);   // the same lines as across the whole board, only where they can be seen
   for (let fam = 0; fam < 2; fam++) for (let k = -Math.ceil(W * 0.4 / sp) - 2; k < H / sp + 4; k++) {
+    const yAt = x => k * sp + (fam ? x * 0.35 : -x * 0.2) + (T * (fam ? 9 : 6) * u) % sp;
+    const ya = yAt(xa), yb = yAt(xb);
+    if (Math.max(ya, yb) + 6 * u < box[1] || Math.min(ya, yb) - 6 * u > box[3]) continue;
+    // the same wavy line as before (a point every 8 u), drawn as curves through every second point: half the work, just as smooth
     t.beginPath();
-    for (let x = -10; x <= W + 10; x += 8 * u) { const y = k * sp + (fam ? x * 0.35 : -x * 0.2) + Math.sin(x / u * 0.05 + T * (fam ? 1.3 : 0.9) + k) * 5 * u + (T * (fam ? 9 : 6) * u) % sp; x < -9 ? t.moveTo(x, y) : t.lineTo(x, y); }
+    let first = true, px = 0, py = 0;
+    for (let x = -10; x <= W + 10; x += 8 * u) {
+      if (x < xa - 8 * u || x > xb + 8 * u) continue;
+      const y = k * sp + (fam ? x * 0.35 : -x * 0.2) + Math.sin(x / u * 0.05 + T * (fam ? 1.3 : 0.9) + k) * 5 * u + (T * (fam ? 9 : 6) * u) % sp;
+      if (first) { t.moveTo(x, y); first = false; px = null; }
+      else if (px === null) { px = x; py = y; }
+      else { t.quadraticCurveTo(px, py, x, y); px = null; }
+    }
+    if (px !== null && !first) t.lineTo(px, py);
     t.stroke();
   }
   t.strokeStyle = 'rgba(255,255,255,.5)'; t.lineWidth = 2 * u; t.lineCap = 'round';
   const n = Math.round(W * H / (2600 * u * u));
-  for (let k = 0; k < n; k++) { const x = (k * 97 * u + T * 22 * u) % (W + 40) - 20, y = (k * 53 * u) % H + Math.sin(T + k) * 4 * u; t.beginPath(); t.moveTo(x, y); t.lineTo(x + 10 * u, y - 2 * u); t.stroke(); }
+  t.beginPath();
+  for (let k = 0; k < n; k++) { const x = (k * 97 * u + T * 22 * u) % (W + 40) - 20, y = (k * 53 * u) % H + Math.sin(T + k) * 4 * u; if (x + 12 * u < box[0] || x > box[2] || y + 4 * u < box[1] || y - 4 * u > box[3]) continue; t.moveTo(x, y); t.lineTo(x + 10 * u, y - 2 * u); }
+  t.stroke();
   for (const [i, f, cx, cy] of fresh) {   // the front of the stream
     t.save(); t.beginPath(); legPath(t, G.board.sq, L.px[i], L.py[i]); t.clip(); t.beginPath(); t.arc(cx, cy, f * L.s * 2.4, 0, 7);
     t.strokeStyle = 'rgba(255,255,255,.85)'; t.lineWidth = 3.2 * u; t.stroke(); t.strokeStyle = 'rgba(255,255,255,.3)'; t.lineWidth = 9 * u; t.stroke(); t.restore();
   }
 }
-function legIce(t, base, W, H, T, u, p, now) {
+function legIce(t, base, W, H, T, u, p, now, box) {
   const ib = legMix(base, [235, 248, 255], 0.3);
   let g = t.createLinearGradient(0, 0, W, H); g.addColorStop(0, legRgb(legMix(ib, [255, 255, 255], 0.25))); g.addColorStop(1, legRgb(legMix(ib, [20, 60, 100], 0.18)));
   t.fillStyle = g; t.fillRect(0, 0, W, H);
-  t.strokeStyle = 'rgba(255,255,255,.45)'; t.lineWidth = 1;
-  for (const [x, y, a, d] of LEG_LAYERS.facets) { t.beginPath(); t.moveTo(x, y); t.lineTo(x + Math.cos(a) * d * 30 * u, y + Math.sin(a) * d * 30 * u); t.stroke(); }
+  const fac = legStill('facets', u, f => {
+    f.strokeStyle = 'rgba(255,255,255,.45)'; f.lineWidth = 1; f.beginPath();
+    for (const [x, y, a, d] of LEG_LAYERS.facets) { f.moveTo(x, y); f.lineTo(x + Math.cos(a) * d * 30 * u, y + Math.sin(a) * d * 30 * u); }
+    f.stroke();
+  });
+  t.save(); t.setTransform(1, 0, 0, 1, 0, 0); t.drawImage(fac, 0, 0); t.restore();
   const sx = ((T * 60 * u) % (W + H + 200)) - 100; g = t.createLinearGradient(sx - 60 * u, 0, sx + 60 * u, H * 0.4);
   g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); t.fillStyle = g; t.fillRect(0, 0, W, H);
   if (REDUCED || !G.leg) return;
@@ -4043,16 +4391,18 @@ function legIce(t, base, W, H, T, u, p, now) {
     t.restore();
   }
 }
-function legLava(t, base, W, H, T, u, p, now) {
-  const crust = legMix(base, [34, 14, 8], 0.62), glow = legMix(base, [255, 200, 120], 0.35), pulse = REDUCED ? 0.8 : 0.65 + 0.35 * Math.sin(T * 2.2);
-  t.fillStyle = legRgb(crust); t.fillRect(0, 0, W, H);
-  t.save(); t.globalCompositeOperation = 'lighter'; t.lineJoin = 'round'; t.lineCap = 'round'; t.shadowColor = legRgb(glow); t.shadowBlur = 8 * u;
-  const crk = () => { for (const pts of LEG_LAYERS.cracks) { t.beginPath(); pts.forEach(([x, y], k) => { const X = pts[0][0] + (x - pts[0][0]) * 21 * u, Y = pts[0][1] + (y - pts[0][1]) * 21 * u; k ? t.lineTo(X, Y) : t.moveTo(X, Y); }); t.stroke(); } };
-  t.strokeStyle = legRgb(glow, 0.75 * pulse); t.lineWidth = 2 * u; crk();
-  t.shadowBlur = 0; t.strokeStyle = `rgba(255,240,190,${0.55 * pulse})`; t.lineWidth = 0.8 * u; crk();
-  if (!REDUCED && G.leg) for (const [i, t0] of legRecent(p, 3000, now)) {   // molten rock that came in lately still glows, then cools
+// Hephaestus' Forge: plates of dark metal (the seams between them glow, greekInside); a new plate comes in white-hot and cools
+function legLava(t, base, W, H, T, u, p, now, box) {
+  const metal = legMix(base, [46, 38, 34], 0.74), glow = legMix(base, [255, 200, 120], 0.35);
+  let g = t.createLinearGradient(box[0], box[1], box[2], box[3]);
+  g.addColorStop(0, legRgb(legMix(metal, [255, 255, 255], 0.16))); g.addColorStop(0.5, legRgb(metal)); g.addColorStop(1, legRgb(legMix(metal, [0, 0, 0], 0.3)));
+  t.fillStyle = g; t.fillRect(0, 0, W, H);
+  const sx = ((T * 40 * u) % (W + H + 300)) - 150; g = t.createLinearGradient(sx - 50 * u, 0, sx + 50 * u, H * 0.3);   // light running over the metal
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,240,220,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); t.fillStyle = g; t.fillRect(0, 0, W, H);
+  t.save(); t.globalCompositeOperation = 'lighter';
+  if (!REDUCED && G.leg) for (const [i, t0] of legRecent(p, 3000, now)) {   // just forged: white-hot, then it cools
     const age = (now - t0) / 1000, a = Math.min(1, 1.3 - age / 2.3), x = L.px[i], y = L.py[i], R = L.s;
-    const gg = t.createRadialGradient(x, y, 0, x, y, R * 1.4); gg.addColorStop(0, legRgb(legMix(glow, [255, 255, 220], 0.5), a)); gg.addColorStop(1, legRgb(glow, 0));
+    const gg = t.createRadialGradient(x, y, 0, x, y, R * 1.4); gg.addColorStop(0, legRgb(legMix(glow, [255, 255, 220], 0.6), a)); gg.addColorStop(0.6, legRgb(glow, a * 0.6)); gg.addColorStop(1, legRgb(glow, 0));
     t.fillStyle = gg; t.fillRect(x - R * 1.5, y - R * 1.5, R * 3, R * 3);
   }
   t.restore();
@@ -4089,11 +4439,248 @@ function legendPreview(c, kind, rgb, pts, r, sq) {
     c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 0.8;
     for (let k = 0; k < 30; k++) { const x = rnd() * 110, y = rnd() * 80, a = rnd() * 3.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); c.stroke(); }
   } else {
-    c.fillStyle = legRgb(legMix(rgb, [34, 14, 8], 0.62)); c.fillRect(0, 0, W, H);
-    const glow = legMix(rgb, [255, 200, 120], 0.35); c.strokeStyle = legRgb(glow); c.shadowColor = legRgb(glow); c.shadowBlur = 4; c.lineWidth = 1.2; c.lineJoin = 'round';
-    for (let k = 0; k < 14; k++) { let x = rnd() * 110, y = rnd() * 80, a = rnd() * 7; c.beginPath(); c.moveTo(x, y); for (let q = 0; q < 5; q++) { a += (rnd() - 0.5) * 1.3; x += Math.cos(a) * 5; y += Math.sin(a) * 5; c.lineTo(x, y); } c.stroke(); }
+    // forged metal: dark, with a sheen, and the seams between the plates still glowing
+    const metal = legMix(rgb, [46, 38, 34], 0.74), glow = legMix(rgb, [255, 200, 120], 0.35), g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, legRgb(legMix(metal, [255, 255, 255], 0.2))); g.addColorStop(0.5, legRgb(metal)); g.addColorStop(1, legRgb(legMix(metal, [0, 0, 0], 0.3)));
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.strokeStyle = legRgb(glow); c.shadowColor = legRgb(glow); c.shadowBlur = 5; c.lineWidth = 1.3;
+    c.beginPath();
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[j], d = Math.hypot(x1 - x0, y1 - y0); if (d > r * 2.4) continue;
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, nx = -(y1 - y0) / d, ny = (x1 - x0) / d, h = r * 0.6;
+      c.moveTo(mx - nx * h, my - ny * h); c.lineTo(mx + nx * h, my + ny * h);
+    }
+    c.stroke();
   }
   c.restore();
+}
+
+/* ===== The Greek trio (Dec 2026): Poseidon's Reach (flow), Hephaestus' Forge (magma), Boreas' Breath (frozen) =====
+   On top of the body of water, metal or ice: Poseidon's foam breaks along the edge and a swell rolls across after a big move;
+   Hephaestus forges each new tile with a hammer strike and sparks, the metal cools with glowing seams, heat shimmers and
+   embers rise; Boreas blows gusts of snow across, ice crystals grow along the edge, a faint aurora hangs over it. Each has a sign
+   on its start tile and a short entrance when a game starts. Everything here is cheap per frame: paths built once per shape,
+   a few dozen small marks a frame. */
+const GREEK = {
+  flow: { god: 'Poseidon', rise: 'Poseidon rises', sign: 'M12 3v18M7 4v5c0 2 2 3 5 3s5-1 5-3V4M7 4l-1.5 2M7 4l1.5 2M17 4l-1.5 2M17 4l1.5 2M12 3l-1.5 2M12 3l1.5 2M9.5 18h5' },
+  magma: { god: 'Hephaestus', rise: 'Hephaestus strikes', sign: 'M4 8h12c0 2.5 2.5 4 4.5 4H16c-1 0-2 1-2 2v1h2v3H6v-3h2v-1c0-1-1-2-2-2H5C4 12 4 10 4 8z' },
+  frozen: { god: 'Boreas', rise: 'Boreas awakens', sign: 'M12 12c0-2 1.6-3.3 3.3-3s2.7 2 2.2 3.6c-.7 2.5-3.6 3.6-6.2 2.8C8.2 14.4 6.8 11 8 8.2 9.5 4.8 13.6 3.6 17 5M3 16h8M5 19h9M3 13h3' }
+};
+table(GREEK);
+// the edge of a territory and the seams between its tiles, as segments [x0, y0, x1, y1, inward x, inward y]
+function greekLines(p, tiles) {
+  const s = G.s, b = G.board, deg = b.deg, hs = L.s * b.halfH, edges = [], seams = [];
+  for (const [i] of tiles) {
+    const x = L.px[i], y = L.py[i];
+    for (let d = 0; d < deg; d++) {
+      const j = b.edge[i * deg + d];
+      let x0, y0, x1, y1; const e = rd(d);   // (the direction on a turned board)
+      if (b.sq) { const c0 = SQ_CORNERS[e], c1 = SQ_CORNERS[(e + 1) % 4]; x0 = x + hs * c0[0]; y0 = y + hs * c0[1]; x1 = x + hs * c1[0]; y1 = y + hs * c1[1]; }
+      else { const a0 = Math.PI / 180 * (60 * e - 30), a1 = Math.PI / 180 * (60 * e + 30), rr = L.s * 0.97; x0 = x + rr * Math.cos(a0); y0 = y + rr * Math.sin(a0); x1 = x + rr * Math.cos(a1); y1 = y + rr * Math.sin(a1); }
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, nl = Math.hypot(x - mx, y - my) || 1, seg = [x0, y0, x1, y1, (x - mx) / nl, (y - my) / nl, i * 8 + d];
+      if (j >= 0 && s.own[j] === p) { if (j > i) seams.push(seg); } else edges.push(seg);
+    }
+  }
+  return { edges, seams };
+}
+const greekRand = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// inside the shape (t is clipped to it): called by drawLegend after the texture
+function greekInside(kind, t, p, pc, T, u, now, box) {
+  const ln = pc.lines; if (!ln) return;
+  if (kind === 'flow') {
+    // waves break along the edge: a crest runs along it, foam flecks ride on it
+    t.lineCap = 'round';
+    for (const [x0, y0, x1, y1, nx, ny, id] of ln.edges) {
+      const ph = Math.sin(T * 2.6 - id * 0.45), off = (2.2 + 1.6 * (0.5 + 0.5 * ph)) * u, a = 0.35 + 0.4 * (0.5 + 0.5 * ph);
+      t.strokeStyle = `rgba(255,255,255,${a})`; t.lineWidth = (1.6 + 1.4 * (0.5 + 0.5 * ph)) * u;
+      t.beginPath(); t.moveTo(x0 + nx * off, y0 + ny * off); t.quadraticCurveTo((x0 + x1) / 2 + nx * (off + 2 * u * ph), (y0 + y1) / 2 + ny * (off + 2 * u * ph), x1 + nx * off, y1 + ny * off); t.stroke();
+      t.fillStyle = `rgba(255,255,255,${0.55 + 0.35 * ph})`;
+      for (let q = 0; q < 2; q++) {
+        const f = (greekRand(id + q * 13) + T * 0.12) % 1, d = (3 + 4 * greekRand(id * 3 + q)) * u * (0.7 + 0.3 * ph);
+        t.beginPath(); t.arc(x0 + (x1 - x0) * f + nx * d, y0 + (y1 - y0) * f + ny * d, (0.9 + 1.3 * greekRand(id + q)) * u, 0, 7); t.fill();
+      }
+    }
+    // the swell after a big move: a bright ring rolls out across the water
+    const sw = G.leg && G.leg.swell && G.leg.swell[p];
+    if (sw && !REDUCED) {
+      const e = (now - sw.t) / 1700;
+      if (e >= 0 && e < 1) {
+        const R = sw.R * (0.15 + 0.95 * e), w = 16 * u, g = t.createRadialGradient(sw.x, sw.y, Math.max(0, R - w), sw.x, sw.y, R + w * 0.4);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, `rgba(255,255,255,${0.5 * (1 - e)})`); g.addColorStop(0.82, `rgba(255,255,255,${0.75 * (1 - e)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        t.fillStyle = g; t.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
+      }
+    }
+  } else if (kind === 'magma') {
+    // the seams between the plates glow; heat shimmers over the metal
+    const pulse = REDUCED ? 0.8 : 0.7 + 0.3 * Math.sin(T * 1.7);
+    t.beginPath(); for (const [x0, y0, x1, y1] of ln.seams) { t.moveTo(x0, y0); t.lineTo(x1, y1); }
+    t.lineCap = 'round';
+    t.strokeStyle = `rgba(255,120,30,${0.28 * pulse})`; t.lineWidth = 5 * u; t.stroke();
+    t.strokeStyle = `rgba(255,170,60,${0.75 * pulse})`; t.lineWidth = 1.8 * u; t.stroke();
+    t.strokeStyle = `rgba(255,235,170,${0.7 * pulse})`; t.lineWidth = 0.7 * u; t.stroke();
+    if (!REDUCED) {
+      t.strokeStyle = 'rgba(255,200,140,.07)'; t.lineWidth = 3 * u;
+      for (let k = 0; k < 6; k++) {
+        const y = box[3] - ((T * 18 * u + k * (box[3] - box[1]) / 6) % (box[3] - box[1]));
+        t.beginPath(); for (let x = box[0]; x <= box[2]; x += 10 * u) { const yy = y + Math.sin(x / u * 0.08 + T * 3 + k) * 2.5 * u; x === box[0] ? t.moveTo(x, yy) : t.lineTo(x, yy); } t.stroke();
+      }
+    }
+  } else if (kind === 'frozen') {
+    // ice crystals grow along the edge (new edges grow in over a second and a half)
+    const born = pc.born || (pc.born = new Map()), seen = new Set();
+    t.strokeStyle = 'rgba(255,255,255,.85)'; t.lineWidth = 1.1 * u; t.lineCap = 'round'; t.beginPath();
+    for (const [x0, y0, x1, y1, nx, ny, id] of ln.edges) {
+      seen.add(id); if (!born.has(id)) born.set(id, now);
+      const g = REDUCED ? 1 : Math.min(1, (now - born.get(id)) / 1500);
+      for (let q = 0; q < 2; q++) {
+        const f = 0.25 + 0.5 * q + 0.15 * (greekRand(id + q) - 0.5), bx = x0 + (x1 - x0) * f, by = y0 + (y1 - y0) * f, len = (4 + 4 * greekRand(id * 7 + q)) * u * g;
+        const ex = bx + nx * len, ey = by + ny * len, tx = (x1 - x0), ty = (y1 - y0), tl = Math.hypot(tx, ty) || 1;
+        t.moveTo(bx, by); t.lineTo(ex, ey);
+        for (const s of [-1, 1]) { const m = 0.55; t.moveTo(bx + nx * len * m, by + ny * len * m); t.lineTo(bx + nx * len * (m + 0.25) + s * tx / tl * len * 0.35, by + ny * len * (m + 0.25) + s * ty / tl * len * 0.35); }
+      }
+    }
+    t.stroke();
+    for (const id of born.keys()) if (!seen.has(id)) born.delete(id);
+    if (REDUCED) return;
+    // a faint aurora over it
+    const bw = box[2] - box[0], bh = box[3] - box[1];
+    for (const [col, k, w] of [['rgba(120,255,200,.13)', 0, 22], ['rgba(170,120,255,.10)', 1.7, 16]]) {
+      t.strokeStyle = col; t.lineWidth = w * u; t.beginPath();
+      for (let x = box[0] - 10; x <= box[2] + 10; x += 12 * u) { const y = box[1] + bh * (0.22 + 0.08 * k) + Math.sin(x / bw * 5 + T * 0.45 + k) * 10 * u + Math.sin(x / bw * 13 - T * 0.3) * 4 * u; x <= box[0] - 10 ? t.moveTo(x, y) : t.lineTo(x, y); }
+      t.stroke();
+    }
+    // gusts of wind blow snow across (gusts come and go)
+    const gust = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(T * 0.9), 2);
+    t.strokeStyle = `rgba(255,255,255,${0.35 + 0.45 * gust})`; t.lineWidth = 1.3 * u; t.beginPath();
+    for (let k = 0; k < 46; k++) {
+      const sp = 60 + 50 * greekRand(k), x = box[0] + ((greekRand(k * 3) * bw + T * sp * u * (0.6 + gust)) % (bw + 40)) - 20, y = box[1] + ((greekRand(k * 5) * bh + T * sp * 0.35 * u) % bh) + Math.sin(T * 2 + k) * 3 * u;
+      const L2 = (3 + 9 * gust) * u; t.moveTo(x, y); t.lineTo(x - L2, y - L2 * 0.35);
+    }
+    t.stroke();
+  }
+}
+// over everything, outside the shape too: Hephaestus' rising embers, hammer strikes and sparks; the entrances
+let GREEK_DOT = null;
+function greekOver(kinds, now) {
+  if (!G || REDUCED) return false;
+  const s = G.s, T = now / 1000, u = L.s / 21; let busy = false;
+  if (!GREEK_DOT) GREEK_DOT = glowDot(3, '#ffd28a', '#ff7a1a', 9);
+  for (let p = 0; p < s.P; p++) {
+    const kind = kinds[p]; if (kind !== 'magma') continue;
+    const pc = LEG_LAYERS && LEG_LAYERS.pc[p], own = pc && pc.cells; if (!own || !own.length) continue;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < Math.min(18, 4 + own.length / 3); k++) {   // embers rise from the metal and fade
+      const ph = T * 0.45 + greekRand(k) , a = ph % 1, i = own[Math.floor(greekRand(k * 9 + Math.floor(ph)) * own.length)];
+      const x = L.px[i] + Math.sin(T * 1.7 + k) * L.s * 0.35, y = L.py[i] - a * L.s * 2.6, al = Math.sin(a * Math.PI) * 0.85, sc = (0.6 + 0.6 * greekRand(k * 3)) * u;
+      ctx.globalAlpha = al; ctx.drawImage(GREEK_DOT.cv, x - GREEK_DOT.s * sc, y - GREEK_DOT.s * sc, 2 * GREEK_DOT.s * sc, 2 * GREEK_DOT.s * sc);
+    }
+    ctx.restore();
+  }
+  const fx = G.leg && G.leg.fx;
+  if (fx && fx.length) {
+    for (let q = fx.length - 1; q >= 0; q--) {
+      const f = fx[q], e = now - f.t0; if (e > 900) { fx.splice(q, 1); continue; } if (e < -40) continue;
+      busy = true; const x = L.px[f.i], y = L.py[f.i];
+      if (f.k === 'hammer') greekHammer(x, y, e / 900, u * 1.7);
+      else greekSparks(x, y, Math.max(0, e) / 600, u, f.i);
+    }
+  }
+  const it = G.legIntro;
+  if (it && now - it.t0 < 2600) {
+    busy = true;
+    for (let p = 0; p < s.P; p++) if (kinds[p]) greekIntro(kinds[p], p, (now - it.t0) / 2600, u, T);
+  }
+  return busy;
+}
+// a hammer swings down onto the tile (0..1 over 900 ms), with a flash when it lands
+function greekHammer(x, y, e, u) {
+  if (e < 0) return;
+  const land0 = 0.32;
+  if (e >= land0 && e < land0 + 0.25) {
+    const k = (e - land0) / 0.25, g = ctx.createRadialGradient(x, y, 0, x, y, L.s * (0.8 + 1.4 * k));
+    g.addColorStop(0, `rgba(255,250,220,${0.9 * (1 - k)})`); g.addColorStop(1, 'rgba(255,160,60,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - L.s * 2.4, y - L.s * 2.4, L.s * 4.8, L.s * 4.8); ctx.restore();
+  }
+  const land = land0, sw = e < land ? -1.3 * (1 - e / land) * (1 - e / land) : 0.12 * Math.sin((e - land) * 18) * Math.max(0, 1 - (e - land) * 3), a = e < 0.85 ? 1 : (1 - e) / 0.15;
+  const k = u * 0.2, px = 58 * k, py = -107 * k;   // it swings from the end of its handle
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x + 2 * u + px, y - 3 * u + py); ctx.rotate(sw); ctx.translate(-px, -py); ctx.scale(k, k); hammerShape(ctx); ctx.restore();
+}
+// a smith's hammer, its striking face at (0, 0), the handle going up and to the right (in units of 1/5 of a tile pixel)
+function hammerShape(c) {
+  let g = c.createLinearGradient(0, -20, 0, -120);
+  g.addColorStop(0, '#7a4a26'); g.addColorStop(1, '#a8703e');
+  c.save(); c.rotate(0.5); c.fillStyle = g; c.beginPath(); c.roundRect ? c.roundRect(-5, -122, 10, 100, 5) : c.rect(-5, -122, 10, 100); c.fill();   // the wooden handle
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(-3, -118, 2.5, 92);
+  c.restore();
+  g = c.createLinearGradient(0, -36, 0, 0); g.addColorStop(0, '#e9edf2'); g.addColorStop(0.45, '#9aa2ad'); g.addColorStop(1, '#4b525c');
+  c.fillStyle = g; c.beginPath();   // the steel head, a little wider at the striking face
+  c.moveTo(-24, -34); c.lineTo(20, -34); c.lineTo(24, -30); c.lineTo(24, -4); c.lineTo(20, 0); c.lineTo(-24, 0); c.quadraticCurveTo(-34, -17, -24, -34); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-22, -33, 42, 3);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-22, -3, 42, 3);
+}
+function greekSparks(x, y, e, u, seed) {
+  if (e >= 1) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (let k = 0; k < 9; k++) {
+    const a = greekRand(seed * 17 + k) * Math.PI * 2, v = (14 + 22 * greekRand(seed + k * 5)) * u, d = v * e, gy = 26 * u * e * e;
+    const sx = x + Math.cos(a) * d, sy = y + Math.sin(a) * d * 0.8 - 8 * u * e + gy, tx = Math.cos(a) * 3 * u, ty = Math.sin(a) * 3 * u;
+    ctx.strokeStyle = `rgba(255,${190 + 60 * greekRand(k) | 0},90,${1 - e})`; ctx.lineWidth = 1.4 * u;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - tx, sy - ty); ctx.stroke();
+  }
+  ctx.restore();
+}
+// the entrance: 0..1 over 2.6 s at the player's start tile
+function greekIntro(kind, p, e, u, T) {
+  const i = G.starts[p], x = L.px[i], y = L.py[i], fade = Math.min(1, e / 0.12) * Math.min(1, (1 - e) / 0.25), R = L.s;
+  ctx.save();
+  if (kind === 'flow') {   // a column of water rises from the tile and the trident comes up out of it
+    const h = R * 5.5 * easeOut(e / 0.55), g = ctx.createLinearGradient(0, y - h, 0, y);
+    g.addColorStop(0, 'rgba(120,220,255,0)'); g.addColorStop(0.4, `rgba(140,225,255,${0.55 * fade})`); g.addColorStop(1, `rgba(255,255,255,${0.8 * fade})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, R * 1.3, R * 0.5, 0, 0, 7); ctx.fill();
+    ctx.fillRect(x - R * 0.7, y - h, R * 1.4, h);
+    for (let k = 0; k < 3; k++) { const q = (e * 2.2 + k / 3) % 1; ctx.strokeStyle = `rgba(255,255,255,${(1 - q) * 0.8 * fade})`; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(x, y, R * (0.6 + 2.2 * q), R * (0.25 + 0.8 * q), 0, 0, 7); ctx.stroke(); }
+    greekGlyph('flow', x, y - R * 1.4 - R * 2.2 * easeOut((e - 0.15) / 0.5), R * 2.4, fade, '#fff7d6', '#3aa8ff');
+  } else if (kind === 'magma') {   // three hammer blows on the start tile, sparks fly
+    for (let k = 0; k < 3; k++) { const q = (e - 0.08 - k * 0.24) / 0.3; if (q >= 0 && q < 1) { greekHammer(x, y, q * 0.95, u * 1.6); greekSparks(x, y, Math.max(0, q - 0.3) / 0.6, u * 1.4, p * 31 + k); } }
+    greekGlyph('magma', x, y - R * 2.6, R * 2.2, fade * Math.min(1, e / 0.3), '#ffe2b0', '#ff6a1a');
+  } else {   // a swirl of wind and snow around the tile
+    ctx.strokeStyle = `rgba(255,255,255,${0.85 * fade})`; ctx.lineWidth = 1.6 * u; ctx.lineCap = 'round';
+    for (let k = 0; k < 22; k++) {
+      const a = k / 22 * Math.PI * 2 + T * 3.2, r = R * (0.8 + 1.8 * ((k * 0.37 + e * 1.4) % 1)), a2 = a + 0.5;
+      ctx.beginPath(); ctx.arc(x, y, r, a, a2); ctx.stroke();
+    }
+    greekGlyph('frozen', x, y - R * 2.6, R * 2.2, fade * Math.min(1, e / 0.3), '#ffffff', '#7fd8ff');
+  }
+  // the caption
+  const a = fade * Math.min(1, Math.max(0, (e - 0.1) / 0.2));
+  if (a > 0) {
+    const fs = Math.max(13, R * 1.15), ty = Math.max(fs, y - R * 4.6);
+    ctx.font = `800 ${fs}px ${getComputedStyle(document.body).getPropertyValue('--display') || 'system-ui'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const half = ctx.measureText(GREEK[kind].rise).width / 2 + 6, tx = Math.min(L.w - half, Math.max(half, x));   // kept on the board
+    ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,20,40,.55)'; ctx.strokeText(GREEK[kind].rise, tx, ty);
+    ctx.fillStyle = '#fff'; ctx.fillText(GREEK[kind].rise, tx, ty);
+  }
+  ctx.restore();
+}
+function greekGlyph(kind, x, y, size, a, fill, glow) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x - size / 2, y - size / 2); ctx.scale(size / 24, size / 24);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = glow; ctx.globalAlpha *= 0.35; ctx.lineWidth = 5; ctx.stroke(path2d(GREEK[kind].sign));
+  ctx.globalAlpha /= 0.35; ctx.strokeStyle = fill; ctx.lineWidth = 1.9; ctx.stroke(path2d(GREEK[kind].sign));
+  ctx.restore();
+}
+// the sign on the start tile: a small round badge at its top right
+function greekSign(p, cx, cy, hs, kk) {
+  const kind = legendOf(p); if (!kind || !GREEK[kind]) return;
+  const r = hs * 0.34 * kk, x = cx + hs * 0.6 * kk, y = cy - hs * 0.6 * kk;
+  const bg = kind === 'flow' ? ['#1a6fd1', '#7fd8ff'] : kind === 'magma' ? ['#5a1d08', '#ffae42'] : ['#2d6fa3', '#dff6ff'];
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+  const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, bg[1]); g.addColorStop(1, bg[0]);
+  ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(1, r * 0.16); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+  ctx.translate(x - r * 0.78, y - r * 0.78); ctx.scale(r * 1.56 / 24, r * 1.56 / 24); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.stroke(path2d(GREEK[kind].sign));
+  ctx.restore();
 }
 /* ===== KillerFiller interface: the level roadmap (Dec 2026) =====
    In the progress sheet (tap your level): a river that runs from Level 1 to Level 50 and on through the stars. It is filled
@@ -4170,7 +4757,8 @@ function roadmapMount() {
   });
 }
 /* ===== KillerFiller interface, part 2: board drawing ===== */
-const cv = $('#cv'), ctx = cv.getContext('2d');
+const cv = $('#cv'), MAINCTX = cv.getContext('2d');
+let ctx = MAINCTX;   // the board is drawn here; for a moment it points at the cached tile layer instead (BASE below)
 const TH = {};
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const L = { w: 0, h: 0, dpr: 1, s: 10, px: null, py: null };
@@ -4197,10 +4785,26 @@ function layoutBoard() {
   const N = G.board.N; L.px = new Float64Array(N); L.py = new Float64Array(N);
   let y0 = Infinity, y1 = -Infinity;
   for (let i = 0; i < N; i++) { L.px[i] = ox + G.board.ux[i] * L.s; L.py[i] = oy + G.board.uy[i] * L.s; if (L.py[i] < y0) y0 = L.py[i]; if (L.py[i] > y1) y1 = L.py[i]; }
+  // Online, the board is turned half way round when your corner would be in the top half, so that your side is at the bottom
+  // (display only: the game, its moves and codes are the same). Everything that draws an edge of a tile turns its direction too (rd).
+  L.rot = boardTurned();
+  if (L.rot) for (let i = 0; i < N; i++) { L.px[i] = L.w - L.px[i]; L.py[i] = L.h - L.py[i]; }
   L.y0 = y0 - L.s * G.board.halfH; L.y1 = y1 + L.s * G.board.halfH; L.shKey = null;
   requestDraw();
 }
 
+// The player this screen belongs to: online your seat, offline the only person playing (with several people on one device, nobody).
+function meP() {
+  if (!G) return -1;
+  if (G.online) return G.online.mySeat >= 0 ? G.online.mySeat : -1;
+  return G.humanCount === 1 ? G.local.indexOf(true) : -1;
+}
+function boardTurned() {
+  const p = meP(); if (!G.online || p < 0 || !G.starts || G.starts[p] == null) return false;
+  const b = G.board.bbox; return G.board.uy[G.starts[p]] < (b.y0 + b.y1) / 2 - 0.01;
+}
+const EDGES = [];   // each territory's edge as a path (draw)
+const rd = d => L.rot ? (d + (G.board.deg >> 1)) % G.board.deg : d;   // a tile edge's direction on the (maybe turned) screen
 // tilePath and hexPath (tile outlines) live in the looks file
 const SQ_CORNERS = [[1, -1], [1, 1], [-1, 1], [-1, -1]];
 function cellAt(x, y) {
@@ -4271,7 +4875,7 @@ function drawCell(i, x, y, r, now, fog) {
   } else if (k === 2 && s.own[i] === -1) {
     tilePath(x, y, rr, ctx, sq, st);
     if (ctx.createConicGradient) {
-      const g = ctx.createConicGradient(REDUCED ? 0 : now / 2200, x, y);
+      const g = ctx.createConicGradient(prismAngle(now), x, y);
       for (let c = 0; c <= PAL.length; c++) g.addColorStop(c / PAL.length, PAL[c % PAL.length]);
       ctx.fillStyle = g;
     } else ctx.fillStyle = PAL[3];
@@ -4283,9 +4887,9 @@ function drawCell(i, x, y, r, now, fog) {
     const moving = !!(an && an.from);
     if (moving) { const t = an.lin ? an.p : ease(an.p); c = [0, 1, 2].map(q => an.from[q] + (c[q] - an.from[q]) * t); }
     const pulsing = PULSE.t > 0.004 && s.own[i] === PULSE.owner && !an;   // the player to move: their territory breathes lighter and darker
-    if (pulsing) c = lighten(c, 0.3 * PULSE.t);
+    if (pulsing) c = lighten(c, PULSE.q);
     if (st.fill === 'flat') { tilePath(x, y, rr, ctx, sq, st); ctx.fillStyle = rgbStr(c); ctx.fill(); }
-    else if (moving || pop || pulsing || !PAL_RGB[ci]) paintTile(ctx, sq, x, y, rr, c, st, L.dpr);
+    else if (moving || pop || !PAL_RGB[ci] || pulsing) paintTile(ctx, sq, x, y, rr, c, st, L.dpr);
     else { const sp = tileSprite(st, ci, r, sq); ctx.drawImage(sp.cv, x - sp.w / 2, y - sp.w / 2, sp.w, sp.w); }
   }
   if (fog === 1) { tilePath(x, y, r, ctx, sq, st); ctx.fillStyle = TH.fog; ctx.globalAlpha *= 0.55; ctx.fill(); ctx.globalAlpha /= 0.55; }
@@ -4327,6 +4931,7 @@ function draw(now) {
     PULSE.owner = s.turn;
     PULSE.t = 0.5 - 0.5 * Math.cos((now - (G.pulseT0 || 0)) / 1130 * 2 * Math.PI);
   } else if (PULSE.t > 0.004) PULSE.t *= Math.exp(-dtp / 70); else { PULSE.t = 0; PULSE.owner = -1; }
+  PULSE.q = 0.3 * PULSE.t;   // how much lighter (the cached layers are painted with 0 and 0.3 and mixed)
   const offs = [];
   if (b.wrap) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) offs.push([dx * b.perX * L.s, dy * b.perY * L.s]);
   offs.push([0, 0]);
@@ -4335,6 +4940,51 @@ function draw(now) {
   const LEGK = legendFrame(), legTile = i => !!LEGK && s.own[i] >= 0 && !!LEGK[s.own[i]] && fogs[i] === 2 && s.kind[i] !== 1;   // legendary territory (u48_legendary.js)
   const lifted = new Set();   // tiles that are lifted right now are drawn only in their lifted place, nothing of them stays behind
   if (st.anim && st.anim.group && G.pops) for (const pp of G.pops) if (now >= pp.t0 && now - pp.t0 < st.anim.up + st.anim.hold + st.anim.down) for (const i of pp.tiles) if (fogs[i] === 2 && s.kind[i] !== 1 && !legTile(i)) lifted.add(i);
+  // While no tile is changing, the tiles (and, without a legendary territory, the barriers, the light and the shadow too)
+  // are drawn once into BASE and only copied after that: a waiting board costs one picture per frame, not a few hundred tiles.
+  // (tiles that still wait to flow into a legendary territory are drawn as tiles until they are part of it: that list is in the key)
+  const quiet = !G.anim.size && !lifted.size && !(G.pops && G.pops.length);
+  const legPend = LEGK && G.leg && G.leg.t.size ? Array.from(G.leg.t.keys()).filter(i => legendFill(i, LEGK[s.own[i]] || 'flow', now) < 1).join() : '';
+  // The breathing territory: BASE holds it at rest, BASE.hi the same board with it at its lightest, and the frame is the mix of
+  // the two (lighter = a mix towards white, so this is very nearly the same picture as painting each tile lighter).
+  // Free prisms turn all the time, so while one shows the board is drawn straight onto the screen as before (a layer
+  // that changes every frame only adds cost).
+  let cached = false;
+  const cached0 = quiet && !BASE.prisms;
+  // your outline (and its glow on your move) changes only with your territory: in a quiet frame it is part of BASE, so a waiting
+  // board pays nothing for it (with a legendary territory it is drawn on top of the body each frame instead)
+  const me = meP(), meGlow = me >= 0 && s.turn === me && !s.over && canAct(), meInBase = cached0 && me >= 0 && !LEGK;
+  if (cached0) {
+    const pq = PULSE.q, key = boardSig(fogs, [meInBase ? me + (meGlow ? 'g' : '') : '', G.id, L.w, L.h, L.dpr, L.s, LOOK, LOOKDARK, PAL.join(), G.symbols ? 1 : 0, G.pocket ? 1 : 0, s.over ? 1 : 0, PULSE.owner, LEGK ? LEGK.join() : '', legPend, TH.wall, TH.fog, TH['wall-2']].join('|'));
+    const layer = (o, build) => {
+      const w = cv.width, h = cv.height;
+      if (!o.cv || o.cv.width !== w || o.cv.height !== h) { o.cv = document.createElement('canvas'); o.cv.width = w; o.cv.height = h; o.key = null; }
+      if (o.key !== key) {
+        o.key = key; ctx = o.cv.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+        cached = true;
+        try { build(); } finally { ctx = MAINCTX; cached = false; PULSE.q = pq; }
+        BASE.draws++;
+      }
+      return o.cv;
+    };
+    const build = q => () => { PULSE.q = q; tilePass(); if (LEGK) { if (!legPend) drawLegend(LEGK, fogs, now, 'shadow'); } else overTiles(); if (meInBase) mineEdge(); };
+    const base = layer(BASE, build(0)), t = st.pulse && PULSE.owner >= 0 ? Math.min(1, PULSE.t) : 0;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (t > 0.004) {   // (1 - t) of the one plus t of the other, added up: an exact mix, also at the soft edges
+      const hi = layer(BASE.hi || (BASE.hi = {}), build(0.3));
+      ctx.globalAlpha = 1 - t; ctx.drawImage(base, 0, 0);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = t; ctx.drawImage(hi, 0, 0);
+    } else ctx.drawImage(base, 0, 0);
+    ctx.restore();
+  } else tilePass();
+  if (LEGK) {
+    drawLegend(LEGK, fogs, now, cached0 && !legPend ? 'body' : null);
+    for (let i = 0; i < N; i++) if (legTile(i)) drawTop(i, L.px[i], L.py[i], r, now, 2);
+  }
+  if (!cached0 || LEGK) overTiles(true);
+  function tilePass() {
+  BASE.prisms = false;
   for (const o of offs) {
     const ghost = o[0] !== 0 || o[1] !== 0;
     ctx.globalAlpha = ghost ? 0.2 : 1;
@@ -4342,19 +4992,19 @@ function draw(now) {
       const x = L.px[i] + o[0], y = L.py[i] + o[1];
       if (x < -L.s || x > L.w + L.s || y < -L.s || y > L.h + L.s) continue;
       if (lifted.has(i)) continue;
+      if (s.kind[i] === 2 && s.own[i] === -1 && fogs[i]) BASE.prisms = true;
       if (!ghost && legTile(i) && legendFill(i, LEGK[s.own[i]], now) >= 1) continue;   // drawn as part of the water, ice or lava below
       drawCell(i, x, y, r, now, fogs[i]);
       if (!ghost) drawTop(i, x, y, r, now, fogs[i]);
     }
   }
   ctx.globalAlpha = 1;
-  if (LEGK) {
-    drawLegend(LEGK, fogs, now);
-    for (let i = 0; i < N; i++) if (legTile(i)) drawTop(i, L.px[i], L.py[i], r, now, 2);
   }
+  // barriers and the light from above go over the tiles (and the legendary territory); the board's shadow behind all of it
+  function overTiles(withShadowLater) {
   if (b.bars) {   // barriers: thin walls on the line between two tiles
     const tw = Math.max(3, L.s * 0.3);
-    ctx.lineCap = 'round';
+    ctx.save(); ctx.lineCap = 'round';
     for (const o of offs) {
       const ghost = o[0] !== 0 || o[1] !== 0;
       ctx.beginPath();
@@ -4364,8 +5014,9 @@ function draw(now) {
         if (x < -L.s * 2 || x > L.w + L.s * 2 || y < -L.s * 2 || y > L.h + L.s * 2) continue;
         for (let d = 0; d < deg / 2; d++) {
           if (!(m >> d & 1) || fogs[b.edge[i * deg + d]] === 0) continue;   // each barrier once, from the tile that sees it first
-          if (b.sq) { const c0 = SQ_CORNERS[d], c1 = SQ_CORNERS[(d + 1) % 4]; ctx.moveTo(x + hs * c0[0], y + hs * c0[1]); ctx.lineTo(x + hs * c1[0], y + hs * c1[1]); }
-          else { const a0 = Math.PI / 180 * (60 * d - 30), a1 = Math.PI / 180 * (60 * d + 30); ctx.moveTo(x + hs * Math.cos(a0), y + hs * Math.sin(a0)); ctx.lineTo(x + hs * Math.cos(a1), y + hs * Math.sin(a1)); }
+          const e = rd(d);
+          if (b.sq) { const c0 = SQ_CORNERS[e], c1 = SQ_CORNERS[(e + 1) % 4]; ctx.moveTo(x + hs * c0[0], y + hs * c0[1]); ctx.lineTo(x + hs * c1[0], y + hs * c1[1]); }
+          else { const a0 = Math.PI / 180 * (60 * e - 30), a1 = Math.PI / 180 * (60 * e + 30); ctx.moveTo(x + hs * Math.cos(a0), y + hs * Math.sin(a0)); ctx.lineTo(x + hs * Math.cos(a1), y + hs * Math.sin(a1)); }
         }
       }
       ctx.globalAlpha = ghost ? 0.2 : 1;
@@ -4373,14 +5024,32 @@ function draw(now) {
       ctx.strokeStyle = TH.wall; ctx.lineWidth = tw; ctx.stroke();
       ctx.strokeStyle = TH['wall-2']; ctx.lineWidth = Math.max(1, tw * 0.28); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1; ctx.restore();
   }
-  if (st.lit) {   // light from above: the top of the board is a touch brighter, the bottom a touch darker (tiles only)
+  if (st.lit) litFill();
+  if (!withShadowLater) boardShadow();
+  }
+  function mineEdge() {   // your territory: a soft glow on your move, then the outline in your colour over a dark edge
+    const g = edgePath(me), c = lighten(myRgb(me, now), 0.3), W = Math.max(2.5, L.s * 0.2);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (meGlow) { ctx.strokeStyle = rgbStr(c); [[5.2, 0.1], [3.6, 0.16], [2.4, 0.24]].forEach(([m, a]) => { ctx.globalAlpha = a; ctx.lineWidth = W * m; ctx.stroke(g); }); }
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = TH.bink; ctx.lineWidth = W + 2.5; ctx.stroke(g);
+    ctx.globalAlpha = 1; ctx.strokeStyle = rgbStr(c); ctx.lineWidth = W; ctx.stroke(g);
+    ctx.restore();
+  }
+  function litFill() {   // light from above: the top of the board is a touch brighter, the bottom a touch darker (tiles only)
     const g = ctx.createLinearGradient(0, L.y0, 0, L.y1), top = 'rgba(255,255,255,.12)', clear = 'rgba(255,255,255,0)', dk = a => `rgba(0,0,0,${a})`;
     ctx.save(); ctx.globalCompositeOperation = 'source-atop';
     g.addColorStop(0, top); g.addColorStop(0.286, clear); g.addColorStop(0.686, dk(0)); g.addColorStop(0.857, dk(0.08)); g.addColorStop(1, dk(0.15));
     ctx.fillStyle = g; ctx.fillRect(0, L.y0, L.w, L.y1 - L.y0);
     ctx.restore();
+  }
+  function boardShadow() {
+  if (st.shadow) {   // the soft shadow under the board goes behind everything that is already drawn
+    ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(shadowLayer(st), 0, 0);
+    ctx.restore();
+  }
   }
   // The tiles that just changed lift as one piece: they swell, hold and settle back (flat, above everything else).
   const POPXF = new Map();
@@ -4403,36 +5072,45 @@ function draw(now) {
       }
     }
   }
-  if (st.shadow) {   // the soft shadow under the board goes behind everything that is already drawn
-    ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(shadowLayer(st), 0, 0);
-    ctx.restore();
-  }
-  // territory borders
+  if (!cached0 || LEGK) boardShadow();   // (in BASE already otherwise)
+  // territory borders. Yours (when this screen belongs to one player) is a clear outline in your own colour, with a soft glow
+  // while it is your move; the others' borders are thinner. Looks without borders (Pop Glass) still show your outline.
   const lw = Math.max(2, L.s * 0.15);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (!st.noBorders) for (let p = 0; p < s.P; p++) {
-    const active = p === s.turn && !s.over;
-    ctx.strokeStyle = TH.bink; ctx.lineWidth = active ? lw * 1.35 : lw;
-    ctx.globalAlpha = active && !REDUCED ? 0.75 + 0.25 * Math.sin(now / 260) : 1;
-    ctx.beginPath();
+  function edgePath(p) {   // (kept until that territory, the fog or the board's size changes: most frames reuse it)
+    let h = 2166136261; for (let i = 0; i < N; i++) if (s.own[i] === p && fogs[i] !== 0) h = Math.imul(h ^ i, 16777619);
+    const key = [h >>> 0, L.w, L.h, L.s, L.rot ? 1 : 0, G.id].join('|'), c = EDGES[p];
+    if (c && c.key === key) return c.g;
+    const g = new Path2D(); EDGES[p] = { key, g };
     for (let i = 0; i < N; i++) {
       if (s.own[i] !== p || fogs[i] === 0) continue;
       const x = L.px[i], y = L.py[i];
       for (let d = 0; d < deg; d++) {
         const j = b.edge[i * deg + d];
         if (j >= 0 && s.own[j] === p) continue;
+        const e = rd(d);
         if (b.sq) {
-          const c0 = SQ_CORNERS[d], c1 = SQ_CORNERS[(d + 1) % 4], q = hs * 0.985;
-          ctx.moveTo(x + q * c0[0], y + q * c0[1]); ctx.lineTo(x + q * c1[0], y + q * c1[1]);
+          const c0 = SQ_CORNERS[e], c1 = SQ_CORNERS[(e + 1) % 4], q = hs * 0.985;
+          g.moveTo(x + q * c0[0], y + q * c0[1]); g.lineTo(x + q * c1[0], y + q * c1[1]);
         } else {
-          const a0 = Math.PI / 180 * (60 * d - 30), a1 = Math.PI / 180 * (60 * d + 30), rr = L.s * 0.97;
-          ctx.moveTo(x + rr * Math.cos(a0), y + rr * Math.sin(a0));
-          ctx.lineTo(x + rr * Math.cos(a1), y + rr * Math.sin(a1));
+          const a0 = Math.PI / 180 * (60 * e - 30), a1 = Math.PI / 180 * (60 * e + 30), rr = L.s * 0.97;
+          g.moveTo(x + rr * Math.cos(a0), y + rr * Math.sin(a0));
+          g.lineTo(x + rr * Math.cos(a1), y + rr * Math.sin(a1));
         }
       }
     }
-    ctx.stroke();
+    return g;
+  }
+  for (let p = 0; p < s.P; p++) {
+    const active = p === s.turn && !s.over;
+    if (p === me) {
+      if (!meInBase) mineEdge();
+      continue;
+    }
+    if (st.noBorders) continue;
+    ctx.strokeStyle = TH.bink; ctx.lineWidth = (active ? lw * 1.35 : lw) * (me >= 0 ? 0.7 : 1);
+    ctx.globalAlpha = active && borderPulses() ? 0.75 + 0.25 * Math.sin(now / 260) : 1;
+    ctx.stroke(edgePath(p));
   }
   ctx.globalAlpha = 1;
   // capitals
@@ -4442,8 +5120,14 @@ function draw(now) {
     ctx.beginPath(); ctx.arc(cx, cy, hs * 0.44 * kk, 0, 7); ctx.fillStyle = TH.bink; ctx.fill();
     ctx.fillStyle = TH.bonink; ctx.font = `700 ${Math.round(hs * 0.56 * kk)}px Figtree, system-ui, sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(p + 1), cx, cy + L.s * 0.03 * kk);
+    greekSign(p, cx, cy, hs, kk);   // a legendary player's sign (u48_legendary.js)
   }
+  if (me >= 0 && G.youT != null && now - G.youT < YOU_MS && fogs[G.starts[me]] !== 0) youMarker(me, now - G.youT);
   drawFx(now);   // claim effects (u47_progress.js)
+  if (LEGK) {   // the legendary entrance, embers, hammer strikes and sparks
+    if (!G.legIntro) { let n = 0; for (let i = 0; i < N; i++) if (s.own[i] >= 0) n++; G.legIntro = { t0: n <= 2 * s.P ? now : -1e9 }; }
+    BASE.greek = greekOver(LEGK, now);
+  } else BASE.greek = false;
   // targeting and inspection
   if (G.mode && G.mode.type === 'bomb' && G.mode.target != null) {
     ctx.lineWidth = Math.max(2.5, L.s * 0.18); ctx.strokeStyle = TH.bink; ctx.setLineDash([L.s * 0.4, L.s * 0.3]);
@@ -4456,15 +5140,80 @@ function draw(now) {
     tilePath(L.px[G.inspect], L.py[G.inspect], hs * 0.98, ctx, b.sq, st); ctx.lineWidth = 2; ctx.strokeStyle = TH.bink; ctx.stroke();
   }
 }
+function myRgb(p, now) { return G.s.own[G.starts[p]] === p ? tileRgb(G.starts[p], now) : PAL_RGB[G.s.pcol[p]] || [128, 128, 128]; }
+// "You", with an arrow to your start tile, for the first seconds of a game: it pops in, bobs and fades.
+const YOU_MS = 4200;
+function youMarker(p, e) {
+  const i = G.starts[p], x = L.px[i], y = L.py[i], hs = L.s * G.board.halfH;
+  const c = myRgb(p, performance.now()), lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  const fade = Math.min(1, e / 220) * Math.min(1, (YOU_MS - e) / 600), bob = REDUCED ? 0 : Math.sin(e / 190) * L.s * 0.18;
+  const sc = REDUCED ? 1 : 1 + 0.25 * Math.max(0, 1 - e / 260) * Math.sin(Math.min(1, e / 260) * Math.PI);
+  const fs = Math.max(16, Math.min(24, L.s * 1.05)) * sc, ph = fs * 1.55, pw = fs * 3, ar = fs * 0.45;
+  const below = y - hs - ar - ph - 6 < 2;   // no room above: under the tile, pointing up
+  const dir = below ? 1 : -1, tipY = y + dir * (hs * 0.9 + 2 + Math.abs(bob)), cy = tipY + dir * (ar + ph / 2);
+  const px = Math.max(pw / 2 + 2, Math.min(L.w - pw / 2 - 2, x));
+  ctx.save(); ctx.globalAlpha = fade;
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(px - pw / 2, cy - ph / 2, pw, ph, ph / 2); else ctx.rect(px - pw / 2, cy - ph / 2, pw, ph);
+  ctx.moveTo(x - ar * 0.9, tipY + dir * ar); ctx.lineTo(x, tipY); ctx.lineTo(x + ar * 0.9, tipY + dir * ar); ctx.closePath();
+  ctx.fillStyle = rgbStr(lighten(c, 0.15)); ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.lineWidth = 2; ctx.strokeStyle = TH.bink; ctx.stroke();
+  ctx.fillStyle = lum > 150 ? '#14181f' : '#fff'; ctx.font = `800 ${Math.round(fs)}px Figtree, system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('You', px, cy + fs * 0.04);
+  ctx.restore();
+}
 
-let rafId = 0;
-function requestDraw() { if (!rafId) rafId = requestAnimationFrame(frame); }
+/* ---------- when to draw ----------
+   A frame is drawn only when something on the board changes. Claims, lifts and effects run at the screen's full rate; slow
+   ambient motion (the breathing territory of the player to move, the active border, a turning prism, a legendary territory,
+   the bomb's marching outline) at 30 frames a second; a board where nothing moves is not drawn again at all, nor a hidden tab.
+   Ambient motion also rests after AMB_REST ms without a move or a touch, until the next one. */
+const BASE = { cv: null, key: null, draws: 0, prisms: false };
+const AMB_MS = 33, AMB_SLOW = 50, AMB_REST = 90000;   // legendary territories 30 frames a second, the slow breathing and pulsing 20
+let rafId = 0, ambT = 0, ambLast = 0, gid = 0;
+const prismAngle = now => REDUCED ? 0 : now / 2200;
+function boardSig(fogs, extra) {
+  const s = G.s; let h = 2166136261;
+  const mix = v => { h = Math.imul(h ^ (v & 255), 16777619); };
+  for (let i = 0; i < s.N; i++) { mix(s.own[i] + 2); mix(s.col[i]); mix(s.kind[i]); mix(s.item[i]); mix(fogs[i]); }
+  return (h >>> 0) + '|' + extra;
+}
+// the border of the player to move pulses while it is this device's turn (offline: always, the next move is never far)
+function borderPulses() { return !REDUCED && !!G && !G.s.over && (!G.online || canAct()); }
+function boardBusy(now) {
+  for (const [i, a] of G.anim) if (now - a.t0 >= a.dur) G.anim.delete(i);   // (tiles drawn as a legendary body never ask animFor)
+  if (G.anim.size || (G.fx && G.fx.length) || (G.leg && G.leg.t.size)) return true;
+  if ((G.pops && G.pops.length) || BASE.greek) return true;
+  if (G.youT != null && now - G.youT < YOU_MS) return true;   // the "You" marker
+  if (G.leg && G.leg.col.some(c => c && now - c.t < 650)) return true;   // a legendary territory changing colour
+  return PULSE.t > 0.004 && !(LOOKS[LOOK].pulse && canAct());          // the breathing fading out after a pick
+}
+function boardAmbient(now) {
+  if (REDUCED) return false;
+  if (now - ambLast > AMB_REST) return false;
+  if (borderPulses() || (LOOKS[LOOK].pulse && canAct() && !G.s.over)) return true;
+  if (BASE.prisms || legendFrame()) return true;
+  return !!(G.mode && G.mode.type === 'bomb' && G.mode.target != null);
+}
+function boardWake() { ambLast = performance.now(); requestDraw(); }
+function requestDraw() {
+  if (rafId || document.hidden) return;
+  if (ambT) { clearTimeout(ambT); ambT = 0; }
+  rafId = requestAnimationFrame(frame);
+}
 function frame() {
   rafId = 0;
-  if (!G || $('#game').hidden) return;
-  draw(performance.now());
-  if (!REDUCED || G.anim.size) requestDraw();
+  if (!G || $('#game').hidden || document.hidden) return;
+  if (!G.id) { G.id = ++gid; if (meP() >= 0) G.youT = performance.now(); }   // a new game: show the "You" marker
+  const now = performance.now();
+  const sig = G.s.turn + '|' + G.s.over;
+  if (sig !== frame.sig) { frame.sig = sig; ambLast = now; }   // a new turn wakes the ambient motion again
+  draw(now);
+  if (boardBusy(now)) requestDraw();
+  else if (boardAmbient(now) && !ambT) ambT = setTimeout(() => { ambT = 0; requestDraw(); }, Math.max(0, (legendFrame() ? AMB_MS : AMB_SLOW) - 2 - (performance.now() - now)));   // the next screen refresh after that
 }
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { if (G && performance.now() - ambLast > 1000) boardWake(); }, { passive: true, capture: true }));
 /* ===== KillerFiller interface, part 3: game screen state and rendering ===== */
 let G = null;
 
@@ -4902,7 +5651,8 @@ function commitColor(c, prefix) {
   hideStarter();
   startAnim(snap, trace);
   if (G.local[p]) SFX.pick(c); else SFX.opp(c);
-  SFX.claim(s.lastCount, !!G.local[p]);
+  const lk = legendOf(p);   // a legendary board claims with its own sound (u46_sound.js)
+  if (lk) SFX.legend(lk, s.lastCount, !!G.local[p]); else SFX.claim(s.lastCount, !!G.local[p]);
   G.msg = (prefix ? prefix + ' ' : '') + describeMove(p, pre, gained); G.hintC = null; G.inspect = null; G.mode = null; G.tip = '';
   G.busy = true; renderAll();
   // looks with the lift animation hand over to the next player while the tiles are still settling, so nobody waits for it
@@ -5144,7 +5894,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = '5b9a3e84d429'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = 'a54911bbe69d'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -5385,7 +6135,9 @@ async function olCreate(turnBased) {
   const hostSeat = Math.max(0, cfg.slots.slice(0, cfg.players).indexOf('H'));
   cfg.slots = cfg.slots.map((x, p) => p === hostSeat ? 'H' : x);
   const seats = {};
-  for (let p = 0; p < cfg.players; p++) seats['s' + p] = p === hostSeat ? { uid: be.uid, name } : cfg.slots[p] === 'H' ? { o: 1 } : { ai: cfg.slots[p] };
+  // every other seat starts open for a friend; in the lobby the host can make any of them a computer player
+  cfg.slots = cfg.slots.map((x, p) => p < cfg.players ? 'H' : x);
+  for (let p = 0; p < cfg.players; p++) seats['s' + p] = p === hostSeat ? { uid: be.uid, name } : { o: 1 };
   let code = null;
   for (let attempt = 0; attempt < 8 && !code; attempt++) {
     const c = randRoom();
@@ -5397,11 +6149,13 @@ async function olCreate(turnBased) {
   }
   if (!code) throw new Error(netError({ code: 'PERMISSION_DENIED' }));
   if (!CFG.seedKeep) { CFG.seed = randomSeed(); LS.set('hexfill.cfg2', CFG); }   // the setup screen moves on to a fresh board, as after any game
-  if (turnBased) olIndex(be, code, true); else LS.set(ROOM_KEY, { code });
+  olIndex(be, code, true);                                               // every room the player hosts, so their device can tidy it up later (olTidy)
+  if (!turnBased) LS.set(ROOM_KEY, { code });
   LS.set('hexfill.olUsed', true);
   olEnter(be, code);
 }
-// "My games": a small list under the player's own id of the turn-by-turn rooms they are in.
+// "My games": a small list under the player's own id of the turn-by-turn rooms they are in, and of every room they host
+// (rooms that are not turn-by-turn are not shown in the list: they are only there so the host's device can delete them when old).
 function olIndex(be, code, on) { return be.set(`users/${be.uid}/games/${code}`, on ? { t: Date.now() } : null).catch(() => {}); }
 async function olJoin(code) {
   code = cleanRoom(code); if (code.length !== 5) throw new Error('A room code has five letters.');
@@ -5485,7 +6239,7 @@ async function olLeaveLobby() {
   olDetach();
   LS.set(ROOM_KEY, null);
   try {
-    if (me.meta && me.meta.a) await olIndex(me.be, me.code, false);
+    if ((me.meta && me.meta.a) || olIsHost(me, me.uid)) await olIndex(me.be, me.code, false);
     if (olIsHost(me, me.uid)) await me.be.set('rooms/' + me.code, null);        // the host closes the room
     else { const p = olSeatOf(me.uid, me.seats); if (p >= 0) await me.be.set(`rooms/${me.code}/seats/s${p}`, { o: 1 }); }
   } catch (e) { /* the room may be gone already */ }
@@ -5614,7 +6368,9 @@ function renderLobby() {
   $('#olTitle').textContent = 'Room ' + me.code;
   if (!cfg || !me.meta) { box.innerHTML = '<p class="muted">Loading the room…</p>'; return; }
   const isHost = olIsHost(me, me.uid);
-  const levelSel = (p, cur) => `<select data-seat="${p}" aria-label="Seat ${p + 1}"><option value="o"${cur === 'o' ? ' selected' : ''}>Open for a friend</option>${AI_LEVELS.map(l => `<option value="${l}"${cur === l ? ' selected' : ''}>Computer: ${LEVELS[l]}</option>`).join('')}</select>`;
+  // who sits here: a friend, or the computer at a level (the same segmented control as on the setup screen)
+  const levelSel = (p, cur) => `<div class="seg seatseg" role="radiogroup" aria-label="Seat ${p + 1}: friend or computer" data-seat="${p}">` +
+    [['o', 'Friend']].concat(AI_LEVELS.map(l => [l, LEVELS[l]])).map(([v, t]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === cur}"${v === 'o' ? '' : ` aria-label="Computer: ${t}"`}>${t}</button>`).join('') + '</div>';
   let rows = '', humans = 0, open = 0, hostName = 'the host';
   for (let p = 0; p < cfg.players; p++) {
     const s = me.seats['s' + p];
@@ -5625,10 +6381,10 @@ function renderLobby() {
       if (isH) hostName = cleanName(s.name) || hostName;
       body = `<div class="seat"><span class="disc">${p + 1}</span><span class="nm">${esc(cleanName(s.name) || 'Player')}${mine ? ' <i>you</i>' : ''}${isH ? ' <i>host</i>' : ''}</span><span class="dot${on ? '' : ' off'}" title="${on ? 'Here' : 'Away'}"></span>${isHost && !mine ? `<button class="btn sm" data-kick="${p}" type="button">Remove</button>` : ''}</div>`;
     } else if (s && AI_LEVELS.includes(s.ai)) {
-      body = `<div class="seat"><span class="disc">${p + 1}</span><span class="nm">Computer</span>${isHost ? levelSel(p, s.ai) : `<span class="tag">${LEVELS[s.ai]}</span>`}</div>`;
+      body = `<div class="seat${isHost ? ' hs' : ''}"><span class="disc">${p + 1}</span><span class="nm">Computer</span>${isHost ? levelSel(p, s.ai) : `<span class="tag">${LEVELS[s.ai]}</span>`}</div>`;
     } else {
       open++;
-      body = `<div class="seat open"><span class="disc">${p + 1}</span><span class="nm">Waiting for a friend…</span>${isHost ? levelSel(p, 'o') : ''}</div>`;
+      body = `<div class="seat open${isHost ? ' hs' : ''}"><span class="disc">${p + 1}</span><span class="nm">Waiting for a friend…</span>${isHost ? levelSel(p, 'o') : ''}</div>`;
     }
     rows += body;
   }
@@ -5643,9 +6399,14 @@ function renderLobby() {
   if ($('#olShare')) $('#olShare').onclick = () => navigator.share({ title: 'KillerFiller', text: 'Join my KillerFiller game. Room ' + me.code, url: olLink() }).catch(() => {});
   if ($('#olStart')) $('#olStart').onclick = () => { $('#olStart').disabled = true; olBegin('start'); };
   $('#olLeave').onclick = () => olLeaveLobby();
-  box.querySelectorAll('select[data-seat]').forEach(sel => {
-    sel.onchange = () => me.be.set(`rooms/${me.code}/seats/s${sel.dataset.seat}`, sel.value === 'o' ? { o: 1 } : { ai: sel.value }).catch(e => toast(netError(e)));
-  });
+  box.querySelectorAll('.seatseg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const on = g.querySelector('button[aria-checked="true"]'); if (on === b) return;
+    const from = on ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth } : null;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    if (from) segSlide(g, b, from);
+    const v = b.dataset.v;
+    me.be.set(`rooms/${me.code}/seats/s${g.dataset.seat}`, v === 'o' ? { o: 1 } : { ai: v }).catch(e => toast(netError(e)));
+  }));
   box.querySelectorAll('[data-kick]').forEach(b => { b.onclick = () => me.be.set(`rooms/${me.code}/seats/s${b.dataset.kick}`, { o: 1 }).catch(e => toast(netError(e))); });
 }
 
@@ -5946,7 +6707,8 @@ function olSummarize(code, room, uid, results) {
     sum.st = 'over'; sum.res = w.includes(me) ? (w.length > 1 ? 'draw' : 'won') : 'lost';
     sum.sc = `${sc[me]} – ${opp.length ? (R.misere ? Math.min.apply(null, opp) : Math.max.apply(null, opp)) : 0}`;
     if (!toObj(results)[`${code}_${R.n}`]) out.save = { n: R.n, seat: me, s: R.s, uids: R.uids, names: R.names };
-    const dn = toObj(toObj(room.done)['g' + R.n]); if (!dn[uid] && !dn[arr(room.game.uids, R.P, '')[me]]) out.mark = R.n;
+    const dn = toObj(toObj(room.done)['g' + R.n]), orig = arr(room.game.uids, R.P, ''); if (!dn[uid] && !dn[orig[me]]) out.mark = R.n;
+    out.seen = R.uids.every((u, p) => !u || p === me || dn[u] || dn[orig[p]]);   // every other person has seen this result (and so saved it)
   } else {
     // whose move is it? When the computer is up, the next person in turn order is the one who has to open the game
     let q = R.s.turn;
@@ -5955,6 +6717,23 @@ function olSummarize(code, room, uid, results) {
   }
   out.sum = sum;
   return out;
+}
+/* Old rooms are deleted by their host's device (the free plan has no server that could do it), during this scan, which also
+   runs when the start screen loads. Only rooms: results, XP and everything under users/ stay. A room goes when
+   - its game never started and it was opened more than 30 days ago, or
+   - its current game is over and the last move was more than 30 days ago, and everybody has seen the result (in a turn-by-turn
+     room, a player's result is saved when they see it; if somebody never looks, the room waits 90 days for them).
+   A room with a game still in progress stays, however old. */
+const OL_KEEP_DAYS = 30, OL_KEEP_UNSEEN_DAYS = 90, OL_DAY = 864e5;
+function olTidy(room, o, uid, now) {
+  if (!room || !room.meta || !olIsHost(room, uid)) return false;
+  const st = o.sum.st, t0 = room.meta.t || 0;
+  if (!t0) return false;                                                  // (a room without a date: leave it)
+  if (!room.game) return st === 'lobby' && now - t0 > OL_KEEP_DAYS * OL_DAY;
+  if (st !== 'over' || o.save || o.mark != null) return false;           // in progress, or this device still has to save its own result
+  const last = Math.max(t0, Number.isFinite(room.game.t) ? room.game.t : 0, o.sum.t || 0), age = now - last;
+  if (age <= OL_KEEP_DAYS * OL_DAY) return false;
+  return !room.meta.a || o.seen || age > OL_KEEP_UNSEEN_DAYS * OL_DAY;   // (live rooms: every device saved its result when the game ended)
 }
 let OL_SCAN = null;
 function olScan() { return OL_SCAN || (OL_SCAN = olLoadGames().finally(() => { OL_SCAN = null; })); }
@@ -5976,17 +6755,23 @@ async function olRoomLite(be, code) {
 async function olLoadGames() {
   const be = await netInit(), uid = be.uid;
   let [idx, res] = await Promise.all([be.get(`users/${uid}/games`), be.get('results/' + uid)]);
-  const codes = Object.keys(toObj(idx)).filter(c => /^[A-Z]{5}$/.test(c)).slice(0, 30);
+  // the 30 newest rooms, and the 10 oldest so that old ones still get tidied up when a player hosts a lot
+  const all = Object.keys(toObj(idx)).filter(c => /^[A-Z]{5}$/.test(c)).sort((a, b) => ((idx[b] || {}).t || 0) - ((idx[a] || {}).t || 0));
+  const codes = all.slice(0, 30).concat(all.slice(30).slice(-10));
   const rooms = await Promise.all(codes.map(c => olRoomLite(be, c).then(r => ({ r }), () => ({ r: undefined, e: 1 }))));
-  const games = [], jobs = [];
+  const games = [], jobs = [], old = [], now = Date.now();
   codes.forEach((code, i) => {
     if (rooms[i].e) { games.push({ code, st: 'err', t: 0 }); return; }
-    const o = olSummarize(code, rooms[i].r, uid, res);
-    games.push(o.sum);
+    const room = rooms[i].r, o = olSummarize(code, room, uid, res);
+    if (olTidy(room, o, uid, now)) { old.push(code); return; }
+    if (!room || !room.meta || room.meta.a) games.push(o.sum);           // (a room that is not turn-by-turn is listed only for olTidy)
     if (o.save) jobs.push(olWriteResult(be, uid, code, o.save.n, o.save.seat, o.save.s, o.save.uids, o.save.names).then(ok => { if (ok === 'new') progOwe(`${code}_${o.save.n}`); return ok; }).then(ok => ok && o.mark != null ? be.set(`rooms/${code}/done/g${o.mark}/${uid}`, true).catch(() => {}) : null));
     else if (o.mark != null) jobs.push(be.set(`rooms/${code}/done/g${o.mark}/${uid}`, true).catch(() => {}));
   });
   if (jobs.length) { await Promise.all(jobs); try { res = await be.get('results/' + uid); } catch (e) { /* keep the old list */ } }
+  for (const code of old) {   // delete the room, then take it off the list (records, XP and everything under users/ stay)
+    try { await be.set('rooms/' + code, null); await olIndex(be, code, false); } catch (e) { /* next time */ }
+  }
   const order = { yours: 0, upd: 1, wait: 2, lobby: 3, over: 4, err: 5, gone: 6 };
   games.sort((a, b) => order[a.st] - order[b.st] || (b.t || 0) - (a.t || 0));
   return { uid, games, tally: olTally(res), res };
@@ -6341,7 +7126,7 @@ function olSeatStyle(p) {
 function olStyleSync() {
   const me = OL; if (!me || !me.seatsLoaded) return;
   const p = olSeatOf(me.uid, me.seats); if (p < 0) return;
-  const s = me.seats['s' + p], base = `rooms/${me.code}/seats/s${p}/`, win = PROG.pick.win || null;
+  const s = me.seats['s' + p], base = `rooms/${me.code}/seats/s${p}/`, win = winPick();
   if (s.lk !== LOOK) me.be.set(base + 'lk', LOOK).catch(() => {});
   if ((s.win || null) !== win) me.be.set(base + 'win', win).catch(() => {});
 }
@@ -6532,6 +7317,8 @@ async function testerEnter() {
   const saved = LS.get(TEST_PROG_KEY, null), mine = saved && saved.testUid === TEST.uid;
   TESTING = true;
   PROG = mine ? progLoad(TEST_PROG_KEY) : Object.assign(JSON.parse(JSON.stringify(PROG)), { pend: 0, testUid: TEST.uid });
+  // everything is unlocked here, so a win moment is in use too: the newest one, unless the sandbox already has its own pick
+  if (!PROG.pick.win || PROG.pick.win === WIN_FREE) { const ws = UNLOCKS.filter(u => u.kind === 'win'); PROG.pick.win = ws[ws.length - 1].key; }
   progSave();
   LS.set(TEST_KEY, { uid: TEST.uid, on: true });
   const tl = mine ? LS.get(TEST_LOOK_KEY, null) : null;
