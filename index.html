@@ -5144,7 +5144,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = 'a40a1878a2d7'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = '5b9a3e84d429'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -6568,11 +6568,14 @@ function testerSetXp(xp) {
   if (G) renderAll();
 }
 // The panel: on/off, level and XP, and the level-up card and each win moment on purpose.
+// When the panel is already open, a change rebuilds only its contents: the sheet stays where it is,
+// without replaying its opening animation, and keeps its scroll position and focus.
 function testerPanel() {
   if (!TEST.ok) return;
+  const open = document.querySelector('#overlays .sheet.tester');
   const L = progLevel(), sp = lvSpan(PROG.xp), into = L >= LV_MAX ? PROG.xp - lvTotal(LV_MAX) : sp[0], max = L >= LV_MAX ? STAR_XP * 10 : sp[1] - 1;
   const dis = TESTING ? '' : ' disabled';
-  const back = overlay(`<h3>Tester</h3><p class="sub">Everything is unlocked while tester mode is on. Nothing counts as real progress; turning it off brings your own back unchanged.</p>` +
+  const html = `<h3>Tester</h3><p class="sub">Everything is unlocked while tester mode is on. Nothing counts as real progress; turning it off brings your own back unchanged.</p>` +
     `<div class="tsrow"><span>Tester mode</span><span id="tsSw"></span></div>` +
     `<label class="tsl" for="tsLv">Level <b class="num" id="tsLvV">${L}</b></label><input type="range" id="tsLv" min="1" max="${LV_MAX}" step="1" value="${L}"${dis}>` +
     `<label class="tsl" for="tsXp">XP ${L >= LV_MAX ? 'past level 50 (stars)' : 'into this level'} <b class="num" id="tsXpV">${into} / ${max + (L >= LV_MAX ? 0 : 1)}</b></label><input type="range" id="tsXp" min="0" max="${max}" step="1" value="${Math.min(into, max)}"${dis}>` +
@@ -6580,9 +6583,18 @@ function testerPanel() {
     `<h4>Show</h4><div class="tsb"><button class="btn sm" type="button" id="tsUp"${dis}>Level-up card</button></div>` +
     `<div class="tsb">${Object.keys(WIN_INFO).map(k => `<button class="btn sm" type="button" data-win="${k}"${dis}>${WIN_INFO[k].name}</button>`).join('')}</div>` +
     `<div class="tsrow"><span>Win moments as the other player sees them</span><span id="tsBanSw"></span></div>` +
-    `<div class="btns" style="margin-top:14px"><button class="btn" type="button" id="tsClose">Close</button></div>`);
-  back.querySelector('.sheet').classList.add('tester');
-  $('#tsSw').appendChild(mkSwitch('Tester mode', TESTING, () => { (TESTING ? Promise.resolve(testerLeave()) : testerEnter()).then(testerPanel); }));
+    `<div class="btns" style="margin-top:14px"><button class="btn" type="button" id="tsClose">Close</button></div>`;
+  let back;
+  if (open) {
+    const top = open.scrollTop, focus = document.activeElement && open.contains(document.activeElement) ? document.activeElement.id : '';
+    open.innerHTML = html; open.scrollTop = top; back = open.parentElement;
+    if (focus && document.getElementById(focus)) document.getElementById(focus).focus({ preventScroll: true });
+  } else {
+    back = overlay(html);
+    back.querySelector('.sheet').classList.add('tester');
+  }
+  // switching tester mode on or off waits for the account check, so the switch is told again that it was the one flipped
+  $('#tsSw').appendChild(mkSwitch('Tester mode', TESTING, () => { (TESTING ? Promise.resolve(testerLeave()) : testerEnter()).then(() => { SW_FLIP = 'Tester mode'; testerPanel(); }); }));
   let banner = !!testerPanel.banner;
   $('#tsBanSw').appendChild(mkSwitch('Win moments as the other player sees them', banner, () => { testerPanel.banner = !banner; testerPanel(); }, !TESTING));
   $('#tsClose').onclick = closeOverlay;
