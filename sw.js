@@ -6,7 +6,7 @@
    - Fonts (fonts.googleapis.com, fonts.gstatic.com): the cached copy at once, refreshed in the background.
    - Icons and the manifest: from the cache.
    - Everything else (Firebase, sign-in, the database) goes straight to the network: online play needs a connection. */
-const BUILD = '0e070f9307e2';
+const BUILD = '291a23166340';
 const CACHE = 'killerfiller-' + BUILD, FONTS = 'killerfiller-fonts';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -39,7 +39,8 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    if (req.mode === 'navigate' || isPage(url)) { e.respondWith(pageFirst(req)); return; }
+    if (isPage(url)) { e.respondWith(pageFirst(req)); return; }
+    if (req.mode === 'navigate') { e.respondWith(fetch(req).catch(() => caches.match(scopePath()))); return; }   // join.html and the like: from the server (offline: the game)
     e.respondWith(caches.match(req, { ignoreSearch: false }).then(hit => hit || fetch(req)));
     return;
   }
