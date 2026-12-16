@@ -190,12 +190,12 @@ body:not(.online) #oppScene, body:not(:has(#game:not([hidden]))) #oppScene { dis
 .wbanner.premium img { filter: drop-shadow(0 0 6px rgba(255,170,60,.9)); }
 .wbanner.out { opacity: 0; transform: translate(-50%, -12px); }
 @keyframes wbIn { from { opacity: 0; transform: translate(-50%, -16px) scale(.9); } }
-.wtag { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 9px 12px; border-radius: 14px; text-align: left; font: 600 13px/1.3 var(--text); color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.wtag { display: flex; align-items: center; gap: 10px; margin: 10px 0 16px; padding: 9px 12px; border-radius: 14px; text-align: left; font: 600 13px/1.3 var(--text); color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
 .wtag img { width: 28px; height: 28px; flex: none; }
 .wtag span { flex: 1; }
 .wtag small { display: block; font-weight: 500; opacity: .8; margin-top: 2px; }
 .wtag .btn { flex: none; padding: 6px 12px; }
-.wchg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0 0; padding: 9px 12px; border-radius: 14px; text-align: left; font: 600 13px/1.3 var(--text); color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.wchg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0 16px; padding: 9px 12px; border-radius: 14px; text-align: left; font: 600 13px/1.3 var(--text); color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
 .wchg > span { flex: 1; }
 .wchg .btn { flex: none; padding: 6px 12px; }
 .wchg .pkopts { flex-basis: 100%; }
@@ -301,6 +301,7 @@ body:not(.online) #oppScene, body:not(:has(#game:not([hidden]))) #oppScene { dis
 .share::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--ink); opacity: .75; }
 #boardwrap { grid-area: board; position: relative; min-height: 220px; background: var(--board); border-radius: 18px; overflow: hidden; touch-action: manipulation; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lookfade { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: opacity .38s ease; }
 .curtain, .sheet-back { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); text-align: center; z-index: 5; }
 .starter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: 700 18px var(--display); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.22); pointer-events: none; animation: starterIn .22s ease-out; }
 .starter[hidden] { display: none; }
@@ -522,7 +523,14 @@ body.online #btnUndo, body.online #btnHint { display: none; }
 .lvup > b { font: 700 18px var(--display); }
 .lvup .un { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .lvup .un small { color: var(--ink-3); }
-.lvup .btn { min-height: 34px; padding: 6px 12px; }
+.lvup .btn { min-height: 34px; padding: 6px 12px; flex: none; white-space: nowrap; min-width: 5.4em; justify-content: center; }
+.lvup .un > span { flex: 1; min-width: 0; }
+.final .bar i { transition: background-color .5s ease; }
+/* Use it on a palette: the sheet clears for a moment so the recoloured board behind it shows */
+.sheet-back.peek { animation: sheetPeek 1.8s ease; }
+.sheet-back.peek > .sheet { animation: sheetPeekS 1.8s ease; }
+@keyframes sheetPeek { 0%, 100% { } 18%, 72% { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@keyframes sheetPeekS { 0%, 100% { } 18%, 72% { opacity: .06; transform: scale(.98); } }
 @keyframes lvIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .cbadge { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; margin-right: 5px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--rc); color: #fff; font: 700 10px/1 var(--text); vertical-align: 1px; }
 .final .rtitle { display: block; font-size: 12px; color: var(--ink-3); margin: -2px 0 3px; }
@@ -1318,7 +1326,7 @@ function cloneState(s) {
     winners: s.winners ? s.winners.slice() : null, total: s.total, unowned: s.unowned,
     moves: s.moves, lastCount: s.lastCount,
     limit: s.limit, left: s.left.slice(), free: s.free, misere: s.misere,
-    stuckEnds: s.stuckEnds, sealTotal: 0, sealCnt: null, skips: null,
+    stuckEnds: s.stuckEnds, sealTotal: 0, sealCnt: null, skips: null, rv: s.rv, lastT: s.lastT | 0, endWhy: s.endWhy || '',
     cu: s.cu ? s.cu.slice() : null, cuMode: s.cuMode, draftOrder: s.draftOrder, draftIx: s.draftIx, draftPool: s.draftPool ? s.draftPool.slice() : null, gameStarter: s.gameStarter, cuN: s.cuN, drought: s.drought, hv: s.hv ? s.hv.slice() : null, dry: s.dry
   };
 }
@@ -1523,6 +1531,47 @@ let SETTLE_RULE = true;                   // switched off only by tests that com
 function setSettleRule(on) { SETTLE_RULE = !!on; }
 function isSettled(s) { return SETTLE_RULE && !s.limit && !s.stuckEnds && s.unowned > 0 && !hasContested(s) && !powersCanChange(s); }
 
+/* A dead end (rules version 3, Dec 2026). A player who touches no free tile is skipped for good, so the colour they hold never
+   changes again and nobody else may pick it. When every free tile next to every player who can still move has such a frozen
+   colour (and none is a prism), no move can ever claim anything again: the game ends now instead of after 6 x P empty moves.
+   Playing on would end the same way (sealed pockets are paid out by either end), so the result is unchanged.
+   A Bomb (recolours or clears tiles) or a Swap (takes a frozen colour over) in the hand of a player who can still move could
+   change that. Those players get one last turn each (s.lastT: bit 4 = granted, bits 0-3 = whose last turn is still due);
+   the other players are passed over meanwhile, and the game ends once every last turn is played.
+   Not used with colour limits (their own "nobody can play" end covers them), with end-when-stuck (a boxed in player ends the
+   game there anyway), during a draft, or in an online game started under an older rules version (s.rv < 3). */
+const LAST_GRANTED = 16;
+function deadEndRule(s) { return !(s.rv < 3) && !s.cu && !s.stuckEnds && !inDraft(s); }
+// -1: someone can still claim a tile. Otherwise the mask of players who could still change that with a power (0: nobody).
+function deadEnd(s) {
+  const N = s.N, own = s.own, kind = s.kind, nbr = s.nbr;
+  let active = 0, frozen = 0;
+  for (let p = 0; p < s.P; p++) if (touchesFree(s, p)) active |= 1 << p; else frozen |= 1 << s.pcol[p];
+  if (!active) return -1;                 // nobody touches anything: hasFrontier ends the game
+  for (let i = 0; i < N; i++) {
+    const o = own[i];
+    if (o < 0 || !(active >> o & 1)) continue;
+    const nb = nbr[i];
+    for (let b = 0; b < nb.length; b++) {
+      const j = nb[b];
+      if (own[j] !== -1 || kind[j] === 1) continue;
+      if (kind[j] === 2 || !(frozen >> s.col[j] & 1)) return -1;
+    }
+  }
+  let mask = 0;
+  for (let p = 0; p < s.P; p++) if ((active >> p & 1) && (s.inv[p * 4] > 0 || s.inv[p * 4 + 2] > 0)) mask |= 1 << p;
+  return mask;
+}
+// Called from checkEnd. Ends the game (s.endWhy = 'dead') or grants the last turns; forgets them when the position opens up again.
+function checkDeadEnd(s) {
+  if (!deadEndRule(s)) return;
+  const m = deadEnd(s);
+  if (m < 0) { s.lastT = 0; return; }
+  if (!s.lastT) { if (m) { s.lastT = LAST_GRANTED | m; return; } }
+  else if (s.lastT & 15) return;          // some last turns are still due
+  s.over = true; s.endWhy = 'dead';
+}
+
 function movesSpent(s) {
   if (!s.limit || s.extra || s.free) return false;
   for (let p = 0; p < s.P; p++) if (s.left[p] > 0) return false;
@@ -1539,7 +1588,9 @@ function checkEnd(s, full, trace) {
   if (!s.over && s.cu && full !== false && !someoneCanPlay(s)) s.over = true;
   if (!s.over && full !== false && !hasFrontier(s)) s.over = true;
   if (!s.over && full !== false && isSettled(s)) s.over = true;
+  if (!s.over && full !== false) checkDeadEnd(s);
   if (s.over) {
+    s.lastT = 0;
     settlePockets(s, trace);              // reserved pockets pay out now (not in games with a move limit)
     s.winners = [];
     if (s.misere) {
@@ -1565,6 +1616,7 @@ function playColor(s, c, trace) {
   s.locked[p] = 0; s.used = false; s.moves++;
   if (s.limit && !bonus) s.left[p]--;
   if (s.lastCount === 0) s.stall++; else s.stall = 0;
+  if (s.lastT) s.lastT &= ~(1 << p);         // a last turn (see deadEnd) is used up by the colour move that ends it
   const again = s.extra && (s.stuckEnds || touchesFree(s, p)) && !outOfColours(s, p);   // a Double is waiting: the same player moves once more
   s.extra = false; s.free = again;
   checkEnd(s, undefined, trace);
@@ -1578,7 +1630,8 @@ function advanceTurn(s) {
   s.turn = (s.turn + 1) % s.P;
   if (s.stuckEnds) return;
   let skips = null, guard = 0;
-  while (guard++ < s.P && (!touchesFree(s, s.turn) || outOfColours(s, s.turn))) {
+  while (guard++ < s.P && (!touchesFree(s, s.turn) || outOfColours(s, s.turn) || (s.lastT && !(s.lastT >> s.turn & 1)))) {
+    if (touchesFree(s, s.turn) && !outOfColours(s, s.turn)) { s.turn = (s.turn + 1) % s.P; continue; }   // waits while others take a last turn
     (skips || (skips = [])).push(s.turn);
     if (s.limit) s.left[s.turn] = Math.max(0, s.left[s.turn] - 1);
     s.locked[s.turn] = 0;
@@ -1859,7 +1912,7 @@ function hintColor(s) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { inDraft, setDraftOrder, draftMax, draftColor, setAiCharges, CU_MODES, HARVEST_TILES, initCharges, chargeIx, chargeOk, chargesLeft, outOfColours, spendCharge, someoneCanPlay, buildBoard, generate, cloneState, flood, legal, captureMask, touchesFree, scanPockets, settlePockets, POCKET_PTS, POCKET_TILES, playColor, checkEnd, hasFrontier, hasContested, isSettled, setSettleRule, applyPower, useBomb, bombArea, bombUseful, canUse, chooseColor, choosePower, hintColor, evalState, AI, ITEM, SIZES, SQ3, hashStr, mulberry32 };
+  module.exports = { inDraft, setDraftOrder, draftMax, draftColor, setAiCharges, CU_MODES, HARVEST_TILES, initCharges, chargeIx, chargeOk, chargesLeft, outOfColours, spendCharge, someoneCanPlay, buildBoard, generate, cloneState, flood, legal, captureMask, touchesFree, scanPockets, settlePockets, POCKET_PTS, POCKET_TILES, playColor, checkEnd, hasFrontier, hasContested, isSettled, setSettleRule, deadEnd, deadEndRule, applyPower, useBomb, bombArea, bombUseful, canUse, chooseColor, choosePower, hintColor, evalState, AI, ITEM, SIZES, SQ3, hashStr, mulberry32 };
 }
 
 </script>
@@ -3027,6 +3080,7 @@ function resolveLook() {
 // Looks unlocked by levels (UNLOCKS in u47_progress.js): a locked one cannot be picked.
 function applyLook(id, fromAccount) {
   if (LOOKS[id] && !lookOk(id)) { toast(LOOKS[id].name + ' ' + lookHow(id).replace(/^[US]/, m => m.toLowerCase())); return; }
+  const fade = !fromAccount && LOOKS[id] && id !== LOOK ? lookFadeStart() : null;
   LOOK = LOOKS[id] ? id : 'classic';
   LS.set(TESTING ? 'hexfill.testLook' : 'hexfill.look', LOOK);   // tester mode keeps its own look: the real one comes back afterwards
   if (!fromAccount && !TESTING) { LS.set('hexfill.lookT', Date.now()); if (typeof olLookSave === 'function') olLookSave(); }
@@ -3034,6 +3088,7 @@ function applyLook(id, fromAccount) {
   SPRITES.clear(); L.shKey = null;
   readTheme();
   if (G) { buildPalette(); layoutBoard(); renderAll(); requestDraw(); }
+  if (fade) fade();
   renderLooks();
   if (typeof olStyleSync === 'function') { olStyleSync(); olOppScene(); }
 }
@@ -3045,10 +3100,31 @@ function setRoomPalette(id) {
   applyPalette();
   SPRITES.clear(); L.shKey = null;
 }
-function cycleLook() {
-  const open = LOOK_ORDER.filter(id => id === LOOK || lookOk(id));
-  const next = open[(open.indexOf(LOOK) + 1) % open.length];
-  applyLook(next); toast('Look: ' + LOOKS[next].name);
+/* A look changed during a game: the board crossfades instead of jumping (looks space their tiles differently).
+   A still copy of the old board, background included, sits over the new one and fades out while the new one fades in.
+   Returns the function that starts the fade once the new look is drawn, or null when there is nothing to fade. */
+function lookFadeStart() {
+  const cv = $('#cv'), bw = $('#boardwrap');
+  if (!G || REDUCED || !cv || !cv.width || !cv.height || $('#game').hidden) return null;
+  const old = bw.querySelector('.lookfade'); if (old) old.remove();
+  const cs = getComputedStyle(bw), ghost = document.createElement('canvas');
+  ghost.width = cv.width; ghost.height = cv.height; ghost.className = 'lookfade'; ghost.setAttribute('aria-hidden', 'true');
+  ghost.style.backgroundColor = cs.backgroundColor; ghost.style.backgroundImage = cs.backgroundImage;
+  ghost.getContext('2d').drawImage(cv, 0, 0);
+  cv.after(ghost);
+  return () => {
+    cv.style.transition = 'none'; cv.style.opacity = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      cv.style.transition = 'opacity .38s ease'; cv.style.opacity = '1'; ghost.style.opacity = '0';
+      setTimeout(() => { ghost.remove(); cv.style.transition = ''; cv.style.opacity = ''; }, 420);
+    }));
+  };
+}
+// A tap on a look in the picker chooses it and closes the sheet; a locked look stays put and says how to unlock it.
+function pickLook(id) {
+  if (!lookOk(id)) { applyLook(id); return; }
+  if ($('#looks').closest('.sheet')) closeOverlay();
+  if (id !== LOOK) applyLook(id);
 }
 
 /* Background of a palette button (a gradient that echoes the look of the tiles). */
@@ -3126,12 +3202,13 @@ function renderLooks() {
       if (LOOKS[id].special) b.classList.add('special');
       if (PREMIUM.includes(id)) { b.classList.add('premium'); const t = b.querySelector('.sp'); t.textContent = 'Premium'; t.classList.remove('m'); }
       if (LOOKS[id].legendary) { b.classList.add('premium', 'legendary'); const t = b.querySelector('.sp'); t.textContent = 'Legendary'; t.classList.remove('m'); }
-      b.onclick = () => applyLook(id);
+      b.onclick = () => pickLook(id);
       box.appendChild(b);
     });
   }
   $('#lookName').textContent = LOOKS[LOOK].name; $('#lookText').textContent = LOOKS[LOOK].text;
-  drawLookPreview($('#lookPv'), LOOK, CFG.tile);
+  const tile = G ? (G.board.sq ? 'sq' : 'hex') : CFG.tile;   // in a game the previews show its tiles
+  drawLookPreview($('#lookPv'), LOOK, tile);
   box.querySelectorAll('.look').forEach(b => {
     b.setAttribute('aria-checked', String(b.dataset.look === LOOK));
     const ok = lookOk(b.dataset.look), lk = b.querySelector('.lk');
@@ -3139,7 +3216,7 @@ function renderLooks() {
     b.hidden = !!LOOKS[b.dataset.look].of && !lookOk(LOOKS[b.dataset.look].of);   // a mastery variant shows once its look is yours
     lk.hidden = ok; lk.textContent = ok ? '' : lookHow(b.dataset.look);
     if (ok) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
-    if (!box.closest('[hidden]')) drawLookPreview(b.querySelector('canvas'), b.dataset.look, CFG.tile);
+    if (!box.closest('[hidden]')) drawLookPreview(b.querySelector('canvas'), b.dataset.look, tile);
     if (b.classList.contains('premium') && !box.closest('[hidden]')) sceneCard(b);   // the full picker is drawn when its sheet is open
   });
 }
@@ -3147,7 +3224,7 @@ function renderLooks() {
 function parkLooks() { const l = $('#looks'), st = $('#lookStore'); if (l && st && l.parentNode !== st) st.appendChild(l); }
 function openLooks() {
   const acct = netAvailable() && LS.get('hexfill.olAcct', false) ? ' Signed in with Google, your choice follows you to your other devices.' : '';
-  overlay(`<h3>Board look</h3><p class="sub">Changes how the tiles look. During a game the palette button in the top bar switches to the next look.${acct}</p><div id="lookSlot"></div><div class="btns"><button class="btn ink" id="lkDone" type="button">Done</button></div>`);
+  overlay(`<h3>Board look</h3><p class="sub">Tap a look to use it. During a game the palette button in the top bar opens this list too.${acct}</p><div id="lookSlot"></div><div class="btns"><button class="btn ink" id="lkDone" type="button">Done</button></div>`);
   $('#lookSlot').replaceWith($('#looks'));
   renderLooks();
   $('#lkDone').onclick = closeOverlay;
@@ -3784,11 +3861,31 @@ function progLevelUp(res) {
     news.map(u => `<div class="un"><span>${u.kind === 'pal' ? `<span class="dots">${palDots(u.key)}</span>` : ''}${unlockName(u)} <small>${KINDS[u.kind].label.toLowerCase()}</small></span>${u === nw ? `<button class="btn" type="button" data-kind="win" data-key="${u.key}" data-play="1">In use · Play</button>` : `<button class="btn" type="button" data-kind="${u.kind}" data-key="${u.key}">Use it</button>`}</div>`).join('') + '</div>';
   up.querySelectorAll('button').forEach(b => b.onclick = () => {
     if (b.dataset.play) { playWinMoment(b.dataset.key); return; }
-    if (b.dataset.kind === 'look') applyLook(b.dataset.key); else progPick(b.dataset.kind, b.dataset.key);
+    const kind = b.dataset.kind, key = b.dataset.key;
+    if (kind === 'look') applyLook(key); else progPick(kind, key);
     b.disabled = true; b.textContent = 'In use';
-    if (b.dataset.kind === 'win') playWinMoment(b.dataset.key);
-    if (b.dataset.kind === 'snd') SFX.claim(4, true);
+    if (kind === 'win') playWinMoment(key);
+    if (kind === 'snd') SFX.claim(4, true);
+    if (kind === 'pal') progPalShow();
+    toast(useItMsg(kind, key));
   });
+}
+// "Sunset palette is now in use" (the level-up card's Use it). Online the room keeps its colours until the next game.
+const USE_NOUN = { look: 'look', pal: 'palette', fx: 'claim effect', win: 'win moment', snd: 'sound pack', ti: 'title' };
+function useItMsg(kind, key) {
+  const name = kind === 'ti' ? `“${key}”` : KINDS[kind] ? KINDS[kind].names(key) : key;
+  const later = kind === 'pal' && PAL_LOOK ? ' from your next game' : '';
+  return `${name} ${USE_NOUN[kind] || ''} is now in use${later}.`.replace(/\s+/g, ' ');
+}
+// A new palette shows at once on the result sheet: the score bars take the new colours, and the sheet clears for a moment
+// so the recoloured board behind it can be seen.
+function progPalShow() {
+  if (!G || PAL_LOOK) return;
+  const s = G.s;
+  document.querySelectorAll('#overlays .final .fr').forEach((r, p) => { const i = r.querySelector('.bar i'); if (i && p < s.P) i.style.background = PAL[s.pcol[p]]; });
+  const back = document.querySelector('#overlays .sheet-back'); if (!back || REDUCED) return;
+  back.classList.remove('peek'); void back.offsetWidth; back.classList.add('peek');
+  setTimeout(() => back.classList.remove('peek'), 1800);
 }
 
 /* ---------- claim effects (drawn on top of the board, every look, Pop Glass included) ---------- */
@@ -5259,6 +5356,7 @@ function startGame(cfg, opts) {
   const ol = (opts && opts.online) || null;      // an online game: { code, n, uid, uids, names, pal }
   const starter = !ol && !(opts && opts.daily) ? nextStarter(cfg.players) : 0;   // online and on the daily board seat 1 begins
   gen.state.turn = starter;
+  if (ol) gen.state.rv = ol.rv || 1;             // an online game plays by the rules version it was started with
   if (gen.state.draftPool) setDraftOrder(gen.state, starter);   // with a draft, the picks come first (see the engine)
   setRoomPalette(ol ? ol.pal : null);            // everyone in an online game sees the same colours
   // the next game started from the setup screen gets a fresh board, unless the player chose a seed on purpose (Rematch replays this one)
@@ -5485,7 +5583,7 @@ function fitStatus() {
 function renderStatus() { renderStatusText(); fitStatus(); }
 function renderStatusText() {
   const s = G.s, st = $('#status');
-  if (s.over) { st.textContent = resultTitle() + '.'; return; }
+  if (s.over) { st.textContent = resultTitle() + '.' + (s.endWhy === 'dead' ? ' Nobody can reach the last tiles.' : ''); return; }
   const p = s.turn;
   if (!G.local[p]) {
     const base = G.humans[p] ? `Waiting for ${G.names[p]}` : inDraft(s) ? `${G.names[p]} is drafting` : `${G.names[p]} ${G.msg ? '' : 'is'} thinking`;
@@ -5506,7 +5604,7 @@ function renderActionBar() {
   const bar = $('#actionbar'), s = G.s, m = G.mode;
   if (s.over) {
     bar.hidden = false;
-    bar.innerHTML = `<span class="tx">Game over</span><button class="btn ink" id="abRes" type="button">Results</button>`;
+    bar.innerHTML = `<span class="tx">${s.endWhy === 'dead' ? 'Nobody can reach the last tiles' : 'Game over'}</span><button class="btn ink" id="abRes" type="button">Results</button>`;
     $('#abRes').onclick = showResult; return;
   }
   if (G.online && G.online.async && G.humans[s.turn] && !G.local[s.turn]) {          // turn-by-turn: nobody is expected to be here, so offer a nudge instead
@@ -5621,7 +5719,19 @@ function describeMove(p, pre, gained) {
   const found = [];
   for (let k = 0; k < 4; k++) if (s.inv[p * 4 + k] > pre.inv[k]) found.push(POWER_INFO[k].name.toLowerCase());
   if (found.length) t += `, found ${found.join(' and ')}`;
-  return t + '.' + chargeNote(p, pre) + sealedNote(pre.pockets) + payoutNote() + skipNote();
+  return t + '.' + chargeNote(p, pre) + sealedNote(pre.pockets) + payoutNote() + skipNote() + deadNote();
+}
+// Nobody can reach the last tiles (deadEnd in the engine): say why the game ended, or whose last turn with a power is still due.
+function deadNote() {
+  const s = G.s;
+  if (s.over) return s.endWhy === 'dead' ? ' Nobody can reach the last tiles.' : '';
+  const m = s.lastT & 15; if (!m) return '';
+  const who = [];
+  for (let q = 0; q < s.P; q++) if (m >> q & 1) {
+    const pw = [s.inv[q * 4] > 0 ? 'Bomb' : '', s.inv[q * 4 + 2] > 0 ? 'Swap' : ''].filter(Boolean).join(' or ');
+    who.push(`${G.names[q]} (${pw})`);
+  }
+  return ` Nobody can reach the last tiles. One last turn for ${who.join(' and ')}, then the game ends.`;
 }
 // What the colour limit did on this move: a well that ran dry, charges earned back, a full set that refilled.
 function chargeNote(p, pre) {
@@ -5780,6 +5890,7 @@ function showResult() {
   const w = s.winners, mis = s.misere, sorted = Array.from(s.score).sort((a, b) => mis ? a - b : b - a);
   let why = '';
   if (!mis && sorted[0] * 2 > s.total) why = '';
+  else if (s.endWhy === 'dead') why = ', nobody can reach the last tiles';
   else if (s.limit && s.left.every(x => x <= 0)) why = ', all moves played';
   else if (s.unowned <= 0) why = ', board filled';
   else if (s.stuckEnds && G.names.some((_, q) => !touchesFree(s, q))) why = ', a player was stuck';
@@ -5863,7 +5974,7 @@ $('#btnUndo').onclick = undo;
 $('#btnHint').onclick = hint;
 $('#btnCode').onclick = showCode;
 $('#btnHelp').onclick = showHelp;
-$('#btnLook').onclick = cycleLook;
+$('#btnLook').onclick = openLooks;
 $('#btnSound').onclick = toggleSound;
 $('#btnSoundSetup').onclick = toggleSound;
 $('#btnLooks').onclick = openLooks;
@@ -5894,7 +6005,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = 'a54911bbe69d'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = '0e070f9307e2'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -6060,10 +6171,11 @@ let OL = null;   // the room this device is in
    Every colour or power record carries h, a short hash of the position right after it, as the writer computed it. Each device
    checks it after applying the record; a different hash means the devices disagree about the game, and the game stops on that
    device with a clear message instead of carrying on silently. Records without h (from older builds) are not checked.
-   Versions: 1 = the rules up to Dec 2026; 2 = adds the colour limits (an HX5 game code). A game records the lowest version that
-   can play it (olRulesV), so a game without a colour limit still opens on a device that has not reloaded yet. */
-const OL_V = 2;
-function olRulesV(cfg) { return cfg && cfg.cu ? 2 : 1; }
+   Versions: 1 = the rules up to Dec 2026; 2 = adds the colour limits (an HX5 game code); 3 = a game ends as soon as nobody
+   can reach the last free tiles (deadEnd in e3_rules.js). Every new game is version 3, so a device that has not reloaded yet
+   asks for a reload; games started earlier keep playing by their own version on both kinds of device. */
+const OL_V = 3;
+function olRulesV(cfg) { return 3; }
 function olHash(s) {
   let h = 2166136261 >>> 0;
   const mix = v => { v |= 0; h = Math.imul(h ^ (v & 0xffff), 16777619); h = Math.imul(h ^ ((v >>> 16) & 0xffff), 16777619); };
@@ -6268,7 +6380,7 @@ function olOnGame(v) {
   if (rv > OL_V) { olNeedUpdate(); return; }
   closeOverlay();
   $('#online').hidden = true;
-  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, orig, names, pal: typeof v.pal === 'string' ? v.pal : null, async: !!(me.meta && me.meta.a), t: Number.isFinite(v.t) ? v.t : 0 } });
+  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, orig, names, pal: typeof v.pal === 'string' ? v.pal : null, async: !!(me.meta && me.meta.a), t: Number.isFinite(v.t) ? v.t : 0, rv } });
   olOppScene();
   G.s.rv = rv;
 }
