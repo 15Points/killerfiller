@@ -595,6 +595,56 @@ body.online #btnUndo, body.online #btnHint { display: none; }
 .pk > small { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-3); }
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 35; }
 @media (prefers-reduced-motion: reduce) { .lvb.pop, .lvup { animation: none; } .lvbar i { transition: none; } }
+
+/* ---------- the three screens: Start, Game setup, Profile ---------- */
+#gsetup { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+#setup > .wrap { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.tlink { display: block; background: none; border: 0; color: var(--focus); font: 600 14px var(--text); padding: 6px 10px; margin: -2px auto 2px; cursor: pointer; }
+.tlink:hover { text-decoration: underline; }
+.playnow .rejoin { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+.tiles { display: flex; gap: 8px; margin: 16px 0 4px; }
+.tile { position: relative; flex: 1 1 0; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 11px; border-radius: 16px; min-height: 96px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; }
+.tile .i { width: 24px; height: 24px; color: var(--focus); }
+.tile b { font: 600 13.5px/1.15 var(--display); }
+.tile small { font-size: 12px; color: var(--ink-3); line-height: 1.25; margin-top: auto; }
+.tile .cnt { position: absolute; top: 9px; right: 9px; min-width: 22px; height: 22px; border-radius: 11px; padding: 0 6px; background: linear-gradient(180deg, #ff6b6b, #e5484d); color: #fff; font: 700 12.5px/22px var(--text); text-align: center; box-shadow: 0 3px 8px -3px rgba(229,72,77,.7); }
+.mesec { margin-top: 14px; }
+.mecard { display: flex; flex-direction: column; gap: 8px; }
+.mecard .lookrow { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+.tlinks { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-top: 14px; }
+.tlinks .tlink { margin: 0; font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+details.more { padding: 0; }
+details.more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary b { font: 600 15px var(--display); display: block; }
+details.more > summary small { font: 500 12.5px var(--text); color: var(--ink-3); display: block; margin-top: 3px; }
+details.more > summary .ch { color: var(--ink-3); transition: transform .2s; font-size: 20px; }
+details.more[open] > summary .ch { transform: rotate(90deg); }
+details.more .inner { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+details.more h3 { font: 600 12px var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 8px 0 0; }
+details.more p { margin: 0; }
+#gsOnline .msg:empty { display: none; }
+#gsOnline .card { display: flex; flex-direction: column; gap: 10px; }
+.pfhead { display: flex; align-items: center; gap: 14px; }
+.pfhead .nmx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pfhead .nmx b { font: 700 20px/1.15 var(--display); display: flex; align-items: center; gap: 7px; min-width: 0; }
+.pfhead .nmx b .nick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pfhead .nmx .gmark { width: 17px; height: 17px; flex: none; }
+.pfhead .nmx small { color: var(--ink-3); font-size: 13px; line-height: 1.3; }
+.pfav { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 700 22px var(--display); color: #fff; background: linear-gradient(160deg, #46C1E8, #3E63DD); flex: none; }
+.pfstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.pfstats.c3 { grid-template-columns: repeat(3, 1fr); }
+.pfstats div { background: var(--surface-2); border-radius: 12px; padding: 8px 2px; }
+.pfstats b { display: block; font: 700 19px var(--display); }
+.pfstats small { font-size: 11.5px; color: var(--ink-3); }
+.featrow { display: flex; gap: 6px; flex-wrap: wrap; }
+.featrow span { font-size: 12.5px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--focus) 14%, transparent); color: var(--ink); }
+.featrow span.no { background: var(--surface-2); color: var(--ink-3); }
+.subhd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.subhd b { font: 600 14.5px var(--display); }
+.subhd small { color: var(--ink-3); font-size: 12.5px; }
+#pfRec, #pfOnline { display: flex; flex-direction: column; gap: 10px; }
+#pfFr .frseg { margin-bottom: 0; }
 </style>
 <style>
 /* ===== Deep: the screens around the board look as if they sit under water (to go with the water logo) =====
@@ -644,9 +694,9 @@ body { --glass-g: var(--surface); --glass-g2: var(--surface-2); --glass-gl: var(
 
 /* ---------- cards, rows, labels ---------- */
 .sec > h2 { color: var(--ink-2); }
-.card, .preset, details.how, .look { background: var(--surface); border: 1px solid var(--line); border-top-color: var(--edge); box-shadow: var(--lift); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+.card, .preset, details.how, .look, .tile { background: var(--surface); border: 1px solid var(--line); border-top-color: var(--edge); box-shadow: var(--lift); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
 .card, details.how { border-radius: 20px; }
-.preset, .look { border-radius: 16px; }
+.preset, .look, .tile { border-radius: 16px; }
 .look[aria-checked="true"] { border-color: var(--w1); box-shadow: 0 0 0 1px var(--w1), 0 0 18px var(--glow); }
 .lookrow canvas { border-radius: 12px; }
 .seg { background: var(--surface-2); border-radius: 14px; position: relative; }
@@ -710,9 +760,9 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
 .pko.locked { background: transparent; border: 1.5px dashed var(--line); color: var(--ink-3); }
 
 /* ---------- motion: hover, press, choosing ---------- */
-.btn, .ib, .seg button, .pko, .preset, .look, .pw, .game, .lvrow, .chip { transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, background-color .2s ease, border-color .2s ease, color .2s ease, filter .2s ease; }
+.btn, .ib, .seg button, .pko, .preset, .look, .pw, .game, .lvrow, .chip, .tile { transition: transform .32s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, background-color .2s ease, border-color .2s ease, color .2s ease, filter .2s ease; }
 @media (hover: hover) {
-  .btn:hover:not(:disabled), .preset:hover, .look:hover, .pw:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--lift-hi); border-color: color-mix(in srgb, var(--w1) 60%, var(--line)); }
+  .btn:hover:not(:disabled), .preset:hover, .tile:hover, .look:hover, .pw:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--lift-hi); border-color: color-mix(in srgb, var(--w1) 60%, var(--line)); }
   .ib:hover:not(:disabled), #game .ib:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--lift-hi); }
   .btn.ink:hover:not(:disabled), .btn.big:hover:not(:disabled) { filter: brightness(1.08) saturate(1.1); box-shadow: 0 0 30px var(--glow), 0 10px 24px -10px rgba(30,80,200,.6); border-color: transparent; }
   .seg button:not([aria-checked="true"]):hover:not(:disabled), .pko:not([aria-checked="true"]):not(.locked):hover { color: var(--ink); background: color-mix(in srgb, var(--w1) 14%, transparent); }
@@ -722,7 +772,7 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
   .sw[aria-checked="true"]:hover:not(:disabled) { filter: brightness(1.08); }
 }
 /* pressing still sinks and springs back (as before), and wins over the hover lift */
-.btn:active:not(:disabled), .ib:active:not(:disabled), #game .ib:active:not(:disabled), .seg button:active:not(:disabled), .pko:active, .preset:active, .look:active, .pw:active:not(:disabled) { transform: scale(.93); transition: transform .08s ease-out; }
+.btn:active:not(:disabled), .ib:active:not(:disabled), #game .ib:active:not(:disabled), .seg button:active:not(:disabled), .pko:active, .preset:active, .tile:active, .look:active, .pw:active:not(:disabled) { transform: scale(.93); transition: transform .08s ease-out; }
 .btn.big:active:not(:disabled) { transform: scale(.97); }
 /* choosing an option: the water slides from the old choice to the new one (the script adds .segth for the slide) */
 .seg .segth { position: absolute; z-index: 0; border-radius: 11px; pointer-events: none; }
@@ -747,23 +797,36 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
 
     <div class="playnow" id="playNow">
       <button class="btn ink big play" id="btnPlay" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="pt"><b>Play</b><small id="playSub"></small></span></button>
+      <button class="tlink" id="btnSettings" type="button">Change settings <span aria-hidden="true">›</span></button>
       <button class="btn big friend" id="btnPlayFriend" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.3c2.6-.4 4.6 1.2 5 4.2"/></svg><span class="pt"><b>Play a friend</b><small>Host an online game and send the link</small></span></button>
+      <div class="row rejoin" id="olRejoinRow" hidden><span class="lab">An online game is waiting for you</span><button class="btn" id="olRejoinBtn" type="button">Rejoin</button></div>
     </div>
+
+    <div class="tiles" id="tiles">
+      <button class="tile" id="btnDaily" type="button"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>Today's board</b><small id="dailyNote"></small></button>
+      <button class="tile" id="tGames" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span class="cnt num" id="tGamesN" hidden></span><b>My games</b><small id="tGamesT"></small></button>
+      <button class="tile" id="tRank" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><b>Friends ranking</b><small id="tRankT"></small></button>
+    </div>
+
+    <div class="sec mesec">
+      <div class="card mecard"><button class="lvrow" id="lvRow" type="button"></button>
+        <div class="lookrow"><canvas id="lookPv" aria-hidden="true"></canvas><span class="lab"><span id="lookName"></span><small id="lookText"></small></span><button class="btn" id="btnLooks" type="button" aria-haspopup="dialog">Change</button></div>
+      </div>
+      <div id="lookStore" hidden><div class="looks" id="looks" role="radiogroup" aria-label="Board look"></div></div>
+    </div>
+    <div class="tlinks"><button class="tlink" id="lnkJoin" type="button" hidden>Join with a code</button><button class="tlink" id="lnkHow" type="button">How to play</button></div>
+  </div>
+</div>
+
+<div id="rulesStore" hidden><div class="rules" id="rulesBody"></div></div>
+
+<div id="gsetup" hidden>
+  <div class="wrap">
+    <div class="ohead"><button class="ib" id="gsBack" type="button" aria-label="Back" title="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gsTitle">Game setup</h2></div>
 
     <div class="sec">
       <h2>Quick start</h2>
       <div class="presets" id="presets"></div>
-    </div>
-
-    <div class="sec">
-      <h2>Level</h2>
-      <div class="card"><button class="lvrow" id="lvRow" type="button" aria-haspopup="dialog"></button></div>
-    </div>
-
-    <div class="sec">
-      <h2>Board look</h2>
-      <div class="card"><div class="lookrow"><canvas id="lookPv" aria-hidden="true"></canvas><span class="lab"><span id="lookName"></span><small id="lookText"></small></span><button class="btn" id="btnLooks" type="button" aria-haspopup="dialog">Change</button></div></div>
-      <div id="lookStore" hidden><div class="looks" id="looks" role="radiogroup" aria-label="Board look"></div></div>
     </div>
 
     <div class="sec">
@@ -772,20 +835,6 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
         <div class="row"><span class="lab">Number of players</span><div class="seg" id="segPlayers" role="radiogroup" aria-label="Number of players"></div></div>
         <div class="slots" id="slots"></div>
       </div>
-    </div>
-
-    <div class="sec" id="olEntry" hidden>
-      <h2>Online</h2>
-      <div class="card">
-        <div class="row"><span class="lab">Play with friends on their own devices<small>Hosting uses the board, players and rules chosen on this screen.</small></span></div>
-        <div class="row"><button class="btn ink" id="btnOlCreate" type="button">Host a game</button><button class="btn" id="btnOlJoin" type="button">Join with a code</button></div>
-        <div class="row" id="olRejoinRow" hidden><span class="lab">An online game is waiting for you</span><button class="btn" id="olRejoinBtn" type="button">Rejoin</button></div>
-      </div>
-    </div>
-
-    <div class="sec" id="olHome" hidden>
-      <h2>Online games</h2>
-      <div class="card" id="olHomeBody"></div>
     </div>
 
     <div class="sec">
@@ -825,32 +874,25 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
     </div>
 
     <div class="sec">
-      <h2>Seed</h2>
-      <div class="card">
+      <details class="more card" id="gsMore"><summary><span><b>More</b><small>Seed, Random, paste a game code</small></span><span class="ch" aria-hidden="true">›</span></summary><div class="inner">
+        <h3>Seed</h3>
         <div class="field">
           <input id="seed" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Board seed">
           <button class="btn" id="btnRoll" type="button" aria-label="New random seed"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/></svg>Random</button>
         </div>
         <p class="muted" id="seedNote"></p>
-        <div class="row">
-          <button class="btn" id="btnDaily" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Today's board</button>
-          <span class="muted" id="dailyNote"></span>
-        </div>
+        <h3>Game code</h3>
         <div class="field">
           <input id="codeIn" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a game code" aria-label="Game code">
           <button class="btn" id="btnLoad" type="button">Load</button>
         </div>
         <p class="msg" id="codeMsg" role="status"></p>
-      </div>
+      </div></details>
     </div>
 
-    <details class="how">
-      <summary>How to play</summary>
-      <div class="rules" id="rulesBody"></div>
-    </details>
-    <p class="muted" id="record" style="margin-top:14px"></p>
+    <div class="sec" id="gsOnline" hidden></div>
   </div>
-  <div class="startbar"><div><button class="btn ink big" id="btnStart" type="button">Start game</button></div></div>
+  <div class="startbar"><div><button class="btn ink big" id="btnStart" type="button">Start game</button><button class="btn ink big" id="olCreate" type="button" hidden>Create room</button></div></div>
 </div>
 
 <div id="online" hidden>
@@ -2234,10 +2276,7 @@ function renderSetup() {
   const seedIn = $('#seed'); if (document.activeElement !== seedIn) seedIn.value = CFG.seed;
   $('#seedNote').textContent = CFG.seedKeep ? 'Your seed is kept: every game uses this board. Press Random to get a new board every time again.' : 'Every new game gets a new board. Type a seed to keep one.';
   const dc = dailyConfig(), done = LS.get('hexfill.daily', {})[dc.day];
-  $('#dailyNote').textContent = done ? (done === 'won' ? 'Beaten today' : 'Played today') : 'Same board for everyone, vs Hard';
-  const st = LS.get('hexfill.stats', {});
-  const parts = ['Easy', 'Medium', 'Hard'].filter(n => st[n]).map(n => `${n} ${st[n][0]}–${st[n][1]}`);
-  $('#record').textContent = parts.length ? 'Your record: ' + parts.join(' · ') : '';
+  $('#dailyNote').textContent = done ? (done === 'won' ? 'Beaten today' : 'Played today') : 'vs Hard · same for everyone';
   LS.set('hexfill.cfg2', CFG);
   renderLooks();
   renderProgRow();
@@ -2258,6 +2297,28 @@ function renderCuSetup() {
   dr.innerHTML = '<div class="t"><b>Drought</b><small>When a color\'s well runs dry, its free tiles turn to glass (prisms) that join whoever touches them first.</small></div>';
   dr.appendChild(mkSwitch('Drought', CFG.drought, () => { CFG.drought = !CFG.drought; renderSetup(); }));
 }
+/* ---------- the three screens around the board ----------
+   Start (#setup): Play, Play a friend, the tiles, level and look. Game setup (#gsetup): every setting, reached by "Change settings"
+   or by Play a friend (then it ends with Create room). Profile and the online screens live in #online. */
+function showScreen(id) {
+  ['setup', 'gsetup', 'online'].forEach(k => { const e = $('#' + k); if (e) e.hidden = k !== id; });
+}
+// friend: the Play a friend way through, ending in the Online game card and Create room (only in the hosted build)
+function openSetup(friend) {
+  const f = !!friend && typeof olFriendCard === 'function';
+  $('#gsTitle').textContent = f ? 'Play a friend' : 'Game setup';
+  $('#btnStart').hidden = f; $('#olCreate').hidden = !f;
+  const card = $('#gsOnline'); card.hidden = !f; card.innerHTML = '';
+  if (f) olFriendCard(card);
+  renderSetup();
+  showScreen('gsetup'); $('#gsetup').scrollTop = 0;
+}
+// Back keeps every setting (they are saved as they change).
+function closeSetup() {
+  $('#gsOnline').innerHTML = ''; $('#gsOnline').hidden = true;
+  showScreen('setup'); renderSetup();
+  if (typeof olRefreshEntry === 'function') { olRefreshEntry(); olHomeRefresh(true); acctChip(); }
+}
 function buildSetup() {
   const pr = $('#presets');
   PRESETS.forEach(p => {
@@ -2277,8 +2338,11 @@ function buildSetup() {
   $('#btnStart').onclick = () => startGame(JSON.parse(JSON.stringify(normalizeCfg(CFG))), {});
   $('#btnPlay').onclick = () => startGame(playCfg(), {});
   $('#btnPlayFriend').onclick = () => { if (typeof olQuickHost === 'function') olQuickHost(); };
+  $('#btnSettings').onclick = () => openSetup(false);
+  $('#gsBack').onclick = closeSetup;
+  $('#lnkHow').onclick = () => showHelp();
   $('#rulesBody').innerHTML = rulesHTML();
-  $('#lvRow').onclick = showProgress;
+  $('#lvRow').onclick = () => openProfile();
   renderSetup();
 }
 function rulesHTML() {
@@ -3861,10 +3925,13 @@ function mastHTML() {
 
 /* ---------- start screen row and the progress sheet ---------- */
 function renderProgRow() {
-  const row = $('#lvRow'); if (!row) return;
+  ['#lvRow', '#pfLv'].forEach(id => { const r = $(id); if (r) progRowFill(r, id === '#lvRow'); });
+}
+// The level row: on the start screen it opens the Profile, in the Profile the progress sheet.
+function progRowFill(row, start) {
   const L = progLevel(), sp = lvSpan(PROG.xp), st = starsOf(PROG.xp), wk = progWeek();
   row.innerHTML = `${badgeSvg(L, 34)}<span class="lab"><span>Level ${L} · ${rankOf(L)}${st ? ` <span class="stars">★${st}</span>` : ''}</span><small>${wk.done ? 'Weekly task done' : `This week: ${wk.text} (${wk.n}/${wk.goal})`}</small><span class="lvbar" aria-hidden="true"><i style="width:${(100 * sp[0] / sp[1]).toFixed(1)}%"></i></span></span><span class="go" aria-hidden="true">›</span>`;
-  row.setAttribute('aria-label', `Level ${L}, ${rankOf(L)}, ${sp[0]} of ${sp[1]} XP. Open progress and unlocks`);
+  row.setAttribute('aria-label', `Level ${L}, ${rankOf(L)}, ${sp[0]} of ${sp[1]} XP. ${start ? 'Open your profile' : 'Open progress and unlocks'}`);
 }
 function showProgress() {
   const L = progLevel(), sp = lvSpan(PROG.xp), wk = progWeek(), st = starsOf(PROG.xp);
@@ -5461,7 +5528,7 @@ function startGame(cfg, opts) {
   };
   document.body.dataset.tile = G.board.sq ? 'sq' : 'hex';
   document.body.classList.toggle('online', !!ol);
-  $('#setup').hidden = true; $('#game').hidden = false; $('#overlays').innerHTML = ''; hideStarter();
+  showScreen(null); $('#game').hidden = false; $('#overlays').innerHTML = ''; hideStarter();
   if ($('#online')) $('#online').hidden = true;
   $('#gtitle').innerHTML = `KillerFiller<small>${shapeLabel(cfg)}${cfg.fair && cfg.players === 2 ? ' · fair' : ''} · ${ol ? 'room ' + ol.code : cfg.seed}</small>`;
   $('#btnSym').setAttribute('aria-pressed', String(G.symbols));
@@ -6001,7 +6068,7 @@ function leaveGame() {
   const online = !!(G && G.online), saved = online ? G.online.saved : null;
   if (online) olLeaveRoom(!G.s.over);        // an unfinished game keeps the seat, so "Rejoin" works later
   closeOverlay(); G = null; document.body.classList.remove('online'); setRoomPalette(null);
-  $('#game').hidden = true; $('#setup').hidden = false; renderSetup(); renderLooks();
+  $('#game').hidden = true; $('#gsOnline').innerHTML = ''; showScreen('setup'); renderSetup(); renderLooks();
   if (online) { olRefreshEntry(); olHomeSoon(saved); }
   if (typeof olLookSync === 'function') olLookSync();      // a look chosen on another device during the game comes now
 }
@@ -6089,7 +6156,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = '291a23166340'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = '699f86b452f5'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -6387,7 +6454,7 @@ async function olJoin(code) {
 function olEnter(be, code) {
   const me = { be, uid: be.uid, code, moved: {}, movedLoaded: false, gameV: null, meta: null, cfg: null, seats: {}, seatsLoaded: false, present: new Set(), presLoaded: false, absentSince: new Map(), gameN: 0, joined: false, wasConnected: false, unsubs: [] };
   OL = me;
-  $('#setup').hidden = true; $('#online').hidden = false;
+  showScreen('online');
   const base = `rooms/${code}/`, live = fn => v => { if (OL === me) fn(v); }, fail = e => { if (OL === me) olGone(netError(e)); };
   me.unsubs.push(be.on(base + 'meta', live(v => {
     if (!v) { if (me.joined) olGone('The room was closed.'); return; }
@@ -6433,7 +6500,7 @@ function olGone(msg) {
   olDetach();
   LS.set(ROOM_KEY, null);
   if (hadGame) { closeOverlay(); G = null; document.body.classList.remove('online'); setRoomPalette(null); $('#game').hidden = true; }
-  $('#setup').hidden = true; $('#online').hidden = false;
+  showScreen('online');
   renderOnline(msg);
 }
 async function olLeaveLobby() {
@@ -6571,13 +6638,16 @@ function cfgChips(cfg) {
   if (cfg.cu && CU_INFO[cfg.cu]) out.push(cfg.cu === 'cool' ? `Cooldown ${cfg.cuN} turns` : `${CU_INFO[cfg.cu].name} ${cfg.cuN} ${cfg.cu === 'shared' ? 'per color' : cfg.cu === 'draft' ? 'picks each' : 'each'}${cfg.drought ? ', drought' : ''}`);
   return out.map(t => `<span>${esc(t)}</span>`).join('');
 }
-function renderOnline(msg) { if ($('#online').hidden) return; if (OL) renderLobby(); else renderHome(msg); }
+function renderOnline(msg) {
+  if ($('#online').hidden) return;
+  const sub = $('#olBody')._sub;
+  if (OL) renderLobby(); else if (sub === 'profile') renderProfile(); else if (sub === 'friends') renderFriends(); else renderHome(msg);
+}
 
 function renderHome(msg) {
   const box = $('#olBody'), ready = netReady(), saved = LS.get(ROOM_KEY, null);
-  const cfg = normalizeCfg(JSON.parse(JSON.stringify(CFG)));
-  const seatsTxt = cfg.slots.slice(0, cfg.players).map(x => LEVELS[x]).join(', ');
-  $('#olTitle').textContent = 'Play online';
+  $('#olTitle').textContent = 'My games';
+  olFriendClear();
   let h = `<p class="msg" id="olMsg" role="status">${esc(msg || '')}</p>`;
   if (!ready) h += `<div class="sec"><h2>Connect</h2><div class="card"><p class="muted" style="margin:0">Online games run on a free Firebase project. Paste its web config once on this device. The setup guide shows where to find it.</p><div class="field"><textarea id="olCfg" rows="6" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  databaseURL: &quot;...&quot;,&#10;  projectId: &quot;...&quot;&#10;};" spellcheck="false" autocomplete="off" aria-label="Firebase config"></textarea></div><div class="row"><button class="btn ink" id="olCfgSave" type="button">Save settings</button></div></div></div>`;
   if (ready) h += '<div class="sec" id="olGames" hidden><h2>My games</h2><div class="card" id="olGamesBody"></div></div>';
@@ -6585,21 +6655,11 @@ function renderHome(msg) {
     const nk = myNick();
     h += `<div class="sec"><h2>Your nickname</h2><div class="card"><div class="row"><span class="lab"><b id="olNick">${nk ? esc(nk) : 'Not chosen yet'}</b><small>The only name other players see.</small></span><button class="btn${nk ? '' : ' ink'}" id="olNickBtn" type="button">${nk ? 'Change' : 'Choose'}</button></div></div></div>`;
   } else h += `<div class="sec"><h2>Your name</h2><div class="card"><div class="field"><input id="olName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Name your friends will see" value="${esc(LS.get(NAME_KEY, ''))}" aria-label="Your name"></div></div></div>`;
-  h += `<div class="sec"><h2>Host a game</h2><div class="card"><p class="muted" style="margin:0">Uses the board and rules from the setup screen. Seats: ${esc(seatsTxt)}. Human seats are for friends; you can swap any seat for a computer in the lobby.</p><div class="modes">${cfgChips(cfg)}</div><div class="row"><span class="lab">Games<small>A best of three ends when someone has won two games.</small></span><div class="seg" id="olBoSeg" role="radiogroup" aria-label="Games"></div></div><div class="tog" id="olAsyncRow"><div class="t"><b>Turn-by-turn</b><small>Nobody has to be online at the same time. Each player makes a move when they open the game, and finds it again under My games.</small></div></div><button class="btn ink big" id="olCreate" type="button"${ready ? '' : ' disabled'}>Create room</button></div></div>`;
   h += `<div class="sec"><h2>Join a game</h2><div class="card"><div class="field"><input id="olCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code, 5 letters" aria-label="Room code"><button class="btn ink" id="olJoin" type="button"${ready ? '' : ' disabled'}>Join</button></div>${saved && saved.code ? `<div class="row"><span class="lab">Your last room<small>${esc(saved.code)}</small></span><button class="btn" id="olRejoin" type="button"${ready ? '' : ' disabled'}>Rejoin</button></div>` : ''}</div></div>`;
-  if (ready) h += `<div class="sec"><h2>Account and records</h2><div class="card" id="olAcct"><p class="muted" style="margin:0">Checking your account…</p></div></div>`;
   if (ready) h += `<div class="row" style="margin-top:18px"><button class="btn" id="olDiag" type="button">Test connection</button>${!FIREBASE_CONFIG && LS.get('hexfill.fbcfg', null) ? '<button class="btn" id="olCfgClear" type="button">Change Firebase settings</button>' : ''}</div>`;
   box._sub = null; box.innerHTML = h;
   const name = $('#olName'), code = $('#olCode'), say = t => { $('#olMsg').textContent = t || ''; };
-  // Turn-by-turn: the same switch as on the setup screen, remembered between visits; flipping it swaps in a new switch that plays the slide
-  const asyncSw = () => {
-    const sw = mkSwitch('Turn-by-turn', LS.get('hexfill.olAsync', false), () => { LS.set('hexfill.olAsync', !LS.get('hexfill.olAsync', false)); sw.replaceWith(asyncSw()); });
-    sw.id = 'olAsync'; return sw;
-  };
-  if ($('#olAsyncRow')) $('#olAsyncRow').appendChild(asyncSw());
-  const boSeg = () => seg('#olBoSeg', [[1, 'Single game'], [3, 'Best of three']], LS.get('hexfill.olBo', 1) === 3 ? 3 : 1, v => { LS.set('hexfill.olBo', v); boSeg(); });
-  if ($('#olBoSeg')) boSeg();
-  if (ready) { olAcctFill(say, () => renderHome()); olGamesFill(); }
+  if (ready) olGamesFill();
   if (name) name.addEventListener('input', () => LS.set(NAME_KEY, cleanName(name.value)));
   if ($('#olNickBtn')) $('#olNickBtn').onclick = () => nickAsk();
   const keepName = () => { if (name) LS.set(NAME_KEY, olName()); };
@@ -6615,7 +6675,6 @@ function renderHome(msg) {
     LS.set('hexfill.fbcfg', c); netReset(); renderHome('Saved. You can create or join a room now.');
   };
   if ($('#olCfgClear')) $('#olCfgClear').onclick = () => { LS.set('hexfill.fbcfg', null); netReset(); renderHome(); };
-  if ($('#olCreate')) $('#olCreate').onclick = () => { keepName(); const tb = $('#olAsync').getAttribute('aria-checked') === 'true'; LS.set('hexfill.olAsync', tb); run(() => olCreate(tb, LS.get('hexfill.olBo', 1) === 3 ? 3 : 1)); };
   const doJoin = c => { keepName(); run(() => olJoin(c)); };
   if ($('#olJoin')) $('#olJoin').onclick = () => doJoin(code.value);
   code.addEventListener('input', () => { code.value = cleanRoom(code.value); });
@@ -6674,21 +6733,55 @@ function renderLobby() {
 
 function olOpen(opts) {
   opts = opts || {};
-  $('#setup').hidden = true; $('#online').hidden = false;
+  showScreen('online');
   if (OL) { renderOnline(); return; }
   $('#olBody')._prefill = { code: opts.code || '', focusCode: !!opts.focusCode || !!opts.code, auto: !!opts.auto };
   renderHome();
 }
-// "Play a friend" on the start screen: straight to hosting a room with the settings on this screen, as Create room would.
-// Without a name (a guest who never typed one) the online screen asks for it; signed in without a nickname, the nickname sheet.
+// "Play a friend" on the start screen: the game setup screen first, ending with the Online game card and Create room.
+// Not set up yet (no Firebase config on this device): the online screen, which shows what to do.
 function olQuickHost() {
-  if (OL) { olOpen(); return; }
-  olOpen();
-  const go = () => { const b = $('#olCreate'); if (b && !b.disabled) b.click(); };
-  if (!netReady()) return;                                               // not set up yet: the screen shows what to do
-  if (olNeedNick()) { nickAsk(go); return; }
-  if (!olName()) { const m = $('#olMsg'), n = $('#olName'); if (m) m.textContent = 'Type the name your friends will see, then press Create room.'; if (n) n.focus(); return; }
-  go();
+  if (OL || !netReady()) { olOpen(); return; }
+  openSetup(true);
+}
+// The Online game card at the end of the setup screen: a guest's name, single game or best of three, turn-by-turn.
+// It is drawn only while it shows, so its name field is the only #olName on the page.
+function olFriendCard(card) {
+  olFriendClear(true);
+  const guest = !LS.get(OL_ACCT, false), nk = myNick();
+  card.innerHTML = `<h2>Online game</h2><div class="card">` +
+    (guest ? `<div class="row"><span class="lab">Your name<small>The name your friends will see.</small></span></div><div class="field"><input id="olName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Name your friends will see" value="${esc(LS.get(NAME_KEY, ''))}" aria-label="Your name"></div>`
+      : `<div class="row"><span class="lab">You play as <b>${nk ? esc(nk) : 'no nickname yet'}</b><small>The only name other players see.</small></span></div>`) +
+    `<div class="row"><span class="lab">Games<small>A best of three ends when someone has won two games.</small></span><div class="seg" id="olBoSeg" role="radiogroup" aria-label="Games"></div></div>` +
+    `<div class="tog" id="olAsyncRow"><div class="t"><b>Turn-by-turn</b><small>Nobody has to be online at the same time. Each player makes a move when they open the game, and finds it again under My games.</small></div></div>` +
+    `<p class="msg" id="gsMsg" role="status"></p><p class="muted" style="margin:0">Human seats are for friends; you can swap any seat for a computer in the lobby.</p></div>`;
+  // Turn-by-turn: remembered between visits; flipping it swaps in a new switch that plays the slide
+  const asyncSw = () => {
+    const sw = mkSwitch('Turn-by-turn', LS.get('hexfill.olAsync', false), () => { LS.set('hexfill.olAsync', !LS.get('hexfill.olAsync', false)); sw.replaceWith(asyncSw()); });
+    sw.id = 'olAsync'; return sw;
+  };
+  $('#olAsyncRow').appendChild(asyncSw());
+  const boSeg = () => seg('#olBoSeg', [[1, 'Single game'], [3, 'Best of three']], LS.get('hexfill.olBo', 1) === 3 ? 3 : 1, v => { LS.set('hexfill.olBo', v); boSeg(); });
+  boSeg();
+  const name = $('#olName'), say = t => { const m = $('#gsMsg'); if (m) m.textContent = t || ''; };
+  if (name) name.addEventListener('input', () => LS.set(NAME_KEY, cleanName(name.value)));
+  const btn = $('#olCreate');
+  btn.disabled = false;
+  btn.onclick = async () => {
+    if (olNeedNick()) { nickAsk(() => btn.click()); return; }
+    if (!olName()) { say('Type the name your friends will see, then press Create room.'); if (name) name.focus(); return; }
+    if (name) LS.set(NAME_KEY, olName());
+    const tb = $('#olAsync').getAttribute('aria-checked') === 'true'; LS.set('hexfill.olAsync', tb);
+    btn.disabled = true; say('Connecting…');
+    try { await olCreate(tb, LS.get('hexfill.olBo', 1) === 3 ? 3 : 1); $('#gsOnline').innerHTML = ''; }
+    catch (e) { say(e && e.message ? e.message : netError(e)); }
+    btn.disabled = false;
+  };
+}
+// Only one of the screens holds the name field and the room buttons at a time.
+function olFriendClear(keepCard) {
+  if (!keepCard && $('#gsOnline')) { $('#gsOnline').innerHTML = ''; }
+  if (keepCard) { const b = $('#olBody'); b._sub = null; b.innerHTML = ''; }
 }
 function olBack() {
   if (OL) {
@@ -6699,14 +6792,12 @@ function olBack() {
     } else olLeaveLobby();
     return;
   }
-  if ($('#olBody')._sub) { renderHome(); return; }                  // from Records back to the online start screen
-  $('#online').hidden = true; $('#setup').hidden = false; renderSetup(); olRefreshEntry(); olHomeRefresh(true); acctChip();
+  showScreen('setup'); $('#olBody')._sub = null; renderSetup(); olRefreshEntry(); olHomeRefresh(true); acctChip();
 }
 function olRefreshEntry() {
-  const entry = $('#olEntry'); if (!entry) return;
-  entry.hidden = !netAvailable();
-  $('#btnPlayFriend').hidden = !netAvailable();
-  const sv = LS.get(ROOM_KEY, null);
+  const net = netAvailable();
+  $('#btnPlayFriend').hidden = !net; $('#lnkJoin').hidden = !net;
+  const sv = net ? LS.get(ROOM_KEY, null) : null;
   $('#olRejoinRow').hidden = !(sv && sv.code);
   if (sv && sv.code) $('#olRejoinBtn').textContent = 'Rejoin ' + sv.code;
   olHomeDraw();
@@ -7093,7 +7184,8 @@ function olGamesFill() {
 /* ---------- the online card on the start screen ---------- */
 let OL_HOME_T = 0;
 function olCacheSet(r) {
-  LS.set(OL_CACHE, { uid: r.uid, t: Date.now(), games: r.games, tally: { total: r.tally.total, opp: r.tally.opp.slice(0, 6).map(o => ({ uid: o.uid, name: o.name, g: o.g, w: o.w, d: o.d, l: o.l })) } });
+  const old = LS.get(OL_CACHE, null);
+  LS.set(OL_CACHE, { uid: r.uid, t: Date.now(), rank: old && old.uid === r.uid ? old.rank : null, games: r.games, tally: { total: r.tally.total, opp: r.tally.opp.slice(0, 6).map(o => ({ uid: o.uid, name: o.name, g: o.g, w: o.w, d: o.d, l: o.l })) } });
   olBadge();
 }
 
@@ -7134,36 +7226,33 @@ setInterval(() => {
   const c = LS.get(OL_CACHE, null);
   if (c && Array.isArray(c.games) && c.games.length) olHomeRefresh(true);
 }, 1000);
+// The My games and Friends ranking tiles on the start screen (hosted build, once Firebase is set up)
 function olHomeDraw() {
-  const sec = $('#olHome'); if (!sec) return;
-  const c = LS.get(OL_CACHE, null), T = c && c.tally && c.tally.total, games = (c && c.games) || [];
-  const show = netAvailable() && netReady() && c && (games.length || (T && T.g));
-  sec.hidden = !show; if (!show) return;
-  const yours = games.filter(g => g.st === 'yours');
-  let h = '';
-  if (games.length) {
-    h += `<div class="olh"><b>My games</b><span class="tag">${yours.length ? yours.length + ' waiting for you' : 'Nothing waiting for you'}</span></div>`;
-    const act = games.filter(g => g.st === 'yours' || g.st === 'upd');           // games that need this player: their move, or a reload
-    if (act.length) h += `<div class="glist">${act.slice(0, 3).map(olGameRow).join('')}</div>`;
-  }
-  if (T && T.g) {
-    h += `<div class="olh"><b>Online record</b><span class="tag num">${T.w} won · ${T.d} drawn · ${T.l} lost</span></div>`;
-    const opp = (c.tally.opp || []).slice(0, 4);
-    if (opp.length) h += `<div class="seats">${opp.map(o => `<div class="seat"><span class="nm">${esc(olNickOf(o.uid, o.name))}</span><span class="tag num">${h2h(o)}</span></div>`).join('')}</div>`;
-  }
-  h += `<div class="row" style="justify-content:flex-start">${T && T.g ? '<button class="btn ink" id="olHomeFr" type="button">Friends ranking</button>' : ''}${games.length ? '<button class="btn" id="olHomeGames" type="button">All games</button>' : ''}${T && T.g ? '<button class="btn" id="olHomeRec" type="button">Records</button>' : ''}</div>`;
-  $('#olHomeBody').innerHTML = h;
-  olGamesBind($('#olHomeBody'), () => { olHomeDraw(); olHomeRefresh(true); });
-  if ($('#olHomeGames')) $('#olHomeGames').onclick = () => olOpen();
-  if ($('#olHomeRec')) $('#olHomeRec').onclick = () => { olOpen(); renderRecords(); };
-  if ($('#olHomeFr')) $('#olHomeFr').onclick = () => { olOpen(); renderFriends(); };
+  const tg = $('#tGames'), tr = $('#tRank'); if (!tg) return;
+  const on = netAvailable() && netReady();
+  tg.hidden = tr.hidden = !on; if (!on) return;
+  const c = LS.get(OL_CACHE, null), games = (c && c.games) || [], T = c && c.tally && c.tally.total;
+  const n = games.filter(g => g.st === 'yours').length, live = games.filter(g => g.st !== 'over' && g.st !== 'gone' && g.st !== 'err').length;
+  $('#tGamesN').hidden = !n; $('#tGamesN').textContent = n;
+  $('#tGamesT').textContent = n ? `${n} ${n === 1 ? 'waits' : 'wait'} for you` : live ? 'Nothing waiting for you' : games.length ? 'No game running' : 'No games yet';
+  tg.setAttribute('aria-label', 'My games: ' + $('#tGamesT').textContent);
+  const r = c && c.rank;
+  $('#tRankT').textContent = !(T && T.g) ? 'Play a friend to start one' : r && r.pos ? `You're ${ordinal(r.pos)} this week` : 'This week and all time';
+  tr.setAttribute('aria-label', 'Friends ranking: ' + $('#tRankT').textContent);
 }
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 // Looks at the games and records in the background. Only on devices that have used online play, and never more than every 20 seconds unless forced.
 async function olHomeRefresh(force) {
-  if (!netAvailable() || !netReady() || !LS.get('hexfill.olUsed', false)) return;
+  if (!netAvailable() || !netReady() || !(LS.get('hexfill.olUsed', false) || LS.get(OL_ACCT, false))) return;   // a signed-in account may have games from another device
   if (!force && Date.now() - OL_HOME_T < 20000) return;
   OL_HOME_T = Date.now();
-  try { const r = await olScan(); olCacheSet(r); } catch (e) { return; }
+  let r; try { r = await olScan(); olCacheSet(r); } catch (e) { return; }
+  if (r.tally.total.g) {                                              // your place in this week's friends ranking, for the tile
+    try {
+      const pubs = await olPubs(netBackend, r.tally.opp.map(o => o.uid)), me = olFriendRows(r.res, pubs, true).find(x => x.me);
+      const c = LS.get(OL_CACHE, null); if (c) { c.rank = { pos: me ? me.pos : 0 }; LS.set(OL_CACHE, c); }
+    } catch (e) { /* the tile says less */ }
+  }
   if (!$('#setup').hidden) olHomeDraw();
 }
 function olHomeSoon(saved) { Promise.resolve(saved).catch(() => {}).then(() => olHomeRefresh(true)); }
@@ -7246,9 +7335,43 @@ const olBadge0 = lv => lv ? `<span class="cbadge" title="Level ${lv} · ${rankOf
 const OL_FR_KEY = 'hexfill.frView';
 // The friends ranking: everybody this player has played online, with level and rank, their online wins this week or all time,
 // and this player's record against them in the same span. The week starts on Monday.
+// Everybody in the ranking, sorted, with their place (pos): the friends this player has played, and the player (me: true).
+function olFriendRows(data, pubs, week) {
+  const since = week ? olWeekStart() : 0, wk = weekKey();
+  const all = olTally(data), span = olTally(data, since), mine = olStats(data);
+  const rows = all.opp.map(o => {
+    const v = pubs[o.uid], st = v && v.ol && typeof v.ol === 'object' ? v.ol : null, vs = span.opp.find(x => x.uid === o.uid);
+    const known = !!st, g = !st ? 0 : week ? (st.wk === wk ? st.wg | 0 : 0) : st.g | 0, w = !st ? 0 : week ? (st.wk === wk ? st.ww | 0 : 0) : st.w | 0;
+    return { uid: o.uid, name: (v && typeof v.nm === 'string' && cleanName(v.nm)) || olNickOf(o.uid, o.name), lv: olPubLv(v), g, w, known, vs };
+  });
+  rows.push({ me: true, name: myNick() || cleanName(LS.get(NAME_KEY, '')) || 'You', lv: LS.get(OL_ACCT, false) ? progLevel() : 0, g: week ? mine.wg : mine.g, w: week ? mine.ww : mine.w, known: true });
+  rows.sort((a, b) => (b.known - a.known) || b.w - a.w || b.g - a.g || a.name.localeCompare(b.name));
+  let pos = 0, last = null;
+  rows.forEach((r, i) => { const key = r.known ? r.w + '/' + r.g : null; if (key !== last || !r.known) pos = i + 1; last = key; r.pos = r.known ? pos : 0; });
+  return rows;
+}
+// The ranking with its This week / All time switch, drawn into box (the Friends screen, or the Profile).
+function olFriendsDraw(box, data, pubs, note, from) {
+  const week = LS.get(OL_FR_KEY, 'week') !== 'all';
+  const list = olFriendRows(data, pubs, week).map(r => {
+    const sub = r.lv ? `Level ${r.lv} · ${rankOf(r.lv)}` : 'Guest';
+    const stat = r.known ? `<span><b class="num">${r.w}</b> ${r.w === 1 ? 'win' : 'wins'}</span><small>${r.g} ${r.g === 1 ? 'game' : 'games'}</small>` : '<b>–</b><small>not shared</small>';
+    const vs = r.me ? '<span class="vs me">You</span>' : r.vs ? `<span class="vs num" title="Your wins – their wins">You ${r.vs.w} – ${r.vs.l}${r.vs.d ? `<small>${r.vs.d} drawn</small>` : ''}</span>` : `<span class="vs none">${week ? 'Not this week' : '–'}</span>`;
+    return `<div class="frow${r.me ? ' me' : ''}"><span class="pos num">${r.pos || ''}</span>${olBadge0(r.lv)}<span class="nm"><b>${esc(r.name)}</b><small>${sub}</small></span><span class="st">${stat}</span>${vs}</div>`;
+  }).join('');
+  box.innerHTML = `<div class="sec"><div class="seg frseg" id="frSeg" role="radiogroup" aria-label="Span"><button type="button" role="radio" data-v="week" aria-checked="${week}">This week</button><button type="button" role="radio" data-v="all" aria-checked="${!week}">All time</button></div></div>
+    <div class="sec"><div class="card"><div class="franks" id="frList">${list}</div>${note ? `<p class="muted" style="margin:0">${week ? 'From Monday. ' : ''}Wins are online games a player won outright, against anyone. <b>You 3 – 1</b> is your record against that player${week ? ' this week' : ''}: who finished ahead in the games you both played.</p>` : ''}</div></div>`;
+  const sg = box.querySelector('#frSeg');
+  sg.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (b.getAttribute('aria-checked') === 'true') return;
+    const on = sg.querySelector('[aria-checked="true"]');
+    LS.set(OL_FR_KEY, b.dataset.v); olFriendsDraw(box, data, pubs, note, { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth });
+  });
+  if (from) segSlide(box.querySelector('#frSeg'), box.querySelector('#frSeg [aria-checked="true"]'), from);
+}
 async function renderFriends() {
   const box = $('#olBody'); box._sub = 'friends';
-  $('#olTitle').textContent = 'Friends';
+  $('#olTitle').textContent = 'Friends ranking';
   box.innerHTML = '<p class="msg" id="olMsg" role="status"></p><p class="muted">Loading your friends…</p>';
   let be, data, pubs;
   try {
@@ -7256,36 +7379,8 @@ async function renderFriends() {
     pubs = await olPubs(be, olTally(data).opp.map(o => o.uid));
   } catch (e) { if (box._sub === 'friends') box.innerHTML = `<p class="msg" id="olMsg">${esc(netError(e))}</p>`; return; }
   if (box._sub !== 'friends') return;
-  const draw = from => {
-    const week = LS.get(OL_FR_KEY, 'week') !== 'all', since = week ? olWeekStart() : 0, wk = weekKey();
-    const all = olTally(data), span = olTally(data, since), mine = olStats(data);
-    const rows = all.opp.map(o => {
-      const v = pubs[o.uid], st = v && v.ol && typeof v.ol === 'object' ? v.ol : null, vs = span.opp.find(x => x.uid === o.uid);
-      const known = !!st, g = !st ? 0 : week ? (st.wk === wk ? st.wg | 0 : 0) : st.g | 0, w = !st ? 0 : week ? (st.wk === wk ? st.ww | 0 : 0) : st.w | 0;
-      return { uid: o.uid, name: (v && typeof v.nm === 'string' && cleanName(v.nm)) || olNickOf(o.uid, o.name), lv: olPubLv(v), g, w, known, vs };
-    });
-    rows.push({ me: true, name: myNick() || cleanName(LS.get(NAME_KEY, '')) || 'You', lv: LS.get(OL_ACCT, false) ? progLevel() : 0, g: week ? mine.wg : mine.g, w: week ? mine.ww : mine.w, known: true });
-    rows.sort((a, b) => (b.known - a.known) || b.w - a.w || b.g - a.g || a.name.localeCompare(b.name));
-    let pos = 0, last = null;
-    const list = rows.map((r, i) => {
-      const key = r.known ? r.w + '/' + r.g : null; if (key !== last || !r.known) pos = i + 1; last = key;
-      const sub = r.lv ? `Level ${r.lv} · ${rankOf(r.lv)}` : 'Guest';
-      const stat = r.known ? `<span><b class="num">${r.w}</b> ${r.w === 1 ? 'win' : 'wins'}</span><small>${r.g} ${r.g === 1 ? 'game' : 'games'}</small>` : '<b>–</b><small>not shared</small>';
-      const vs = r.me ? '<span class="vs me">You</span>' : r.vs ? `<span class="vs num" title="Your wins – their wins">You ${r.vs.w} – ${r.vs.l}${r.vs.d ? `<small>${r.vs.d} drawn</small>` : ''}</span>` : `<span class="vs none">${week ? 'Not this week' : '–'}</span>`;
-      return `<div class="frow${r.me ? ' me' : ''}"><span class="pos num">${r.known ? pos : ''}</span>${olBadge0(r.lv)}<span class="nm"><b>${esc(r.name)}</b><small>${sub}</small></span><span class="st">${stat}</span>${vs}</div>`;
-    }).join('');
-    box.innerHTML = `<p class="msg" id="olMsg" role="status"></p>
-      <div class="sec"><div class="seg frseg" id="frSeg" role="radiogroup" aria-label="Span"><button type="button" role="radio" data-v="week" aria-checked="${week}">This week</button><button type="button" role="radio" data-v="all" aria-checked="${!week}">All time</button></div></div>
-      <div class="sec"><div class="card"><div class="franks" id="frList">${list}</div><p class="muted" style="margin:0">${week ? 'From Monday. ' : ''}Wins are online games a player won outright, against anyone. <b>You 3 – 1</b> is your record against that player${week ? ' this week' : ''}: who finished ahead in the games you both played.</p></div></div>`;
-    const sg = $('#frSeg');
-    sg.querySelectorAll('button').forEach(b => b.onclick = () => {
-      if (b.getAttribute('aria-checked') === 'true') return;
-      const on = sg.querySelector('[aria-checked="true"]');
-      LS.set(OL_FR_KEY, b.dataset.v); draw({ x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth });
-    });
-    if (from) segSlide($('#frSeg'), $('#frSeg [aria-checked="true"]'), from);
-  };
-  draw();
+  box.innerHTML = '<p class="msg" id="olMsg" role="status"></p><div id="frBox"></div>';
+  olFriendsDraw($('#frBox'), data, pubs, true);
 }
 
 // A line for the end-of-game sheet: your record against the people you just played.
@@ -7310,17 +7405,18 @@ function olAcctFill(say, refresh) {
     const acc = be ? be.account() : null;
     let h = '';
     if (acc) { const was = LS.get(OL_ACCT, false); LS.set(OL_ACCT, !!acc.google); if (acc.google && !was) { olLookSync(); progSync(); } acctChip(); }   // the board look follows the account from now on
+    const nk = myNick(), out = $('#pfOut');
     if (!acc) h = '<p class="muted" style="margin:0">Your account shows here once you are connected.</p>';
-    else if (acc.google) h = `<p style="margin:0"><b>Signed in with Google</b>${myNick() ? ` as <b class="nick">${esc(myNick())}</b>` : ''}</p><p class="muted" style="margin:0">Your records follow you to any device where you sign in. Other players see only your nickname, never your Google name or email.</p>`;
+    else if (acc.google) h = `<div class="pfhead"><span class="pfav" aria-hidden="true">${esc((nk || '?').slice(0, 1).toUpperCase())}</span><div class="nmx"><b><span class="nick">${nk ? esc(nk) : 'No nickname yet'}</span>${G_MARK || ''}</b><small>Signed in with Google. Other players see only your nickname, never your Google name or email. Your records follow you to any device where you sign in.</small></div></div>`;
     else h = '<p class="muted" style="margin:0">You are playing as a guest. Your records belong to this browser. Sign in with Google to keep them when you change device or clear your browser data.</p>';
+    const so = acc && acc.google ? '<button class="btn" id="olSignOut" type="button">Sign out</button>' : '';
     h += '<div class="row" style="justify-content:flex-start">' + (acc && !acc.google ? '<button class="btn ink" id="olGoogle" type="button">Sign in with Google</button>' : '')
-      + (acc && acc.google ? `<button class="btn" id="olNickChg" type="button">${myNick() ? 'Change nickname' : 'Choose a nickname'}</button><button class="btn" id="olSignOut" type="button">Sign out</button>` : '') + ($('#olBody')._sub === 'records' ? '' : '<button class="btn" id="olRecBtn" type="button">Records</button>') + ($('#olBody')._sub ? '' : '<button class="btn" id="olFrBtn" type="button">Friends</button>') + '</div>';
+      + (acc && acc.google ? `<button class="btn" id="olNickChg" type="button">${nk ? 'Change nickname' : 'Choose a nickname'}</button>` : '') + (out ? '' : so) + '</div>';
     card.innerHTML = h;
+    if (out) out.innerHTML = so ? `<div class="row" style="justify-content:center">${so}</div>` : '';
     if ($('#olGoogle')) $('#olGoogle').onclick = () => olSignIn(say, refresh);          // straight from the tap: the browser only opens the window for a real click
     if ($('#olSignOut')) $('#olSignOut').onclick = () => olSignOutAsk(say);
     if ($('#olNickChg')) $('#olNickChg').onclick = () => nickAsk();
-    if ($('#olRecBtn')) $('#olRecBtn').onclick = renderRecords;
-    if ($('#olFrBtn')) $('#olFrBtn').onclick = renderFriends;
   };
   if (netBackend) draw(netBackend); else netInit().then(draw, () => draw(null));
 }
@@ -7379,26 +7475,48 @@ function olSignOutAsk(say) {
   };
 }
 
-async function renderRecords() {
-  const box = $('#olBody'); box._sub = 'records';
-  $('#olTitle').textContent = 'Records';
-  box.innerHTML = '<p class="msg" id="olMsg" role="status"></p><p class="muted">Loading your records…</p>';
+/* ---------- the Profile: account, level and feats, records, friends ranking ----------
+   Opened by the account chip (signed in) or the level row on the start screen. In the single-player file only the level and
+   the record against the computer show. */
+function openProfile() {
+  if (OL) { olOpen(); return; }                                       // in a room: back to its lobby
+  olFriendClear();
+  showScreen('online'); $('#olBody')._sub = 'profile';
+  renderProfile(); $('#online').scrollTop = 0;
+}
+async function renderProfile() {
+  const box = $('#olBody'); box._sub = 'profile';
+  $('#olTitle').textContent = 'Profile';
+  const net = netAvailable() && netReady(), st = LS.get('hexfill.stats', {});
   const say = t => { const m = $('#olMsg'); if (m) m.textContent = t || ''; };
-  let be, data;
-  try { be = await netInit(); data = await be.get('results/' + be.uid); }
-  catch (e) { if (box._sub === 'records') box.innerHTML = `<p class="msg" id="olMsg">${esc(netError(e))}</p>`; return; }
-  if (box._sub !== 'records') return;
-  const t = olTally(data), T = t.total, st = LS.get('hexfill.stats', {});
-  try { await olPubs(be, t.opp.map(o => o.uid)); } catch (e) { /* the names from the games */ }
-  if (box._sub !== 'records') return;
-  t.opp.forEach(o => { o.name = olNickOf(o.uid, o.name); });
-  const cpu = ['Easy', 'Medium', 'Hard'].filter(n => st[n]).map(n => `<div class="seat"><span class="nm">${n}</span><span class="tag num">${st[n][0]} – ${st[n][1]}</span></div>`).join('');
+  const got = FEATS.filter(f => PROG.feats[f.id]), rest = FEATS.filter(f => !PROG.feats[f.id]);
+  const chips = got.map(f => `<span title="${esc(f.text)}">✓ ${esc(f.name)}</span>`).join('') + rest.slice(0, Math.max(1, 6 - got.length)).map(f => `<span class="no" title="${esc(f.text)}">${esc(f.name)}</span>`).join('');
+  const cpu = `<div class="pfstats c3">${['Easy', 'Medium', 'Hard'].map(n => `<div><b class="num">${st[n] ? st[n][0] + ' – ' + st[n][1] : '–'}</b><small>vs ${n}</small></div>`).join('')}</div>`;
   box.innerHTML = `<p class="msg" id="olMsg" role="status"></p>
-    <div class="sec"><h2>Online games</h2><div class="card">${T.g ? `<div class="modes"><span>${T.g} played</span><span>${T.w} won</span><span>${T.d} drawn</span><span>${T.l} lost</span></div>` : '<p class="muted" style="margin:0">No online games yet. Finish a game with a friend and it is saved here.</p>'}</div></div>
-    ${t.opp.length ? `<div class="sec"><h2>Against each player</h2><div class="card"><div class="seats">${t.opp.map(o => `<div class="seat"><span class="nm">${esc(o.name)}</span><span class="tag num">${h2h(o)}</span></div>`).join('')}</div><p class="muted" style="margin:0">Your wins – their wins, from the games you both played: who finished ahead.</p></div></div>` : ''}
-    ${cpu ? `<div class="sec"><h2>Against the computer (this device)</h2><div class="card"><div class="seats">${cpu}</div><p class="muted" style="margin:0">Wins – losses in single-player games.</p></div></div>` : ''}
-    <div class="sec"><h2>Account</h2><div class="card" id="olAcct"></div></div>`;
-  olAcctFill(say, renderRecords);
+    ${net ? '<div class="sec"><div class="card" id="olAcct"><p class="muted" style="margin:0">Checking your account…</p></div></div>' : ''}
+    <div class="sec"><h2>Level and feats</h2><div class="card"><button class="lvrow" id="pfLv" type="button" aria-haspopup="dialog"></button>
+      <div class="subhd"><b>Feats</b><small class="num">${got.length} of ${FEATS.length}</small></div><div class="featrow">${chips}</div>
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="pfUnl" type="button" aria-haspopup="dialog">Unlocks, titles and feats</button></div></div></div>
+    <div class="sec"><h2>Records</h2><div class="card" id="pfRec">${net ? '<div id="pfOnline"><div class="subhd"><b>Online</b><small>all your devices</small></div><p class="muted" style="margin:0">Loading your online games…</p></div>' : ''}
+      <div class="subhd"><b>Against the computer</b><small>this device</small></div>${cpu}<p class="muted" style="margin:0">Your wins – losses in single-player games.</p></div></div>
+    ${net ? '<div class="sec"><h2>Friends ranking</h2><div id="pfFr"><p class="muted">Loading your friends…</p></div></div><div class="sec pfout" id="pfOut"></div>' : ''}`;
+  renderProgRow();
+  $('#pfLv').onclick = showProgress; $('#pfUnl').onclick = showProgress;
+  if (!net) return;
+  olAcctFill(say, renderProfile);
+  let be, data, pubs;
+  try { be = await netInit(); data = await be.get('results/' + be.uid); pubs = await olPubs(be, olTally(data).opp.map(o => o.uid)); }
+  catch (e) { if (box._sub === 'profile' && $('#pfOnline')) $('#pfOnline').innerHTML = `<p class="msg">${esc(netError(e))}</p>`; return; }
+  if (box._sub !== 'profile' || !$('#pfOnline')) return;
+  const t = olTally(data), T = t.total;
+  t.opp.forEach(o => { o.name = olNickOf(o.uid, o.name); });
+  $('#pfOnline').innerHTML = `<div class="subhd"><b>Online</b><small>all your devices</small></div>` + (T.g
+    ? `<div class="pfstats"><div><b class="num">${T.g}</b><small>played</small></div><div><b class="num">${T.w}</b><small>won</small></div><div><b class="num">${T.d}</b><small>drawn</small></div><div><b class="num">${T.l}</b><small>lost</small></div></div>`
+      + (t.opp.length ? `<div class="seats">${t.opp.map(o => `<div class="seat"><span class="nm">${esc(o.name)}</span><span class="tag num" title="Your wins – their wins">${h2h(o)}</span></div>`).join('')}</div>` : '')
+    : '<p class="muted" style="margin:0">No online games yet. Finish a game with a friend and it is saved here.</p>');
+  const fr = $('#pfFr');
+  if (t.opp.length) olFriendsDraw(fr, data, pubs, false);
+  else fr.innerHTML = '<div class="card"><p class="muted" style="margin:0">Play a friend online and they show up here, with their wins this week.</p></div>';
 }
 
 setInterval(() => {
@@ -7445,6 +7563,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ol
 
 /* ---------- start-up ---------- */
 function olBoot() {
+  $('#olBack').onclick = olBack;
   olRefreshEntry();
   if (!netAvailable()) return;
   if (LS.get('hexfill.olUsed', false)) olBadge();
@@ -7455,10 +7574,10 @@ function olBoot() {
   // the account chip signs in with one tap, and the browser opens the Google window only straight from a tap: so the connection is
   // made shortly after the page opens (as a guest, as any online visit does), not on the tap
   if (netReady()) setTimeout(() => netInit().then(acctChip, () => {}), 500);
-  $('#btnOlCreate').onclick = () => olOpen();
-  $('#btnOlJoin').onclick = () => olOpen({ focusCode: true });
+  $('#lnkJoin').onclick = () => olOpen({ focusCode: true });
+  $('#tGames').onclick = () => olOpen();
+  $('#tRank').onclick = () => { olOpen(); renderFriends(); };
   $('#olRejoinBtn').onclick = () => { const sv = LS.get(ROOM_KEY, null); olOpen({ code: sv && sv.code, auto: true }); };
-  $('#olBack').onclick = olBack;
   const m = /[#&?]room=([A-Za-z]{5})\b/.exec(location.hash) || /[?&]room=([A-Za-z]{5})\b/.exec(location.search);
   if (m) olOpen({ code: m[1].toUpperCase() });
 }
@@ -7590,7 +7709,7 @@ async function progSyncRun() {
   const pub = progPub();
   await put(base + '/pub', pub);
   const nk2 = nickRec(); if (nk2 && nk2.pend && nk2.u === a.uid && pub.nm === nk2.v) LS.set(NICK_KEY, { v: nk2.v, u: a.uid });
-  if ($('#setup') && !$('#setup').hidden) renderProgRow();
+  if (($('#setup') && !$('#setup').hidden) || $('#pfLv')) renderProgRow();
   nickRefresh();
   if (!myNick()) nickAskSoon();
   return true;
@@ -7722,7 +7841,7 @@ function nickRefresh() {
 }
 
 /* ---------- the account chip at the top of the start screen ----------
-   Signed in: the nickname with a Google mark (tap: the account section). A guest: "Guest · Sign in" (tap: the Google window at once).
+   Signed in: the nickname with a Google mark (tap: the Profile). A guest: "Guest · Sign in" (tap: the Google window at once).
    Only in the hosted build with Firebase set up. */
 var G_MARK = '<svg class="gmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 function acctChip() {
@@ -7741,8 +7860,8 @@ function acctChip() {
 }
 document.getElementById('acctChip').addEventListener('click', () => {
   const b = $('#acctChip'), acc = netBackend ? netBackend.account() : null;
-  if (acc && acc.google) { if (!myNick()) { nickAsk(); return; } olOpen(); setTimeout(() => { const c = $('#olAcct'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' }); }, 60); return; }
-  if (!acc && LS.get(OL_ACCT, false)) { olOpen(); return; }               // (signed in, still connecting)
+  if (acc && acc.google) { if (!myNick()) { nickAsk(); return; } openProfile(); return; }
+  if (!acc && LS.get(OL_ACCT, false)) { openProfile(); return; }               // (signed in, still connecting)
   if (!netBackend) {                                                     // not connected yet: connect, then the next tap opens Google
     b.disabled = true; b.querySelector('b') && (b.querySelector('b').textContent = 'Connecting…');
     netInit().then(() => { acctChip(); toast('Connected. Tap Sign in again.'); }, e => { acctChip(); toast(netError(e)); });
@@ -7811,7 +7930,7 @@ function testerRefresh() {
   progApplyPicks();
   if (typeof olStyleSync === 'function') olStyleSync();
   renderLooks();
-  if ($('#setup') && !$('#setup').hidden) renderProgRow();
+  if (($('#setup') && !$('#setup').hidden) || $('#pfLv')) renderProgRow();
   if (G) renderAll();
   testerTag();
 }
@@ -7823,7 +7942,7 @@ function testerTag() {
 }
 function testerSetXp(xp) {
   PROG.xp = Math.max(0, Math.round(xp)); progSave();
-  if ($('#setup') && !$('#setup').hidden) renderProgRow();
+  if (($('#setup') && !$('#setup').hidden) || $('#pfLv')) renderProgRow();
   if (G) renderAll();
 }
 // The panel: on/off, level and XP, and the level-up card and each win moment on purpose.
