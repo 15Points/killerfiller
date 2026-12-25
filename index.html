@@ -2922,7 +2922,7 @@ const LOOKS = {
   },
   pop: {
     name: 'Pop', text: 'Flat, bright, seamless', fill: 'flat', radius: 0, gapSq: 1, gapHex: 1, inset: 0.3,
-    world: 'pop', lit: true, shadow: { a: 0.34, blur: 0.85, dy: 0.6 }, pulse: true, noBorders: true, anim: { group: true, up: 190, hold: 65, down: 100, scale: 1.3, still: true },
+    world: 'pop', lit: true, shadow: { a: 0.34, blur: 0.85, dy: 0.6 }, pulse: true, noBorders: true, anim: { group: true, up: 285, hold: 100, down: 150, scale: 1.3, still: true },
     pal: ['#F62D4A', '#96CE45', '#FFDA19', '#2D9DF3', '#5D4198', '#393939', '#FF5FA3'],
     names: ['Red', 'Green', 'Yellow', 'Blue', 'Purple', 'Charcoal', 'Pink'],
     th: [
@@ -2932,7 +2932,7 @@ const LOOKS = {
   },
   popglass: {
     name: 'Pop Glass', text: 'Tinted glass, a bit 3D', fill: 'slab', radius: 0, gapSq: 1, gapHex: 1, inset: 0.4,
-    world: 'pop', lit: true, shadow: { a: 0.34, blur: 0.85, dy: 0.6 }, pulse: true, noBorders: true, anim: { group: true, up: 190, hold: 65, down: 100, scale: 1.3, still: true },
+    world: 'pop', lit: true, shadow: { a: 0.34, blur: 0.85, dy: 0.6 }, pulse: true, noBorders: true, anim: { group: true, up: 285, hold: 100, down: 150, scale: 1.3, still: true },
     pal: ['#F62D4A', '#96CE45', '#FFDA19', '#2D9DF3', '#5D4198', '#393939', '#FF5FA3'],
     names: ['Red', 'Green', 'Yellow', 'Blue', 'Purple', 'Charcoal', 'Pink'],
     th: [
@@ -6615,7 +6615,7 @@ function snapView() { const s = G.s; return { col: s.col.slice(), own: s.own.sli
 function startAnim(snap, trace) {
   const s = G.s, now = performance.now(), delay = new Map();
   for (let k = 0; k < trace.length; k += 2) delay.set(trace[k], trace[k + 1]);
-  const A = LOOKS[LOOK].anim || {}, step = A.stagger == null ? 45 : A.stagger, dur = A.group ? A.up : (A.dur || 280);   // each look has its own pace
+  const A = LOOKS[LOOK].anim || {}, step = A.stagger == null ? 70 : A.stagger, dur = A.group ? A.up : (A.dur || 420);   // each look has its own pace
   let maxLayer = 0; const changed = [];
   for (let i = 0; i < s.N; i++) {
     if (snap.col[i] === s.col[i] && snap.own[i] === s.own[i] && snap.kind[i] === s.kind[i]) continue;
@@ -6638,7 +6638,7 @@ function startAnim(snap, trace) {
       G.pops.push({ t0: now, tiles });
     }
   }
-  G.animMs = REDUCED ? 0 : A.group ? A.up + A.hold + A.down + 30 : maxLayer * step + (A.dur ? A.dur + 40 : 320);
+  G.animMs = REDUCED ? 0 : A.group ? A.up + A.hold + A.down + 30 : maxLayer * step + (A.dur ? A.dur + 40 : 460);
   spawnClaimFx(changed, snap, delay, step, now);   // the player's claim effect, if they picked one (u47_progress.js)
   legendClaim(changed, snap, delay, now);           // legendary territory flows in (u48_legendary.js)
   if (!REDUCED && changed.length) {   // the borders of the territories that changed fade out while the claim plays, then back in (draw)
@@ -7027,7 +7027,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = 'e7565ac83c07'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = 'f00cfcd7dab4'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
