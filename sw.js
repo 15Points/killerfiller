@@ -6,7 +6,7 @@
    - Fonts (fonts.googleapis.com, fonts.gstatic.com): the cached copy at once, refreshed in the background.
    - Icons and the manifest: from the cache.
    - Everything else (Firebase, sign-in, the database) goes straight to the network: online play needs a connection. */
-const BUILD = '699f86b452f5';
+const BUILD = 'e7565ac83c07';
 const CACHE = 'killerfiller-' + BUILD, FONTS = 'killerfiller-fonts';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {

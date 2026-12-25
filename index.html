@@ -645,6 +645,64 @@ details.more p { margin: 0; }
 .subhd small { color: var(--ink-3); font-size: 12.5px; }
 #pfRec, #pfOnline { display: flex; flex-direction: column; gap: 10px; }
 #pfFr .frseg { margin-bottom: 0; }
+/* teams, 2 vs 2: the chips stand in two columns (team 1 left, team 2 right), the team totals and the link bonus under them */
+.chips.teamed { grid-template-columns: 1fr 1fr; }
+.tmtag { font: 700 10.5px/1 var(--text); letter-spacing: .02em; padding: 3px 7px; border-radius: 99px; border: 1.5px solid var(--ink-2); color: var(--ink-2); white-space: nowrap; }
+.tmtag.t1 { background: var(--ink-2); color: var(--on-ink); border-color: var(--ink-2); }
+.slot .who .tmtag, .seat .tmtag { margin-left: 2px; }
+.teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.teams .th { display: flex; align-items: center; gap: 5px; min-width: 0; background: var(--surface-2); border-radius: 99px; padding: 4px 9px; }
+.teams .th.t1 { flex-direction: row-reverse; grid-column: 3; }
+.teams .th b { font: 600 12px/1.1 var(--text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.teams .th .sc { font: 700 17px/1 var(--display); font-variant-numeric: tabular-nums; margin-left: auto; }
+.teams .th.t1 .sc { margin-left: 0; margin-right: auto; }
+.teams .th .dots { display: inline-flex; gap: 2px; flex: none; }
+.chip .sw2.hid, .teams .sw2.hid { background: currentColor; opacity: .25; }
+.teams .sw2 { width: 10px; height: 11px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: inline-block; }
+body[data-tile="sq"] .teams .sw2 { clip-path: none; border-radius: 3px; width: 10px; height: 10px; }
+.teams .lk { font: 700 11px/1 var(--text); color: var(--ink-2); white-space: nowrap; }
+.teams .lk.open { grid-column: 2; padding: 4px 8px; border-radius: 99px; border: 1.5px dashed var(--line); color: var(--ink-3); }
+.teams .th.won { box-shadow: 0 0 0 1.5px var(--ink-2) inset; }
+.teams .th .lk { flex: none; background: var(--ink); color: var(--on-ink); padding: 3px 6px; border-radius: 99px; }
+.final .ftm { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.final .ftm:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.final .ftm b:first-child { font: 600 14.5px var(--display); }
+.final .ftm small { color: var(--ink-3); font-size: 12.5px; }
+.final .ftm .sc { margin-left: auto; font-size: 18px; }
+/* boss fights (u97_boss.js) */
+.bossrow { display: flex; align-items: center; gap: 12px; width: 100%; margin: 8px 0 4px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.bossrow .lab { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bossrow b { font: 600 13.5px/1.15 var(--display); }
+.bossrow small { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bossrow .chev { color: var(--ink-3); font-size: 20px; }
+.bsigns { display: flex; }
+.bsigns .bs { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; margin-left: -6px; border: 2px solid var(--surface); box-shadow: 0 2px 6px -2px rgba(0,0,0,.35); }
+.bsigns .bs:first-child { margin-left: 0; }
+.bsign { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bs.bs-poseidon, .boss.bs-poseidon .bsg { background: linear-gradient(160deg, #5fc3ff, #1667c9); }
+.bs.bs-hephaestus, .boss.bs-hephaestus .bsg { background: linear-gradient(160deg, #ffb057, #c8400c); }
+.bs.bs-boreas, .boss.bs-boreas .bsg { background: linear-gradient(160deg, #c8f1ff, #4aa3d8); }
+.bsigns .bs:not(.won) { filter: saturate(.55); opacity: .8; }
+.bosses { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 14px; }
+.boss { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: var(--surface); }
+.boss.locked { opacity: .6; }
+.boss .bh { display: flex; align-items: center; gap: 12px; }
+.boss .bsg { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 4px 12px -4px rgba(0,0,0,.4); }
+.boss.locked .bsg { filter: grayscale(1); }
+.boss .lab { display: flex; flex-direction: column; gap: 2px; }
+.boss .lab b { font: 700 16px/1.1 var(--display); }
+.boss .lab small { color: var(--ink-3); font-size: 12.5px; }
+.boss .stars { color: #e7a323; letter-spacing: 1px; }
+.boss p { margin: 8px 0 0; font-size: 13px; line-height: 1.35; }
+.boss .bb { color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+.boss .bf { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.boss .bf small { color: var(--ink-3); font-size: 12.5px; }
+.boss.won .bf small { color: var(--ok, #2f9e5b); font-weight: 600; }
+.bossres { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-size: 13.5px; }
+.bossres .bsign { stroke: currentColor; flex: none; }
+.chip .inv .bossn { display: inline-flex; align-items: center; gap: 3px; }
+.chip .inv .bossn .bsign { stroke: currentColor; }
+.chip .inv .bossn.next { color: var(--warn); font-weight: 700; }
 </style>
 <style>
 /* ===== Deep: the screens around the board look as if they sit under water (to go with the water logo) =====
@@ -808,6 +866,8 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
       <button class="tile" id="tRank" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><b>Friends ranking</b><small id="tRankT"></small></button>
     </div>
 
+    <button class="bossrow" id="btnBoss" type="button"><span class="bsigns" id="bossSigns" aria-hidden="true"></span><span class="lab"><b>Boss fights</b><small id="bossNote"></small></span><span class="chev" aria-hidden="true">›</span></button>
+
     <div class="sec mesec">
       <div class="card mecard"><button class="lvrow" id="lvRow" type="button"></button>
         <div class="lookrow"><canvas id="lookPv" aria-hidden="true"></canvas><span class="lab"><span id="lookName"></span><small id="lookText"></small></span><button class="btn" id="btnLooks" type="button" aria-haspopup="dialog">Change</button></div>
@@ -834,6 +894,7 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
       <div class="card">
         <div class="row"><span class="lab">Number of players</span><div class="seg" id="segPlayers" role="radiogroup" aria-label="Number of players"></div></div>
         <div class="slots" id="slots"></div>
+        <div class="tog" id="teamRow"></div>
       </div>
     </div>
 
@@ -892,7 +953,7 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
 
     <div class="sec" id="gsOnline" hidden></div>
   </div>
-  <div class="startbar"><div><button class="btn ink big" id="btnStart" type="button">Start game</button><button class="btn ink big" id="olCreate" type="button" hidden>Create room</button></div></div>
+  <div class="startbar"><div><button class="btn ink big" id="btnStart" type="button">Start game</button><button class="btn ink big" id="olCreate" type="button" hidden>Create room</button><button class="btn ink big" id="olSave" type="button" hidden>Save for this room</button></div></div>
 </div>
 
 <div id="online" hidden>
@@ -914,7 +975,7 @@ body[data-look="pop"] #game #boardwrap, body[data-look="popglass"] #game #boardw
     <button class="ib" id="btnCode" type="button" aria-label="Share game code" title="Share game code"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6"/></svg></button>
     <button class="ib" id="btnHelp" type="button" aria-label="How to play" title="How to play"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></button>
   </div>
-  <div id="scorebox"><div class="series" id="series" hidden></div><div class="chips" id="chips"></div><div class="modes" id="modes" hidden></div><div class="share" id="share" aria-hidden="true"></div></div>
+  <div id="scorebox"><div class="series" id="series" hidden></div><div class="chips" id="chips"></div><div class="teams" id="teams" hidden></div><div class="modes" id="modes" hidden></div><div class="share" id="share" aria-hidden="true"></div></div>
   <div id="boardwrap">
     <canvas id="cv" aria-label="Game board"></canvas>
     <div class="starter" id="starter" hidden><span class="dot"></span><b id="starterT"></b></div>
@@ -1288,6 +1349,7 @@ function generateOnce(cfg, salt) {
     stuckEnds: !!cfg.stuck, sealTotal: 0, sealCnt: null, skips: null
   };
   initCharges(state, cfg);              // limited colour uses (optional); never touches the board itself
+  initTeams(state, cfg);                // 2 vs 2 teams (optional); never touches the board itself
   return { board, state, starts };
 }
 
@@ -1310,12 +1372,59 @@ function boardOk(g, cfg) {
   }
   return true;
 }
-function generate(cfg) {
+// A seat is stuck at the start when every free tile around its start has a colour another player holds: none of its
+// colours can claim anything, so its first move is wasted (seen with 3 and 4 players on corner starts).
+function startHeld(g) {
+  let held = 0;
+  for (let p = 0; p < g.state.P; p++) held |= 1 << g.state.col[g.starts[p]];
+  return held;
+}
+function seatStuck(g, p, held) {
+  const s = g.state;
+  for (const j of g.board.nbr[g.starts[p]]) {
+    if (s.kind[j] === 2) return false;
+    if (s.kind[j] === 0 && !(held >> s.col[j] & 1)) return false;
+  }
+  return true;
+}
+// Gives each stuck seat one useful colour: one tile around its start takes a colour no player holds, differs from the
+// other tiles around any start it touches, and (unless touching is allowed) from its neighbours. Boards without a stuck
+// seat are left exactly as they were. Returns false if no tile can take such a colour (the caller then tries another salt).
+function fixStuckStarts(g, cfg) {
+  const s = g.state, nbr = g.board.nbr, K = s.K, held = startHeld(g);
+  const isStart = new Set(g.starts);
+  const rng = mulberry32(hashStr(configKey(cfg) + '|starts'));
+  for (let p = 0; p < s.P; p++) {
+    if (!seatStuck(g, p, held)) continue;
+    const ring = nbr[g.starts[p]].filter(j => s.kind[j] === 0 && !isStart.has(j));
+    const opts = [];
+    for (const j of ring) {
+      const avoid = new Set();
+      for (const y of nbr[j]) {
+        if (!cfg.touch && s.kind[y] === 0) avoid.add(s.col[y]);
+        if (isStart.has(y)) for (const z of nbr[y]) if (z !== j && s.kind[z] === 0) avoid.add(s.col[z]);
+      }
+      for (let c = 0; c < K; c++) if (!(held >> c & 1) && !avoid.has(c)) opts.push([j, c]);
+    }
+    if (!opts.length) return false;
+    const [j, c] = opts[Math.floor(rng() * opts.length)];
+    s.col[j] = c;
+  }
+  return true;
+}
+// rv: the rules version of an online game (see OL_V in u9_online.js). Games from before version RV_STARTS (6) get their board
+// exactly as it was built then, without the stuck-start fix; every other game (and every offline game) gets the fix.
+const RV_STARTS = 6;
+function generate(cfg, rv) {
+  const fix = !(rv > 0 && rv < RV_STARTS);
   let g;
   for (let attempt = 0; attempt < 60; attempt++) {
     g = generateOnce(cfg, attempt);
-    if (boardOk(g, cfg)) break;
+    if (!boardOk(g, cfg)) continue;
+    if (fix && !fixStuckStarts(g, cfg)) continue;
+    break;
   }
+  applyTwists(g, cfg);                  // king of the hill, living boards (e35_twists.js): on top of the finished board
   return g;
 }
 /* ===== KillerFiller engine, part 3: rules ===== */
@@ -1421,6 +1530,47 @@ function someoneCanPlay(s) {
   for (let p = 0; p < s.P; p++) if (!outOfColours(s, p) && touchesFree(s, p)) return true;
   return false;
 }
+/* Teams, 2 vs 2 (cfg.team, four players only, Dec 2026). Seats 1 and 3 (p = 0, 2) play together against seats 2 and 4
+   (p = 1, 3), so the turns alternate between the teams and partners start in neighbouring corners. Every player keeps their own
+   territory, colour, moves and power-ups; partners add their scores together, and the team that has the most points wins (both
+   partners are winners). Partners link up when their territories touch (along the board's own neighbours, so not across a barrier);
+   s.link holds the teams that have (bit t). The first team to link up earns the link bonus, s.linkPts, a tenth of the board's points
+   (at least 3); s.lb holds the team that got it (both, in the rare case one action links both teams at once). Left alone, both teams
+   nearly always link up in the end, so a bonus for both would cancel out: it is a race, and cutting the other pair apart pays.
+   In the fewest-tiles mode the bonus is taken off the team's score instead, so linking up always helps.
+   A pocket of free tiles that only one team touches is reserved for that team (it pays out to one partner, the team total is what
+   counts). A Lock only locks the other team, and a Swap only works with an opponent. Games without teams are unchanged. */
+const LINK_SHARE = 0.1;
+function initTeams(s, cfg) {
+  s.team = !!(cfg && cfg.team) && s.P === 4;
+  s.link = 0; s.lb = 0;
+  s.linkPts = s.team ? Math.max(3, Math.round(s.total * LINK_SHARE)) : 0;
+}
+// Are p and q on the same side (the same player, or partners in a team game)?
+function sameSide(s, p, q) { return p === q || (!!s.team && ((p ^ q) & 1) === 0); }
+// Do the territories of team t's two players touch?
+function partnersTouch(s, t) {
+  const own = s.own, nbr = s.nbr, a = t, b = t + 2;
+  for (let i = 0; i < s.N; i++) if (own[i] === a) {
+    const nb = nbr[i];
+    for (let k = 0; k < nb.length; k++) if (own[nb[k]] === b) return true;
+  }
+  return false;
+}
+function checkLinks(s) {
+  if (!s.team || s.link === 3) return;
+  const was = s.link;
+  for (let t = 0; t < 2; t++) if (!(s.link >> t & 1) && partnersTouch(s, t)) s.link |= 1 << t;
+  if (!was && s.link) s.lb = s.link;       // the first link up wins the bonus
+}
+function linkBonus(s, t) { return s.team && (s.lb >> t & 1) ? s.linkPts : 0; }
+// Team t's score: both partners' points plus the link bonus (minus it when fewest tiles wins).
+function teamScore(s, t) { const b = linkBonus(s, t); return s.score[t] + s.score[t + 2] + (s.misere ? -b : b); }
+// The score that decides p's result: their own, or their team's.
+function sideScore(s, p) { return s.team ? teamScore(s, p & 1) : s.score[p]; }
+// p won outright (alone, or with their partner in a team game), and whether the game was drawn.
+function soleWin(s, p) { const w = s.winners || []; return w.includes(p) && w.length === (s.team ? 2 : 1); }
+function isDraw(s) { const w = s.winners || []; return w.length > (s.team ? 2 : 1); }
 function cloneState(s) {
   return {
     N: s.N, K: s.K, P: s.P, nbr: s.nbr, bombNbr: s.bombNbr,
@@ -1431,7 +1581,9 @@ function cloneState(s) {
     moves: s.moves, lastCount: s.lastCount,
     limit: s.limit, left: s.left.slice(), free: s.free, misere: s.misere,
     stuckEnds: s.stuckEnds, sealTotal: 0, sealCnt: null, skips: null, rv: s.rv, lastT: s.lastT | 0, endWhy: s.endWhy || '',
-    cu: s.cu ? s.cu.slice() : null, cuMode: s.cuMode, draftOrder: s.draftOrder, draftIx: s.draftIx, draftPool: s.draftPool ? s.draftPool.slice() : null, gameStarter: s.gameStarter, cuN: s.cuN, drought: s.drought, hv: s.hv ? s.hv.slice() : null, dry: s.dry
+    cu: s.cu ? s.cu.slice() : null, cuMode: s.cuMode, draftOrder: s.draftOrder, draftIx: s.draftIx, draftPool: s.draftPool ? s.draftPool.slice() : null, gameStarter: s.gameStarter, cuN: s.cuN, drought: s.drought, hv: s.hv ? s.hv.slice() : null, dry: s.dry,
+    team: s.team, link: s.link, lb: s.lb, linkPts: s.linkPts,
+    gold: s.gold || null, liv: s.liv || null, livHit: null
   };
 }
 
@@ -1530,7 +1682,7 @@ function eachPocket(s, fn) {
       const nb = nbr[SEAL_Q[h]];
       for (let b = 0; b < nb.length; b++) {
         const j = nb[b], o = own[j];
-        if (o >= 0) { if (who < 0) who = o; else if (who !== o) multi = true; }
+        if (o >= 0) { if (who < 0) who = o; else if (who !== o && !sameSide(s, who, o)) multi = true; }
         else if (kind[j] !== 1 && SEAL_SEEN[j] !== st) { SEAL_SEEN[j] = st; SEAL_Q[n++] = j; }
       }
     }
@@ -1611,7 +1763,7 @@ function hasContested(s) {
       const nb = nbr[SEAL_Q[h]];
       for (let b = 0; b < nb.length; b++) {
         const j = nb[b], o = own[j];
-        if (o >= 0) { if (who < 0) who = o; else if (who !== o) return true; }
+        if (o >= 0) { if (who < 0) who = o; else if (who !== o && !sameSide(s, who, o)) return true; }
         else if (kind[j] !== 1 && SEAL_SEEN[j] !== st) { SEAL_SEEN[j] = st; SEAL_Q[n++] = j; }
       }
     }
@@ -1663,7 +1815,10 @@ function deadEnd(s) {
     }
   }
   let mask = 0;
-  for (let p = 0; p < s.P; p++) if ((active >> p & 1) && (s.inv[p * 4] > 0 || s.inv[p * 4 + 2] > 0)) mask |= 1 << p;
+  // With a move limit only a player who still has a move left gets a last turn (rules version 6; before, a player with no
+  // moves left could get one, and so a 13th move with a limit of 12).
+  const spentOk = s.limit && !(s.rv < 6);
+  for (let p = 0; p < s.P; p++) if ((active >> p & 1) && (s.inv[p * 4] > 0 || s.inv[p * 4 + 2] > 0) && !(spentOk && s.left[p] <= 0)) mask |= 1 << p;
   return mask;
 }
 // Called from checkEnd. Ends the game (s.endWhy = 'dead') or grants the last turns; forgets them when the position opens up again.
@@ -1682,9 +1837,21 @@ function movesSpent(s) {
   return true;
 }
 
+// A team game is decided early when one team leads by more than the other team could still gain: every free point plus the
+// link bonus while nobody has won it yet (the same idea as owning more than half in a game without teams).
+function teamOutOfReach(s) {
+  const left = s.total - s.score[0] - s.score[1] - s.score[2] - s.score[3];
+  for (let t = 0; t < 2; t++) {
+    const o = t ^ 1, lead = teamScore(s, t) - teamScore(s, o);
+    if (lead > left + (s.lb ? 0 : s.linkPts)) return true;
+  }
+  return false;
+}
 function checkEnd(s, full, trace) {
   // More than half the board cannot be caught up with, except when fewest tiles wins.
-  if (!s.misere) for (let p = 0; p < s.P; p++) if (s.score[p] * 2 > s.total) s.over = true;
+  checkLinks(s);
+  if (s.team) { if (!s.misere && teamOutOfReach(s)) s.over = true; }
+  else if (!s.misere) for (let p = 0; p < s.P; p++) if (s.score[p] * 2 > s.total) s.over = true;
   if (!s.over && s.unowned <= 0) s.over = true;
   if (!s.over && s.stall >= 6 * s.P) s.over = true;
   if (!s.over && movesSpent(s)) s.over = true;
@@ -1697,7 +1864,10 @@ function checkEnd(s, full, trace) {
     s.lastT = 0;
     settlePockets(s, trace);              // reserved pockets pay out now (not in games with a move limit)
     s.winners = [];
-    if (s.misere) {
+    if (s.team) {
+      const a = teamScore(s, 0), b = teamScore(s, 1), w = a === b ? -1 : (s.misere ? a < b : a > b) ? 0 : 1;
+      for (let p = 0; p < s.P; p++) if (w < 0 || (p & 1) === w) s.winners.push(p);
+    } else if (s.misere) {
       let best = 1e9;
       for (let p = 0; p < s.P; p++) if (s.score[p] < best) best = s.score[p];
       for (let p = 0; p < s.P; p++) if (s.score[p] === best) s.winners.push(p);
@@ -1720,6 +1890,7 @@ function playColor(s, c, trace) {
   s.locked[p] = 0; s.used = false; s.moves++;
   if (s.limit && !bonus) s.left[p]--;
   if (s.lastCount === 0) s.stall++; else s.stall = 0;
+  if (s.liv) livingTurn(s);                  // a living board: the tide rises or the lava spreads (e35_twists.js)
   if (s.lastT) s.lastT &= ~(1 << p);         // a last turn (see deadEnd) is used up by the colour move that ends it
   const again = s.extra && (s.stuckEnds || touchesFree(s, p)) && !outOfColours(s, p);   // a Double is waiting: the same player moves once more
   s.extra = false; s.free = again;
@@ -1734,8 +1905,11 @@ function advanceTurn(s) {
   s.turn = (s.turn + 1) % s.P;
   if (s.stuckEnds) return;
   let skips = null, guard = 0;
-  while (guard++ < s.P && (!touchesFree(s, s.turn) || outOfColours(s, s.turn) || (s.lastT && !(s.lastT >> s.turn & 1)))) {
-    if (touchesFree(s, s.turn) && !outOfColours(s, s.turn)) { s.turn = (s.turn + 1) % s.P; continue; }   // waits while others take a last turn
+  // With a move limit a player who has used all their moves is passed over (rules version 6). Players can get out of step
+  // when some are passed over while others take a last turn (see deadEnd); before, such a player could then move once more.
+  const spent = p => s.limit && !(s.rv < 6) && s.left[p] <= 0;
+  while (guard++ < s.P && (!touchesFree(s, s.turn) || outOfColours(s, s.turn) || (s.lastT && !(s.lastT >> s.turn & 1)) || spent(s.turn))) {
+    if (spent(s.turn) || (touchesFree(s, s.turn) && !outOfColours(s, s.turn))) { s.turn = (s.turn + 1) % s.P; continue; }   // done, or waits while others take a last turn
     (skips || (skips = [])).push(s.turn);
     if (s.limit) s.left[s.turn] = Math.max(0, s.left[s.turn] - 1);
     s.locked[s.turn] = 0;
@@ -1763,7 +1937,7 @@ function useBomb(s, p, t, trace) {
   s.inv[p * 4]--; s.used = true; checkEnd(s, false, trace);
 }
 function useLock(s, p, c) {
-  for (let q = 0; q < s.P; q++) if (q !== p) s.locked[q] = 1 << c;
+  for (let q = 0; q < s.P; q++) if (!sameSide(s, p, q)) s.locked[q] = 1 << c;
   s.inv[p * 4 + 1]--; s.used = true;
 }
 function useSwap(s, p, q, trace) {
@@ -1785,6 +1959,145 @@ function applyPower(s, a, trace) {
   else if (a.type === 'lock') useLock(s, p, a.color);
   else if (a.type === 'swap') useSwap(s, p, a.opp, trace);
   else if (a.type === 'double') useDouble(s, p);
+}
+/* ===== KillerFiller engine, part 3b: king of the hill and living boards (Dec 2026) =====
+   Both are put on a board after it has been generated (generate() calls applyTwists last), so the generator and every board
+   it makes stay exactly as they are: the same code without these options gives the same board, tile for tile.
+
+   King of the hill (cfg.gold): the tiles nearest the middle of the board are golden and worth GOLD_PTS points instead of 1
+   (a gem there is golden too). About 5% of the tiles (at least 4, at most about 11), never a wall, never a start tile. Whole
+   rings of equal distance are taken, and on a fair (mirrored) board the mirror image of each one too, so it stays fair. s.gold marks them (it never changes during a game).
+
+   Living boards (cfg.liv), one of:
+   'tide': every TIDE_ROUNDS rounds (a round = one move per player) the sea rises by one ring: every free tile in the outer
+           rings turns to water. Claimed tiles are high ground and stay. It rises at most half way to the middle. Not on wraparound boards (they have no edge).
+   'lava': two vents (the free tiles farthest from every start, mirrored on a fair board) are lava from the start. Every
+           LAVA_ROUNDS rounds the lava spreads one step into every free tile next to it. Claimed tiles stop it.
+   Water and lava are walls as far as the rules go (s.kind 1): nobody can claim them and the points on them are gone
+   (s.total shrinks, so "more than half" gets easier). A Bomb clears them like any wall. s.liv holds what never changes
+   (mode, how often, the tide's ring of every tile, which tiles were walls to begin with); the rest is in the state that
+   is there anyway (kind, s.moves), so a game replays exactly. s.livHit lists the tiles the last move's rise or spread took. */
+const GOLD_PTS = 5, TIDE_ROUNDS = 4, LAVA_ROUNDS = 3;
+
+function applyTwists(g, cfg) {
+  const s = g.state, b = g.board;
+  s.gold = null; s.liv = null; s.livHit = null;
+  const fair = s.P === 2 && !!cfg.fair;
+  if (cfg.gold) placeGold(s, b, g.starts, fair);
+  const m = cfg.liv === 'tide' && !b.wrap ? 't' : cfg.liv === 'lava' ? 'l' : '';
+  if (m) setupLiving(s, b, g.starts, m, fair);
+}
+
+function placeGold(s, b, starts, fair) {
+  const N = s.N;
+  let cx = 0, cy = 0;
+  for (let i = 0; i < N; i++) { cx += b.ux[i]; cy += b.uy[i]; }
+  cx /= N; cy /= N;
+  const d = i => Math.round(((b.ux[i] - cx) ** 2 + (b.uy[i] - cy) ** 2) * 1000);   // rounded so mirrored tiles tie exactly
+  const want = Math.max(4, Math.min(9, Math.round(N * 0.05)));
+  const cand = [];
+  for (let i = 0; i < N; i++) if (s.kind[i] !== 1 && !starts.includes(i)) cand.push(i);
+  cand.sort((a, c) => d(a) - d(c) || a - c);
+  const gold = new Uint8Array(N);
+  let n = 0;
+  for (let k = 0; k < cand.length && n < want;) {   // whole rings: every tile at the same distance, or none of them
+    let e = k; while (e < cand.length && d(cand[e]) === d(cand[k])) e++;
+    if (n >= 4 && n + (e - k) > want + 2) break;
+    for (let q = k; q < e; q++) { gold[cand[q]] = 1; n++; }
+    k = e;
+  }
+  // a fair board: the mirror image of every golden tile is golden too (on a wraparound board the mirror is a half turn
+  // around the board, not a reflection through its middle, so there the hill has a twin)
+  if (fair) for (let i = 0; i < N; i++) if (gold[i] && s.kind[b.mirror[i]] !== 1 && !starts.includes(b.mirror[i])) gold[b.mirror[i]] = 1;
+  for (let i = 0; i < N; i++) if (gold[i]) {
+    const extra = GOLD_PTS - s.val[i];
+    s.val[i] = GOLD_PTS; s.total += extra;
+    if (s.own[i] >= 0) s.score[s.own[i]] += extra;
+  }
+  s.gold = gold;
+}
+
+// breadth-first distance over what the eye sees (barriers ignored), from the given tiles
+function bfsFrom(b, src) {
+  const N = b.N, nb = b.nbrAll || b.nbr, d = new Int16Array(N).fill(-1), q = [];
+  for (const i of src) if (d[i] < 0) { d[i] = 0; q.push(i); }
+  for (let h = 0; h < q.length; h++) for (const j of nb[q[h]]) if (d[j] < 0) { d[j] = d[q[h]] + 1; q.push(j); }
+  return d;
+}
+
+function setupLiving(s, b, starts, m, fair) {
+  const N = s.N, base = Uint8Array.from(s.kind, k => k === 1 ? 1 : 0);
+  const L = { m, every: (m === 't' ? TIDE_ROUNDS : LAVA_ROUNDS) * s.P, base, ring: null, max: 0, vents: [] };
+  if (m === 't') {
+    const nb = b.nbrAll || b.nbr, edge = [];
+    for (let i = 0; i < N; i++) if (nb[i].length < b.deg) edge.push(i);
+    L.ring = bfsFrom(b, edge);
+    // the sea rises at most half way to the middle (tuned with simulated games: about a third of the board goes under)
+    let top = 0; for (let i = 0; i < N; i++) if (L.ring[i] > top) top = L.ring[i];
+    L.max = Math.max(1, Math.ceil(top / 2));
+  } else {
+    const fromStarts = bfsFrom(b, starts), sym = fair;
+    const ok = i => s.kind[i] === 0 && s.own[i] < 0 && !(s.gold && s.gold[i]);
+    let best = -1;
+    for (let i = 0; i < N; i++) if (ok(i) && (best < 0 || fromStarts[i] > fromStarts[best])) best = i;
+    if (best >= 0) {
+      L.vents.push(best);
+      let two = sym ? b.mirror[best] : -1;
+      if (!(two >= 0 && two !== best && ok(two))) {   // the second vent: far from the starts and from the first vent
+        const fromV = bfsFrom(b, [best]); two = -1;
+        for (let i = 0; i < N; i++) if (ok(i) && i !== best) {
+          const v = Math.min(fromStarts[i], fromV[i]);
+          if (two < 0 || v > Math.min(fromStarts[two], fromV[two])) two = i;
+        }
+      }
+      if (two >= 0) L.vents.push(two);
+    }
+    for (const i of L.vents) sinkTile(s, i);
+  }
+  s.liv = L;
+}
+
+// a free tile goes under (water or lava): it can never be claimed, its points and its item are gone
+function sinkTile(s, i) {
+  s.total -= s.val[i]; s.unowned--;
+  s.kind[i] = 1; s.item[i] = 0;
+}
+function isLava(s, i) { return !!s.liv && s.liv.m === 'l' && s.kind[i] === 1 && !s.liv.base[i]; }
+function isWater(s, i) { return !!s.liv && s.liv.m === 't' && s.kind[i] === 1 && !s.liv.base[i]; }
+
+// How many rises or spreads have happened, and how many moves until the next one (0: none to come).
+function livStep(s) { return s.liv ? Math.floor(s.moves / s.liv.every) : 0; }
+function livIn(s) {
+  if (!s.liv || s.over) return 0;
+  if (s.liv.m === 't' && livStep(s) >= s.liv.max) return 0;
+  return s.liv.every - s.moves % s.liv.every;
+}
+// The tiles the next rise or spread would take (as things stand now), into out (a list); returns out.
+function livNext(s, out) { return livTake(s, livStep(s) + 1, out || []); }
+// The tiles rise number k (tide) or any spread (lava) takes from the board as it is.
+function livTake(s, k, out) {
+  const L = s.liv;
+  if (!L) return out;
+  if (L.m === 't') {
+    if (k > L.max) return out;
+    for (let i = 0; i < s.N; i++) if (s.own[i] === -1 && s.kind[i] !== 1 && L.ring[i] < k) out.push(i);
+  } else {
+    for (let i = 0; i < s.N; i++) {
+      if (s.own[i] !== -1 || s.kind[i] === 1) continue;
+      const nb = s.nbr[i];
+      for (let q = 0; q < nb.length; q++) { const j = nb[q]; if (s.kind[j] === 1 && !L.base[j]) { out.push(i); break; } }
+    }
+  }
+  return out;
+}
+// Called by playColor after every colour move (s.moves already counts it).
+function livingTurn(s) {
+  s.livHit = null;
+  const L = s.liv;
+  if (!L || s.moves % L.every !== 0) return;
+  const hit = livTake(s, livStep(s), []);
+  for (const i of hit) sinkTile(s, i);
+  if (hit.length) s.livHit = hit;
 }
 /* ===== KillerFiller engine, part 4: computer players ===== */
 const AI = {
@@ -1856,7 +2169,21 @@ function horizon(s) {
   return Math.min(1, m / 5);
 }
 
+// The evaluation for a team game: the same terms as below, for the two partners together against the other two. The link bonus
+// counts through teamScore once it is won; a term that pulled partners toward each other before that (by their distance over free
+// tiles) made no measurable difference in Medium and Hard team matches (40 games each, Dec 2026), so the search alone finds it.
+function evalTeam(s, me) {
+  const mis = s.misere, h = horizon(s), t = me & 1, o = t ^ 1;
+  let wR = 0;
+  if (!s.stuckEnds) { scanPockets(s, null); wR = s.limit ? 0.3 * h : 0.9; }
+  const eff = x => teamScore(s, x) + wR * (POCKET_PTS[x] + POCKET_PTS[x + 2]);
+  const fr = x => frontierCount(s, x) + frontierCount(s, x + 2), iv = x => invTotal(s, x) + invTotal(s, x + 2);
+  if (mis) return (eff(o) - eff(t)) + 0.1 * h * (fr(o) - fr(t)) + 0.3 * h * (iv(t) - iv(o));
+  return (eff(t) - eff(o)) + 0.175 * h * (fr(t) - fr(o)) + 0.45 * h * (iv(t) - iv(o));
+}
+
 function evalState(s, me) {
+  if (s.team) return evalTeam(s, me);
   const P = s.P, mis = s.misere, h = horizon(s);
   // Reserved pockets are as good as owned when the game pays them out at the end; in a move-limited game they only
   // keep tiles away from the opponents and still have to be claimed with the moves that are left.
@@ -1881,6 +2208,12 @@ function evalState(s, me) {
 
 function terminalValue(s, me) {
   let diff;
+  if (s.team) {
+    const t = me & 1;
+    diff = s.misere ? teamScore(s, t ^ 1) - teamScore(s, t) : teamScore(s, t) - teamScore(s, t ^ 1);
+    const win = s.winners && s.winners.includes(me);
+    return win && s.winners.length === 2 ? 1000 + diff : win ? diff : -1000 + diff;
+  }
   if (s.misere) {
     let opp = 1e9;
     for (let q = 0; q < s.P; q++) if (q !== me && s.score[q] < opp) opp = s.score[q];
@@ -1896,14 +2229,42 @@ function terminalValue(s, me) {
   return -1000 + diff;
 }
 
+/* The search plays thousands of positions a turn. Allocating a fresh copy of the state for every one of them took most
+   of the time, so each search ply copies into a scratch state of its own instead (the search is depth-first: a ply's
+   scratch is free again once its child returns). Same positions, same moves, about a third of the work. */
+const SCRATCH = [];
+function sameShape(d, s) {
+  return d && d.N === s.N && d.P === s.P && d.K === s.K && !d.cu === !s.cu && !d.hv === !s.hv && !d.draftPool === !s.draftPool &&
+    (!s.cu || d.cu.length === s.cu.length) && (!s.hv || d.hv.length === s.hv.length) && (!s.draftPool || d.draftPool.length === s.draftPool.length);
+}
+// cloneState(s), written into d when d has room for it (returns the copy)
+function copyState(d, s) {
+  if (!sameShape(d, s)) return cloneState(s);
+  d.nbr = s.nbr; d.bombNbr = s.bombNbr;
+  d.col.set(s.col); d.own.set(s.own); d.kind.set(s.kind); d.val.set(s.val); d.item.set(s.item);
+  d.pcol.set(s.pcol); d.score.set(s.score); d.inv.set(s.inv); d.locked.set(s.locked); d.left.set(s.left);
+  d.turn = s.turn; d.extra = s.extra; d.used = s.used; d.stall = s.stall; d.over = s.over;
+  d.winners = s.winners ? s.winners.slice() : null; d.total = s.total; d.unowned = s.unowned;
+  d.moves = s.moves; d.lastCount = s.lastCount;
+  d.limit = s.limit; d.free = s.free; d.misere = s.misere;
+  d.stuckEnds = s.stuckEnds; d.sealTotal = 0; d.sealCnt = null; d.skips = null; d.rv = s.rv; d.lastT = s.lastT | 0; d.endWhy = s.endWhy || '';
+  if (s.cu) d.cu.set(s.cu); d.cuMode = s.cuMode; d.draftOrder = s.draftOrder; d.draftIx = s.draftIx;
+  if (s.draftPool) d.draftPool.set(s.draftPool); d.gameStarter = s.gameStarter; d.cuN = s.cuN; d.drought = s.drought;
+  if (s.hv) d.hv.set(s.hv); d.dry = s.dry;
+  d.team = s.team; d.link = s.link; d.lb = s.lb; d.linkPts = s.linkPts;
+  d.gold = s.gold || null; d.liv = s.liv || null; d.livHit = null;   // king of the hill, living boards (constant per game)
+  return d;
+}
+function scratch(k, s) { return (SCRATCH[k] = copyState(SCRATCH[k], s)); }
+
 function search(s, me, depth, alpha, beta, ctx) {
   if (s.over) return terminalValue(s, me);
   if (depth <= 0) return evalState(s, me);
   if ((ctx.nodes++ & 31) === 0 && performance.now() > ctx.deadline) { ctx.timeout = true; return 0; }
-  const p = s.turn, cols = orderedMoves(s, p), maxing = p === me;
+  const p = s.turn, cols = orderedMoves(s, p), maxing = sameSide(s, p, me);   // partners play for the same side
   let best = maxing ? -Infinity : Infinity;
   for (const c of cols) {
-    const t = cloneState(s); playColor(t, c);
+    const t = scratch(depth, s); playColor(t, c);
     const v = search(t, me, depth - 1, alpha, beta, ctx);
     if (ctx.timeout) return 0;
     if (maxing) { if (v > best) best = v; if (best > alpha) alpha = best; }
@@ -1924,7 +2285,7 @@ function rootSearch(s, maxDepth, ms) {
     const ctx = { nodes: 0, deadline, timeout: false };
     let bc = null, bv = -Infinity;
     for (const c of order) {
-      const t = cloneState(s); playColor(t, c);
+      const t = scratch(0, s); playColor(t, c);     // search() uses the slots 1 and up (its depth)
       const v = search(t, me, d - 1, bv, Infinity, ctx);
       if (ctx.timeout) break;
       if (v > bv) { bv = v; bc = c; }
@@ -1995,7 +2356,7 @@ function choosePower(s, level) {
     sc.slice(0, 3).forEach(x => cands.push({ type: 'bomb', target: x[1] }));
   }
   if (iv(1) > 0) for (let c = 0; c < s.K; c++) if (c !== s.pcol[p]) cands.push({ type: 'lock', color: c });
-  if (iv(2) > 0) for (let q = 0; q < s.P; q++) if (q !== p) cands.push({ type: 'swap', opp: q });
+  if (iv(2) > 0) for (let q = 0; q < s.P; q++) if (!sameSide(s, p, q)) cands.push({ type: 'swap', opp: q });
   if (iv(3) > 0) cands.push({ type: 'double' });
   let bestA = null, bestV = base + par.margin;
   for (const a of cands) {
@@ -2016,8 +2377,113 @@ function hintColor(s) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { inDraft, setDraftOrder, draftMax, draftColor, setAiCharges, CU_MODES, HARVEST_TILES, initCharges, chargeIx, chargeOk, chargesLeft, outOfColours, spendCharge, someoneCanPlay, buildBoard, generate, cloneState, flood, legal, captureMask, touchesFree, scanPockets, settlePockets, POCKET_PTS, POCKET_TILES, playColor, checkEnd, hasFrontier, hasContested, isSettled, setSettleRule, deadEnd, deadEndRule, applyPower, useBomb, bombArea, bombUseful, canUse, chooseColor, choosePower, hintColor, evalState, AI, ITEM, SIZES, SQ3, hashStr, mulberry32 };
+  module.exports = { soleWin, isDraw, initTeams, sameSide, teamScore, sideScore, checkLinks, inDraft, setDraftOrder, draftMax, draftColor, setAiCharges, CU_MODES, HARVEST_TILES, initCharges, chargeIx, chargeOk, chargesLeft, outOfColours, spendCharge, someoneCanPlay, buildBoard, generate, RV_STARTS, seatStuck, startHeld, cloneState, flood, legal, captureMask, touchesFree, scanPockets, settlePockets, POCKET_PTS, POCKET_TILES, playColor, checkEnd, hasFrontier, hasContested, isSettled, setSettleRule, deadEnd, deadEndRule, applyPower, useBomb, bombArea, bombUseful, canUse, chooseColor, choosePower, hintColor, evalState, copyState, sameShape, AI, ITEM, SIZES, SQ3, hashStr, mulberry32 };
 }
+if (typeof module !== 'undefined') Object.assign(module.exports, { applyTwists, livIn, livNext, livStep, isLava, isWater, GOLD_PTS, TIDE_ROUNDS, LAVA_ROUNDS });
+/* ===== KillerFiller engine, part 5: boss fights (Dec 2026) =====
+   Single player only. You play against a Greek god on a board of their own; the god is a computer player whose territory is drawn with
+   their legendary look, and whose power strikes on a fixed rhythm: on every `every`-th turn of theirs it is played
+   before their colour move (bossStrike). The Tidal wave and Frost breath are the normal Double and Lock power-ups.
+   The board itself comes from the normal generator with normal settings (power-up tiles off, so the god's power is the only one),
+   so nothing here touches board generation, game codes or online play. The rules are the normal rules: a boss fight is a normal
+   2 player game plus these power-ups, which the interface plays at the start of the god's turn (bossStrike). */
+const BOSSES = {
+  poseidon: {
+    god: 'Poseidon', stars: 1, short: 'wave', look: 'flow', level: 'M', power: 'double', every: 5, first: 'you',
+    title: 'Lord of the Sea', powerName: 'Tidal wave', powerText: 'Every 5th turn a tidal wave carries him on: he moves twice.',
+    boardText: 'Hexagon sea with pearls (gems) and prisms',
+    cfg: { tile: 'hex', shape: 'hex', size: 'm', K: 6, walls: false, gems: true, wild: true, barriers: false }
+  },
+  hephaestus: {
+    god: 'Hephaestus', stars: 2, short: 'hammer', look: 'magma', level: 'M', power: 'hammer', every: 6, first: 'you',
+    title: 'Smith of the Gods', powerName: 'Hammer blow', powerText: 'Every 6th turn his hammer smashes the walls next to his forge into tiles of his colour.',
+    boardText: 'Square forge full of walls',
+    cfg: { tile: 'sq', shape: 'rect', size: 'm', K: 6, walls: true, gems: true, wild: false, barriers: false }
+  },
+  boreas: {
+    god: 'Boreas', stars: 3, short: 'frost', look: 'frozen', level: 'D', power: 'lock', every: 3, first: 'god',
+    title: 'The North Wind', powerName: 'Frost breath', powerText: 'Every 3rd turn his frost breath freezes the colour you want most, for your next turn. He moves first.',
+    boardText: 'Large hexagon ice field cracked by barriers',
+    cfg: { tile: 'hex', shape: 'hex', size: 'l', K: 6, walls: true, gems: false, wild: false, barriers: true }
+  }
+};
+const BOSS_ORDER = ['poseidon', 'hephaestus', 'boreas'];
+const BOSS_POWER_K = { hammer: -1, lock: 1, double: 3 };
+
+// The full game settings for a fight: the player is seat 1, the god seat 2, two players, fair (mirrored) board.
+function bossCfg(id, seed) {
+  const b = BOSSES[id];
+  return Object.assign({ players: 2, slots: ['H', b.level, 'M', 'M'], powers: false, fog: false, touch: false, fair: true, misere: false, stuck: false, moves: 0, timer: 0, cu: '', cuN: 0, drought: false }, b.cfg, { seed });
+}
+// The god's turn number (1 for their first turn), counted from the moves played: a game of two alternates, an extra move
+// counts as a turn of its own. Undo restores s.moves, so it also rewinds this count.
+function bossTurnNo(s, godSeat, starter) {
+  return Math.floor(Math.max(0, s.moves - (starter === godSeat ? 0 : 1)) / 2) + 1;
+}
+// At the start of the god's turn: true when the god's power strikes on this turn and has not struck already (`given` is a Set of
+// turn numbers, so returning to a turn after an extra move or an undo strikes nothing twice).
+function bossDue(s, id, godSeat, starter, given) {
+  const b = BOSSES[id];
+  if (!b || s.over || s.turn !== godSeat || s.used || s.free || inDraft(s)) return false;
+  const n = bossTurnNo(s, godSeat, starter);
+  return n % b.every === 0 && !given.has(n);
+}
+// The god's power, played at once as a power-up: one charge goes into the god's hand and the action that uses it is returned
+// (null when it would do nothing, e.g. no tile left for the hammer). The caller plays it with applyPower.
+//   Tidal wave (double): an extra move straight away.
+//   Hammer blow (bomb): on the tile where it leaves the god best off (evalState), like the computer's own bomb choice.
+//   Frost breath (lock): the colour that would win the opponent the most right now.
+function bossStrike(s, id, godSeat, starter, given) {
+  if (!bossDue(s, id, godSeat, starter, given)) return null;
+  given.add(bossTurnNo(s, godSeat, starter));
+  const b = BOSSES[id], p = godSeat;
+  let a = null;
+  if (b.power === 'double') a = { type: 'double' };
+  else if (b.power === 'hammer') {
+    let best = -1e9;
+    for (let t = 0; t < s.N; t++) {
+      if (!hammerUseful(s, p, t)) continue;
+      const c = cloneState(s); useHammer(c, p, t);
+      const v = evalState(c, p); if (v > best) { best = v; a = { type: 'hammer', target: t }; }
+    }
+  } else if (b.power === 'lock') {
+    let best = 0;
+    for (let q = 0; q < s.P; q++) if (q !== p) for (const col of legal(s, q)) {
+      const c = cloneState(s); c.turn = q; const v = flood(c, q, col);
+      if (v > best) { best = v; a = { type: 'lock', color: col }; }
+    }
+  }
+  if (a && BOSS_POWER_K[b.power] >= 0) s.inv[p * 4 + BOSS_POWER_K[b.power]]++;
+  return a;
+}
+// Hephaestus' hammer blow: every wall in the bomb's area (the tile and its neighbours) is smashed
+// into a free tile of his colour, then his territory floods as after a colour move. Normal tiles keep their colour, so unlike a
+// Bomb it only opens the way. A tile is a target when its area holds a wall and touches his territory.
+function hammerArea(s, t) { return [t].concat(s.bombNbr[t]); }
+function hammerUseful(s, p, t) {
+  let wall = false, near = false;
+  for (const j of hammerArea(s, t)) {
+    if (s.kind[j] === 1 && s.own[j] === -1) wall = true;
+    if (s.own[j] === p) near = true; else for (const q of s.nbr[j]) if (s.own[q] === p) near = true;
+  }
+  return wall && near;
+}
+function useHammer(s, p, t, trace) {
+  const c = s.pcol[p];
+  for (const j of hammerArea(s, t)) if (s.kind[j] === 1 && s.own[j] === -1) { s.kind[j] = 0; s.val[j] = 1; s.total++; s.unowned++; s.col[j] = c; }
+  flood(s, p, c, trace);
+  s.sealTotal = 0; s.sealCnt = null;
+  s.used = true; checkEnd(s, false, trace);
+}
+// plays a boss action (bossStrike's answer): the hammer is the god's own, the others are normal power-ups
+function bossApply(s, a, trace) { if (a.type === 'hammer') useHammer(s, s.turn, a.target, trace); else applyPower(s, a, trace); }
+// after an undo: forget gifts of turns that have not been reached again
+function bossRewind(s, godSeat, starter, given) {
+  const next = s.turn === godSeat ? bossTurnNo(s, godSeat, starter) : bossTurnNo({ moves: s.moves + 1 }, godSeat, starter);   // the god's next turn
+  for (const t of Array.from(given)) if (t >= next) given.delete(t);
+}
+
+if (typeof module !== 'undefined') Object.assign(module.exports, { BOSSES, BOSS_ORDER, bossCfg, bossTurnNo, bossDue, bossStrike, bossApply, bossRewind, useHammer, hammerUseful });
 
 </script>
 <script>
@@ -2031,6 +2497,8 @@ const POWER_INFO = [
   { key: 'swap', name: 'Swap', code: 4, d: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4', text: 'Trade colors with an opponent. Both territories grow into any tiles that now match.' },
   { key: 'double', name: 'Extra', code: 5, d: 'M13 2L5 14h6l-1 8 8-12h-6z', text: 'Take a second move straight after this one.' }
 ];
+// fog of war only: not a power tile, every player has FLARES of them (u5_js_draw.js)
+const FLARE_INFO = { name: 'Flare', d: 'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1M12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6', text: 'Light up any part of the board: the clouds around it clear for this turn, and you remember what you saw.' };
 const GEM_D = 'M12 3l7 6-7 12L5 9zM5 9h14M9.5 9L12 3l2.5 6';
 const GLYPHS = [
   'M12 5a7 7 0 1 0 .01 0z', 'M5.5 5.5h13v13h-13z', 'M12 4.5l8 14H4z', 'M12 3.5l8.5 8.5-8.5 8.5L3.5 12z',
@@ -2072,10 +2540,17 @@ const TWISTS = [
   ['gems', 'Gems', 'A gem tile is worth 3 points instead of 1.'],
   ['wild', 'Prisms', 'Rainbow tiles join any territory that touches them.'],
   ['powers', 'Power-ups', 'Capture a power tile to collect a bomb, lock, swap or extra move.'],
-  ['fog', 'Fog of war', 'You only see tiles close to your territory. Computer players see everything.']
+  ['fog', 'Fog of war', 'Clouds hide everything far from your territory, from computer players too. Gems glimmer through them. Each player has two flares to light up an area, and every fifth round the clouds part over the scores.'],
+  ['gold', 'King of the hill', `Golden tiles in the middle are worth ${GOLD_PTS} points each.`]
 ];
-const DEFAULT_CFG = { tile: 'sq', touch: false, fair: false, shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: true, barriers: false, gems: true, wild: false, powers: true, fog: false, misere: false, moves: 0, timer: 0, stuck: false, cu: '', cuN: 0, drought: false, seed: '', seedKeep: false };
-const NO_MODES = { misere: false, moves: 0, timer: 0, stuck: false, cu: '', cuN: 0, drought: false };
+/* Living boards (e35_twists.js): the board changes by itself every few rounds. */
+const LIV_INFO = table({
+  '': { name: 'Off', text: 'The board stays as it is.' },
+  tide: { name: 'Tide', text: `Every ${TIDE_ROUNDS} rounds the sea floods the free tiles at the edge, one ring further each time, up to half way in. Claimed tiles stay dry.` },
+  lava: { name: 'Lava', text: `Two volcanoes spill lava into every free tile next to it every ${LAVA_ROUNDS} rounds. Your territory stops it.` }
+});
+const DEFAULT_CFG = { tile: 'sq', touch: false, fair: false, shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: true, barriers: false, gems: true, wild: false, powers: true, fog: false, misere: false, moves: 0, timer: 0, stuck: false, cu: '', cuN: 0, drought: false, team: false, gold: false, liv: '', seed: '', seedKeep: false };
+const NO_MODES = { misere: false, moves: 0, timer: 0, stuck: false, cu: '', cuN: 0, drought: false, team: false, gold: false, liv: '' };
 const PRESETS = [
   { name: 'Classic', text: 'Plain colors, no twists.', cfg: Object.assign({ shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: false, gems: false, wild: false, powers: false, fog: false, barriers: false }, NO_MODES) },
   { name: 'Advanced', text: 'Walls, gems and power-ups.', cfg: Object.assign({ shape: 'hex', size: 'm', K: 6, players: 2, slots: ['H', 'D', 'M', 'M'], walls: true, gems: true, wild: false, powers: true, fog: false, barriers: false }, NO_MODES) },
@@ -2084,7 +2559,8 @@ const PRESETS = [
   { name: 'Blitz', text: '15 seconds per move.', cfg: Object.assign({}, NO_MODES, { shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: false, gems: false, wild: false, powers: false, fog: false, barriers: false, timer: 15 }) },
   { name: 'Reverse', text: 'Fewest tiles wins.', cfg: Object.assign({}, NO_MODES, { shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: true, gems: true, wild: false, powers: true, fog: false, barriers: false, misere: true }) },
   { name: 'Ration', text: 'Two of each color each. Spend wisely.', cfg: Object.assign({}, NO_MODES, { shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: true, gems: true, wild: false, powers: false, fog: false, barriers: false, cu: 'ration', cuN: 2 }) },
-  { name: 'Drought', text: 'One shared well per color. Dry ones turn to glass.', cfg: Object.assign({}, NO_MODES, { shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: true, gems: true, wild: false, powers: false, fog: false, barriers: false, cu: 'shared', cuN: 4, drought: true }) }
+  { name: 'Drought', text: 'One shared well per color. Dry ones turn to glass.', cfg: Object.assign({}, NO_MODES, { shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: true, gems: true, wild: false, powers: false, fog: false, barriers: false, cu: 'shared', cuN: 4, drought: true }) },
+  { name: 'Teams', text: 'You and a partner against two.', cfg: Object.assign({}, NO_MODES, { tile: 'sq', shape: 'rect', size: 'l', K: 6, players: 4, slots: ['H', 'M', 'M', 'M'], walls: true, gems: true, wild: false, powers: true, fog: false, barriers: false, team: true }) }
 ];
 let CFG = Object.assign({}, DEFAULT_CFG, LS.get('hexfill.cfg2', {}));
 CFG.slots = (CFG.slots || DEFAULT_CFG.slots).slice(0, 4);
@@ -2137,10 +2613,13 @@ function normalizeCfg(cfg) {
   if (!CU_INFO[cfg.cu] || !cfg.cu) { cfg.cu = ''; cfg.cuN = 0; }
   else cfg.cuN = Math.max(1, Math.min(cfg.cu === 'draft' ? draftMax(cfg.K, cfg.players) : 20, cfg.cuN | 0 || CU_INFO[cfg.cu].sug(cfg)[0]));
   cfg.drought = cfg.cu === 'shared' && !!cfg.drought;
+  cfg.team = !!cfg.team && cfg.players === 4;
+  cfg.gold = !!cfg.gold;
+  cfg.liv = cfg.liv === 'lava' || (cfg.liv === 'tide' && cfg.shape !== 'wrap') ? cfg.liv : '';   // a wraparound board has no edge for the tide
   return cfg;
 }
 function encodeCode(c) {
-  const fl = (c.walls ? 1 : 0) | (c.gems ? 2 : 0) | (c.wild ? 4 : 0) | (c.powers ? 8 : 0) | (c.fog ? 16 : 0) | (c.touch ? 32 : 0) | (c.fair && c.players === 2 ? 64 : 0) | (c.misere ? 128 : 0) | (c.stuck ? 256 : 0) | (c.barriers ? 512 : 0);
+  const fl = (c.walls ? 1 : 0) | (c.gems ? 2 : 0) | (c.wild ? 4 : 0) | (c.powers ? 8 : 0) | (c.fog ? 16 : 0) | (c.touch ? 32 : 0) | (c.fair && c.players === 2 ? 64 : 0) | (c.misere ? 128 : 0) | (c.stuck ? 256 : 0) | (c.barriers ? 512 : 0) | (c.team && c.players === 4 ? 1024 : 0) | (c.gold ? 2048 : 0) | (c.liv === 'tide' ? 4096 : c.liv === 'lava' ? 8192 : 0);
   const f = ['HX4', c.tile === 'sq' ? 'sq' : 'hex', c.shape, c.size, c.K, fl, c.slots.slice(0, c.players).join(''), c.seed, c.moves | 0, c.timer | 0];
   // HX5 = HX4 plus the colour limit (letter, amount, d for drought). Games without one keep their HX4 code.
   if (c.cu && CU_LETTER[c.cu] && c.cuN > 0) { f[0] = 'HX5'; f.push(CU_LETTER[c.cu] + (c.cuN | 0) + (c.cu === 'shared' && c.drought ? 'd' : '')); }
@@ -2164,9 +2643,10 @@ function decodeCode(str) {
   if (v4 && !(Number.isInteger(moves) && moves >= 0 && moves <= MAX_MOVES && Number.isInteger(secs) && (secs === 0 || (secs >= 3 && secs <= MAX_SECS)))) return null;
   p = p.slice(1);                                                        // tile, shape, size, K, flags, slots, seed (, moves, seconds)
   const fl = +p[4], K = +p[3], slots = p[5].split('');
-  if (!TILE_LABELS[p[0]] || !shapeLabels(p[0])[p[1]] || !SIZE_LABELS[p[2]] || !(K >= 4 && K <= 7) || !(fl >= 0 && fl < (v4 ? 1024 : v3 ? 128 : 32))) return null;
+  if (!TILE_LABELS[p[0]] || !shapeLabels(p[0])[p[1]] || !SIZE_LABELS[p[2]] || !(K >= 4 && K <= 7) || !(fl >= 0 && fl < (v4 ? 16384 : v3 ? 128 : 32)) || (fl & 12288) === 12288) return null;   // 4096 tide and 8192 lava never together
+  if ((fl & 1024) && slots.length !== 4) return null;                    // teams (bit 1024, Dec 2026) need four players
   if (slots.length < 2 || slots.length > 4 || slots.some(x => !LEVELS[x])) return null;
-  const cfg = { tile: p[0], shape: p[1], size: p[2], K, players: slots.length, slots: slots.concat(['M', 'M', 'M', 'M']).slice(0, 4), walls: !!(fl & 1), gems: !!(fl & 2), wild: !!(fl & 4), powers: !!(fl & 8), fog: !!(fl & 16), touch: v3 && !!(fl & 32), fair: v3 && !!(fl & 64) && slots.length === 2, misere: v4 && !!(fl & 128), stuck: v4 && !!(fl & 256), barriers: v4 && !!(fl & 512), moves, timer: secs, cu, cuN, drought, seed: cleanSeed(p[6]) };
+  const cfg = { tile: p[0], shape: p[1], size: p[2], K, players: slots.length, slots: slots.concat(['M', 'M', 'M', 'M']).slice(0, 4), walls: !!(fl & 1), gems: !!(fl & 2), wild: !!(fl & 4), powers: !!(fl & 8), fog: !!(fl & 16), touch: v3 && !!(fl & 32), fair: v3 && !!(fl & 64) && slots.length === 2, misere: v4 && !!(fl & 128), stuck: v4 && !!(fl & 256), barriers: v4 && !!(fl & 512), team: v4 && !!(fl & 1024), gold: v4 && !!(fl & 2048), liv: !v4 ? '' : fl & 4096 ? 'tide' : fl & 8192 ? 'lava' : '', moves, timer: secs, cu, cuN, drought, seed: cleanSeed(p[6]) };
   return cfg.seed ? cfg : null;
 }
 function dailyConfig() {
@@ -2224,9 +2704,16 @@ function playCfg() {
   if (!c.slots.slice(0, P).some(x => x !== 'H')) { const me = c.slots.indexOf('H'); c.slots = c.slots.map((x, p) => p < P && p !== me ? 'M' : x); }
   return c;
 }
+// "You and Medium vs Medium and Hard": who plays with whom in a team game (seats 1 and 3 against 2 and 4)
+function teamLine(c) {
+  const sl = c.slots, me = sl.slice(0, 4).filter(x => x === 'H').length === 1 ? sl.indexOf('H') : -1;
+  const nm = p => p === me ? 'You' : sl[p] === 'H' ? 'Player ' + (p + 1) : LEVELS[sl[p]];
+  const pair = t => `${nm(t)} and ${nm(t + 2)}`, first = me >= 0 ? me & 1 : 0;
+  return `${pair(first)} vs ${pair(first ^ 1)}`;
+}
 function renderPlay() {
   const c = playCfg(), opp = c.slots.slice(0, c.players).filter(x => x !== 'H').map(x => LEVELS[x]), you = c.slots.slice(0, c.players).filter(x => x === 'H').length;
-  const who = (you > 1 ? `${you} players vs ` : 'You vs ') + (opp.length === 1 ? opp[0] : opp.join(', '));
+  const who = c.team ? teamLine(c) : (you > 1 ? `${you} players vs ` : 'You vs ') + (opp.length === 1 ? opp[0] : opp.join(', '));
   $('#playSub').textContent = `${who} · ${TILE_LABELS[c.tile]}, ${SIZE_LABELS[c.size].toLowerCase()} board`;
   $('#btnPlay').setAttribute('aria-label', 'Play now: ' + $('#playSub').textContent);
   let net = false; try { net = netAvailable(); } catch (e) { /* the online part has not loaded yet: olRefreshEntry shows the button */ }
@@ -2262,22 +2749,32 @@ function renderSetup() {
   fr.appendChild(mkSwitch('Fair mode', two && CFG.fair, () => { CFG.fair = !CFG.fair; renderSetup(); }, !two));
   const humans = CFG.slots.slice(0, CFG.players).filter(x => x === 'H').length;
   const slots = $('#slots'); slots.innerHTML = '';
-  for (let p = 0; p < CFG.players; p++) {
-    const row = el('div', { class: SLOTS_SHOWN && p >= SLOTS_SHOWN ? 'slot enter' : 'slot' }, `<span class="who"><span class="disc">${p + 1}</span>${humans === 1 && CFG.slots[p] === 'H' ? 'You' : 'Player ' + (p + 1)}</span><div class="seg" id="slot${p}" role="radiogroup" aria-label="Player ${p + 1} type"></div>`);
+  if (roomEditing()) slots.innerHTML = '<p class="muted" style="margin:0">Who sits where (a friend or the computer) is chosen in the lobby.</p>';
+  else for (let p = 0; p < CFG.players; p++) {
+    const row = el('div', { class: SLOTS_SHOWN && p >= SLOTS_SHOWN ? 'slot enter' : 'slot' }, `<span class="who"><span class="disc">${p + 1}</span>${humans === 1 && CFG.slots[p] === 'H' ? 'You' : 'Player ' + (p + 1)}${CFG.team ? `<span class="tmtag t${p & 1}">Team ${(p & 1) + 1}</span>` : ''}</span><div class="seg" id="slot${p}" role="radiogroup" aria-label="Player ${p + 1} type"></div>`);
     slots.appendChild(row);
     seg('#slot' + p, Object.keys(LEVELS).map(k => [k, LEVELS[k]]), CFG.slots[p], v => { CFG.slots[p] = v; renderSetup(); });
   }
   SLOTS_SHOWN = CFG.players;
+  const four = CFG.players === 4, tm = $('#teamRow');
+  tm.innerHTML = `<div class="t"><b>Teams, 2 vs 2</b><small>${four ? (CFG.team ? `Players 1 and 3 play against 2 and 4, and partners add up their points. The first team to join its two territories earns a bonus of a tenth of the board.` : 'Off: everyone plays for themselves.') : 'Only with four players.'}</small></div>`;
+  tm.appendChild(mkSwitch('Teams, 2 vs 2', four && CFG.team, () => { CFG.team = !CFG.team; renderSetup(); }, !four));
   const tw = $('#twists'); tw.innerHTML = '';
   TWISTS.forEach(([k, name, desc]) => {
     const row = el('div', { class: 'tog' }, `<div class="t"><b>${name}</b><small>${desc}</small></div>`);
     row.appendChild(mkSwitch(name, CFG[k], () => { CFG[k] = !CFG[k]; renderSetup(); })); tw.appendChild(row);
   });
+  const lr = el('div', { class: 'row' }, `<span class="lab">Living board<small id="livNote"></small></span><div class="seg" id="segLiv" role="radiogroup" aria-label="Living board"></div>`);
+  tw.appendChild(lr);
+  const livOpts = Object.keys(LIV_INFO).filter(k => k !== 'tide' || CFG.shape !== 'wrap');
+  seg('#segLiv', livOpts.map(k => [k, LIV_INFO[k].name]), CFG.liv, v => { CFG.liv = v; renderSetup(); });
+  $('#livNote').textContent = CFG.shape === 'wrap' && !CFG.liv ? 'A wraparound board has no edge for the tide.' : LIV_INFO[CFG.liv].text;
   const seedIn = $('#seed'); if (document.activeElement !== seedIn) seedIn.value = CFG.seed;
   $('#seedNote').textContent = CFG.seedKeep ? 'Your seed is kept: every game uses this board. Press Random to get a new board every time again.' : 'Every new game gets a new board. Type a seed to keep one.';
   const dc = dailyConfig(), done = LS.get('hexfill.daily', {})[dc.day];
   $('#dailyNote').textContent = done ? (done === 'won' ? 'Beaten today' : 'Played today') : 'vs Hard · same for everyone';
-  LS.set('hexfill.cfg2', CFG);
+  bossTile();
+  if (!roomEditing()) LS.set('hexfill.cfg2', CFG);    // a room's settings are the room's, not this device's own
   renderLooks();
   renderProgRow();
 }
@@ -2303,18 +2800,21 @@ function renderCuSetup() {
 function showScreen(id) {
   ['setup', 'gsetup', 'online'].forEach(k => { const e = $('#' + k); if (e) e.hidden = k !== id; });
 }
-// friend: the Play a friend way through, ending in the Online game card and Create room (only in the hosted build)
+// friend: the Play a friend way through, ending in the Online game card and Create room (only in the hosted build).
+// 'room': the host of an online room changes its settings from the lobby (olEditRoom); the screen ends with Save for this room.
 function openSetup(friend) {
-  const f = !!friend && typeof olFriendCard === 'function';
-  $('#gsTitle').textContent = f ? 'Play a friend' : 'Game setup';
-  $('#btnStart').hidden = f; $('#olCreate').hidden = !f;
+  const room = friend === 'room', f = !room && !!friend && typeof olFriendCard === 'function';
+  $('#gsTitle').textContent = room ? 'Room settings' : f ? 'Play a friend' : 'Game setup';
+  $('#btnStart').hidden = f || room; $('#olCreate').hidden = !f; $('#olSave').hidden = !room;
   const card = $('#gsOnline'); card.hidden = !f; card.innerHTML = '';
   if (f) olFriendCard(card);
   renderSetup();
   showScreen('gsetup'); $('#gsetup').scrollTop = 0;
 }
-// Back keeps every setting (they are saved as they change).
+const roomEditing = () => typeof olRoomEditing === 'function' && olRoomEditing();
+// Back keeps every setting (they are saved as they change). Room settings: back to the lobby without saving.
 function closeSetup() {
+  if (roomEditing()) { olEditDone(false); return; }
   $('#gsOnline').innerHTML = ''; $('#gsOnline').hidden = true;
   showScreen('setup'); renderSetup();
   if (typeof olRefreshEntry === 'function') { olRefreshEntry(); olHomeRefresh(true); acctChip(); }
@@ -2326,10 +2826,11 @@ function buildSetup() {
     b.onclick = () => { Object.assign(CFG, JSON.parse(JSON.stringify(p.cfg))); renderSetup(); };
     pr.appendChild(b);
   });
-  $('#seed').addEventListener('input', e => { CFG.seed = cleanSeed(e.target.value); CFG.seedKeep = !!CFG.seed; $('#seedNote').textContent = CFG.seedKeep ? 'Your seed is kept: every game uses this board. Press Random to get a new board every time again.' : 'Every new game gets a new board. Type a seed to keep one.'; LS.set('hexfill.cfg2', CFG); });
+  $('#seed').addEventListener('input', e => { CFG.seed = cleanSeed(e.target.value); CFG.seedKeep = !!CFG.seed; $('#seedNote').textContent = CFG.seedKeep ? 'Your seed is kept: every game uses this board. Press Random to get a new board every time again.' : 'Every new game gets a new board. Type a seed to keep one.'; if (!roomEditing()) LS.set('hexfill.cfg2', CFG); });
   $('#seed').addEventListener('blur', () => renderSetup());
   $('#btnRoll').onclick = () => { CFG.seed = randomSeed(); CFG.seedKeep = false; renderSetup(); };
   $('#btnDaily').onclick = () => { const d = dailyConfig(); startGame(d.cfg, { daily: d.day }); };
+  $('#btnBoss').onclick = openBosses;
   $('#btnLoad').onclick = () => {
     const c = decodeCode($('#codeIn').value);
     if (!c) { $('#codeMsg').textContent = 'That code is not valid. It looks like HX4-sq-rect-m-6-11-HM-AB12C-0-0.'; return; }
@@ -2364,6 +2865,9 @@ function rulesHTML() {
     li(hexIc, '<b>Moves each</b> (optional). Everyone gets the same number of moves, then the game ends and the best score wins. An extra move does not count against your limit, and owning more than half still wins early.'),
     li(hexIc, '<b>Time per move</b> (optional). The clock runs while you choose. When it hits zero a random color is played for you. Computer players are not timed, and undo is off.'),
     li(hexIc, '<b>Color uses</b> (optional). Dots on each color button show how many times you can still pick it. <b>Ration</b>: everyone has the same number of each color; out of charges, you skip, and the game ends when nobody can move. <b>Shared</b>: one well per color for the whole table, so taking the last one keeps it from everybody; with <b>Drought</b> a well that runs dry turns that color\'s free tiles into prisms. <b>Full set</b>: once you have nothing left to pick, all your colors refill. <b>Cooldown</b>: a color you play rests for a few of your turns. <b>Harvest</b>: every ' + HARVEST_TILES + ' tiles a move claims earn a charge of that color back. <b>Draft</b>: a ration that starts with one of each color; before the first move everyone takes turns picking more charges from a shared pool (each color can be picked a limited number of times), and the player who moves second picks first. If a swap or lock ever leaves you with nothing inside the limit, you may pick any color that move.'),
+    li(hexIc, '<b>Teams, 2 vs 2</b> (optional, four players). Players 1 and 3 play together against players 2 and 4. Everyone keeps their own territory and color, partners add up their points, and the team with more wins. The first team whose two territories touch earns a link bonus of a tenth of the board\'s points, so cutting the other pair apart pays too. A lock only stops the other team, and you can only swap with an opponent. With fog of war you also see what your partner sees.'),
+    li(hexIc, `<b>King of the hill</b> (optional). The golden tiles in the middle of the board are worth ${GOLD_PTS} points each, so the center is worth fighting for.`),
+    li(hexIc, `<b>Living board</b> (optional). <b>Tide</b>: every ${TIDE_ROUNDS} rounds the sea floods the free tiles at the edge of the board, one ring further each time, up to half way to the middle. <b>Lava</b>: two volcanoes spill lava into every free tile next to it every ${LAVA_ROUNDS} rounds. Water and lava can never be claimed and their points are gone. Your territory is high ground: it stays dry and stops the lava. Tiles that go under next are marked a round ahead. A bomb clears water and lava like a wall.`),
     li(hexIc, '<b>Fewest tiles</b> (optional). The lowest score wins, and there is no early win. You must claim a tile whenever an allowed color can, so you cannot stand still. Boxing yourself in with a small territory is a fine plan.')
   ].join('');
 }
@@ -2638,9 +3142,11 @@ function frostGrain(c) {
   return c.createPattern(GRAIN, 'repeat');
 }
 // Palette squares of the glass looks are painted by the same painter as the tiles, so they match exactly.
+// Kept per colour value, not only per colour number: the colours behind a number change with the room's look (online) and the
+// player's palette, and a square kept from before then showed one colour while picking another.
 const GLASS_SW = new Map();
 function glassSwatch(ci) {
-  const sq = G.board.sq, key = [LOOK, LOOKDARK, sq, ci].join('|');
+  const sq = G.board.sq, key = [LOOK, LOOKDARK, sq, ci, PAL_RGB[ci].join(',')].join('|');
   let u = GLASS_SW.get(key);
   if (!u) {
     if (GLASS_SW.size > 80) GLASS_SW.clear();
@@ -3558,6 +4064,8 @@ const SFX = (() => {
       else if (kind === 'swap') { tone(400, 0, 0.18, { type: 'sine', to: 800, vol: 0.18 }); tone(800, 0.17, 0.18, { type: 'sine', to: 400, vol: 0.18 }); }
       else { [0, 4, 7, 12].forEach((s, i) => tone(hz(587, s), i * 0.06, 0.2, { type: 'triangle', vol: 0.12 })); }
     },
+    // a flare going up: a rising hiss and a soft bright pop
+    flare() { noise(0, 0.5, { f: 600, to: 3200, vol: 0.12 }); tone(880, 0.42, 0.22, { type: 'sine', to: 1320, vol: 0.1 }); tone(1760, 0.46, 0.18, { type: 'triangle', vol: 0.05 }); },
     gem() { tone(1320, 0, 0.12, { type: 'sine', vol: 0.1 }); tone(1760, 0.07, 0.16, { type: 'sine', vol: 0.08 }); },
     tick(low) { tone(low ? 1250 : 900, 0, 0.04, { type: 'square', vol: low ? 0.07 : 0.04 }); },
     win() { [0, 4, 7, 12, 16].forEach((s, i) => tone(hz(523.25, s), i * 0.09, 0.45, { type: 'triangle', vol: 0.16 })); },
@@ -3573,7 +4081,7 @@ const SFX = (() => {
    Progress lives in localStorage ('hexfill.prog'), one record per device. XP is worked out once, when a game finishes,
    and shown on the result sheet. */
 const PROG_KEY = 'hexfill.prog';
-const MAST_GAMES = 25, WIN_GAMES = 10, NEMESIS_WINS = 5, LV_MAX = 50, STAR_XP = 3000, WEEK_XP = 150, MIN_MOVES = 6, FRESH_GAMES = 3, OPP_CAP = 5;
+const MAST_GAMES = 25, WIN_GAMES = 10, NEMESIS_WINS = 5, LV_MAX = 50, STAR_XP = 3000, WEEK_XP = 150, MIN_MOVES = 6, FRESH_GAMES = 3, OPP_CAP = 10;
 const RANKS = [[1, 'Drip'], [5, 'Puddle'], [10, 'Pond'], [15, 'Stream'], [20, 'River'], [25, 'Lake'], [30, 'Sea'], [35, 'Ocean'], [40, 'Tide'], [45, 'Flood'], [50, 'KillerFiller']];
 const RANK_COLORS = ['#8cc8ee', '#6fb6e8', '#4fa1de', '#3a8bd3', '#2f75c4', '#2b60b0', '#284d9b', '#253f86', '#2a3372', '#33285f', '#c9971f'];
 // Level L to L+1 costs 60 + 12 L XP: level 5 after about 9 games, level 50 after about 350 (a typical game is worth about 50 XP).
@@ -3771,10 +4279,10 @@ function progScore(g, prog, today) {
   if (Math.floor(s.moves / s.P) < MIN_MOVES) { out.note = `Games shorter than ${MIN_MOVES} moves each give no XP.`; return out; }
   out.lines.push(['Finished a game', 10]);
   if (hot) { out.note = 'Games between people on one device give only the finishing XP.'; out.xp = 10; return out; }
-  const w = s.winners || [], won = w.includes(me), solo = won && w.length === 1;
+  const w = s.winners || [], won = w.includes(me), solo = soleWin(s, me);
   // online: at most OPP_CAP games a day count against the same person
   if (g.online) {
-    const opp = g.humans.map((h, q) => h && q !== me ? (g.online.seatUid[q] || g.online.uids[q]) : null).filter(Boolean);
+    const opp = g.humans.map((h, q) => h && !sameSide(s, q, me) ? (g.online.seatUid[q] || g.online.uids[q]) : null).filter(Boolean);
     out.oppUids = opp;
     const c = prog.opp.d === today ? prog.opp.c : {};
     if (opp.length && opp.every(u => (c[u] || 0) >= OPP_CAP)) { out.lines = []; out.note = `Only ${OPP_CAP} games a day against the same player give XP.`; return out; }
@@ -3783,12 +4291,12 @@ function progScore(g, prog, today) {
   // random board passes the first move on, so it is a new game and gives normal XP
   const replay = !g.online && (cfg.seedKeep || g.daily) && prog.seen.includes(out.key);
   if (replay) { out.note = 'A board you already finished gives only the finishing XP.'; out.xp = 10; return out; }
-  const tot = Array.from(s.score).reduce((a, b) => a + b, 0) || 1, share = s.score[me] / tot;
-  const part = s.misere ? (1 - share) / Math.max(1, s.P - 1) : share;
+  const tot = Array.from(s.score).reduce((a, b) => a + b, 0) || 1, share = (s.team ? s.score[me] + s.score[me ^ 2] : s.score[me]) / tot;   // a team game: the team's share
+  const part = s.misere ? (1 - share) / Math.max(1, s.team ? 1 : s.P - 1) : share;
   const shareXp = Math.round(20 * Math.min(1, part));
   if (shareXp > 0) out.lines.push([s.misere ? 'Few tiles kept' : 'Your share of the board', shareXp]);
   let factor = 0;
-  g.levels.forEach((lv, q) => { if (q !== me) factor = Math.max(factor, g.online && lv === 'H' ? OPP_FACTOR.H : (lv === 'H' ? 0 : OPP_FACTOR[lv] || 0)); });
+  g.levels.forEach((lv, q) => { if (!sameSide(s, q, me)) factor = Math.max(factor, g.online && lv === 'H' ? OPP_FACTOR.H : (lv === 'H' ? 0 : OPP_FACTOR[lv] || 0)); });
   const level = levelOf(prog.xp);
   let winXp = 0;
   if (won && factor > 0) {
@@ -3811,7 +4319,7 @@ function progScore(g, prog, today) {
     const t = g.px || { big: [], swap: [], powers: [] };
     let gemsAll = 0, gemsMine = 0;
     for (let i = 0; i < s.N; i++) if (s.val[i] === 3 && s.kind[i] !== 1) { gemsAll++; if (s.own[i] === me) gemsMine++; }
-    const sorted = Array.from(s.score).sort((a, b) => s.misere ? a - b : b - a);
+    const sorted = (s.team ? [teamScore(s, 0), teamScore(s, 1)] : Array.from(s.score)).sort((a, b) => s.misere ? a - b : b - a);
     const has = {
       gulp: (t.big[me] || 0) >= 20,
       photo: solo && Math.abs(sorted[0] - sorted[1]) === 1,
@@ -3820,7 +4328,7 @@ function progScore(g, prog, today) {
       landlord: !!(s.sealCnt && s.sealCnt[me] >= 10),
       less: solo && s.misere && s.score[me] <= 10,
       giant: solo && !g.online && g.levels.includes('D') && cfg.size === 'l' && twists === 6,
-      house: solo && !!g.online && s.P === 4
+      house: solo && !!g.online && s.P === 4 && !s.team
     };
     FEATS.forEach(f => { if (has[f.id] && !prog.feats[f.id]) out.feats.push(f.id); });
     const wk = weekTask(weekKey());
@@ -3881,8 +4389,8 @@ function progApply(G, r, res, today) {   // G here is the finished game (the liv
   // rivals: beating the same person online 5 times earns the title "<name>'s nemesis", which they see too
   if (G.online && r.xp > 0) {
     const me = progSeat(G), w = G.s.winners || [];
-    if (w.length === 1 && w[0] === me) G.humans.forEach((h, q) => {
-      const u = h && q !== me ? (G.online.seatUid[q] || G.online.uids[q]) : null; if (!u) return;
+    if (soleWin(G.s, me)) G.humans.forEach((h, q) => {
+      const u = h && !sameSide(G.s, q, me) ? (G.online.seatUid[q] || G.online.uids[q]) : null; if (!u) return;
       const rv = PROG.riv[u] || (PROG.riv[u] = { n: 0 });
       rv.n++; rv.nm = cleanName(G.names[q]).slice(0, 16) || rv.nm || 'Player';
       if (rv.n === NEMESIS_WINS) res.titles.push(rv.nm + '’s nemesis');
@@ -3955,7 +4463,7 @@ function showProgress() {
     if (b.classList.contains('locked')) { toast('Unlocks at ' + unlockHow(unlockFor(b.dataset.kind, b.dataset.key)).replace('Feat: ', 'the feat ')); return; }
     progPick(b.dataset.kind, b.dataset.key || null);
     $('#overlays').querySelectorAll(`.pko[data-kind="${b.dataset.kind}"]`).forEach(x => x.setAttribute('aria-checked', String(x === b)));
-    if (b.dataset.kind === 'snd' && b.dataset.key) SFX.claim(4, true);
+    if (b.dataset.kind === 'snd') SFX.claim(4, true);   // every pack plays a preview, Classic (no key) too
     if (b.dataset.kind === 'win' && b.dataset.key) playWinMoment(b.dataset.key);
   });
   $('#lvDone').onclick = () => { closeOverlay(); renderSetup(); };
@@ -4353,8 +4861,8 @@ table(WIN_DRAW);
 function progWinMoment() {
   if (!G) return;
   const me = progSeat(G), w = G.s.winners || [];
-  if (w.length !== 1) return;
-  if (w[0] === me) { if (winPick()) playWinMoment(winPick(), { me: true, ci: G.s.pcol[me], name: G.names[me] }); winChangeRow(); return; }
+  if (isDraw(G.s) || !w.length) return;
+  if (w.includes(me)) { if (winPick()) playWinMoment(winPick(), { me: true, ci: G.s.pcol[me], name: G.names[me] }); winChangeRow(); return; }
   if (!G.online || typeof olSeatStyle !== 'function') return;
   const st = olSeatStyle(w[0]); if (!st || !st.win) return;
   const who = { name: G.names[w[0]], look: st.lk, ci: G.s.pcol[w[0]] };
@@ -4400,6 +4908,7 @@ table(LEGEND);
 // the legendary kind a player's territory is drawn with, or null
 function legendOf(p) {
   if (!G || p < 0) return null;
+  if (G.boss && p === G.boss.seat) return bossKindOf(p);   // a boss fight: the god's own look (u97_boss.js)
   let id = null;
   if (G.local[p]) id = LOOK;
   else if (G.online && typeof olSeatStyle === 'function') { const st = olSeatStyle(p); id = st && st.lk; }
@@ -5067,27 +5576,207 @@ function cellAt(x, y) {
   return bd <= lim * lim ? best : -1;
 }
 
-/* fog: 0 hidden, 1 seen before, 2 visible */
+/* fog: 0 hidden, 1 seen before, 2 visible
+   Everyone sees FOG_R steps around their own territory (across barriers: nbrAll). Tiles seen before keep the look they had
+   when last seen (G.mem), so a tile that changes under the clouds gives nothing away. Gems glimmer through the clouds from
+   FOG_GLIM steps further out. A flare lights up an area for the rest of that turn. */
+const FOG_GLIM = 2, FLARES = 2, FLARE_R = 3, PEEK_EVERY = 5;
+const fogR = () => G.board.sq ? 3 : 2;
+// the tiles player p sees now, and (ring) the tiles up to `extra` steps further out
+function fogVision(s, p, extra) {
+  const vis = new Uint8Array(s.N), nb = G.board.nbrAll || s.nbr, ring = [];
+  let front = [];
+  for (let i = 0; i < s.N; i++) if (s.own[i] >= 0 && sameSide(s, s.own[i], p)) { vis[i] = 1; front.push(i); }   // a team game: partners share what they see
+  const R = fogR();
+  for (let d = 0; d < R + extra; d++) {
+    const nx = [];
+    for (const i of front) for (const j of nb[i]) if (!vis[j]) { vis[j] = d < R ? 1 : 2; nx.push(j); }
+    front = nx;
+  }
+  if (extra) for (let i = 0; i < s.N; i++) if (vis[i] === 2) { vis[i] = 0; ring.push(i); }
+  return { vis, ring };
+}
+function fogMem(p) {
+  const N = G.s.N;
+  if (!G.mem) G.mem = [];
+  return G.mem[p] || (G.mem[p] = { own: new Int8Array(N), col: new Int8Array(N), kind: new Uint8Array(N), item: new Uint8Array(N) });
+}
 function updateVisibility() {
   if (!G) return;
   G.fogOn = !!G.cfg.fog && G.humans.some(Boolean);
-  if (!G.fogOn) { G.vis = null; return; }
-  const s = G.s, v = G.viewer, vis = new Uint8Array(s.N);
-  let front = [];
-  for (let i = 0; i < s.N; i++) if (s.own[i] === v) { vis[i] = 1; front.push(i); }
-  for (let d = 0; d < (G.board.sq ? 3 : 2); d++) {
-    const nx = [];
-    for (const i of front) for (const j of (G.board.nbrAll || s.nbr)[i]) if (!vis[j]) { vis[j] = 1; nx.push(j); }
-    front = nx;
-  }
-  const ex = G.explored[v];
-  for (let i = 0; i < s.N; i++) if (vis[i]) ex[i] = 1;
+  if (!G.fogOn) { G.vis = null; G.glim = null; return; }
+  const s = G.s, v = G.viewer, { vis, ring } = fogVision(s, v, FOG_GLIM);
+  const f = G.flare;
+  if (f && f.p === v && f.moves === s.moves && s.turn === v) for (const i of f.tiles) vis[i] = 1;
+  const ex = G.explored[v], m = fogMem(v);
+  for (let i = 0; i < s.N; i++) if (vis[i]) { ex[i] = 1; m.own[i] = s.own[i]; m.col[i] = s.col[i]; m.kind[i] = s.kind[i]; m.item[i] = s.item[i]; }
   G.vis = vis;
+  G.glim = ring.filter(i => !vis[i] && s.item[i] === ITEM.GEM && s.kind[i] !== 1);
 }
 function fogState(i) {
   if (!G.fogOn || G.s.over) return 2;
   if (G.vis[i]) return 2;
   return G.explored[G.viewer][i] ? 1 : 0;
+}
+// While a frame is drawn, the tiles seen before show what the viewer saw then: their fields are swapped with the memory
+// and swapped back straight after (draw() does that in a finally, so the game state is never left changed).
+const FOGSWAP = { on: false, tiles: null };
+function fogSwap(fogs) {
+  if (!G.fogOn || G.s.over) return;
+  const s = G.s, m = fogMem(G.viewer), t = [];
+  for (let i = 0; i < s.N; i++) if (fogs[i] === 1) t.push(i);
+  if (!t.length) return;
+  const sw = i => { let x = s.own[i]; s.own[i] = m.own[i]; m.own[i] = x; x = s.col[i]; s.col[i] = m.col[i]; m.col[i] = x; x = s.kind[i]; s.kind[i] = m.kind[i]; m.kind[i] = x; x = s.item[i]; s.item[i] = m.item[i]; m.item[i] = x; };
+  t.forEach(sw); FOGSWAP.on = true; FOGSWAP.tiles = t; FOGSWAP.sw = sw;
+}
+function fogUnswap() { if (!FOGSWAP.on) return; FOGSWAP.tiles.forEach(FOGSWAP.sw); FOGSWAP.on = false; FOGSWAP.tiles = null; }
+// The board as player p can know it (computer players and Hint under fog): what p cannot see now is guessed. Hidden tiles
+// become free tiles of made-up colours without gems, powers, prisms or walls, and hidden parts of other territories turn
+// into such tiles too. The guess is the same every time for the same position (online, any device can play the computer).
+function fogMask(s, p) {
+  const t = cloneState(s), { vis } = fogVision(s, p, 0);
+  let h = (Math.imul(s.moves + 1, 2654435761) ^ Math.imul(p + 7, 40503) ^ (G.cfg.seed ? hashStr(String(G.cfg.seed)) : 0)) >>> 0;
+  const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let x = h; x = Math.imul(x ^ x >>> 15, x | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  for (let i = 0; i < t.N; i++) {
+    if (vis[i]) continue;
+    if (t.kind[i] === 1) { t.total++; t.unowned++; }                 // a wall: now a free tile
+    else if (t.own[i] >= 0) { t.own[i] = -1; t.total++; t.unowned++; }   // someone's territory: the score stays, the tile is free
+    else t.total -= t.val[i] - 1;                                      // a free tile: worth 1
+    t.kind[i] = 0; t.val[i] = 1; t.item[i] = 0; t.col[i] = Math.floor(rnd() * t.K);
+  }
+  return t;
+}
+// the board as the computer player (or Hint) may use it: everything without fog, the guessed board with it
+function fogView(s, p) { return G && G.fogOn && !s.over ? fogMask(s, p) : cloneState(s); }
+// Every PEEK_EVERY-th round the clouds part over the scores, for the turn of the player who looks.
+function fogPeek() { const s = G.s; return G.fogOn && !s.over && s.turn === G.viewer && s.moves >= s.P && Math.floor(s.moves / s.P) % PEEK_EVERY === PEEK_EVERY - 1; }
+// a move (or power) whose details stay under the clouds for the player who looks
+// Under fog nobody sees which colour another player (not a partner) holds: not on the chips, not as numbers on the colour
+// buttons. Colours that are taken still cannot be picked, so they still look unavailable: with two players that alone tells
+// the other player's colour (the rules need it), with three or four only which colours are taken, not by whom.
+function colourHidden(p) { return !!G && G.fogOn && !G.s.over && !sameSide(G.s, p, G.viewer); }
+function fogVague(p) { return G.fogOn && !G.s.over && !(G.local[p] && (G.online || G.humanCount === 1)); }
+
+/* ---------- the clouds ----------
+   One layer of soft cumulus puffs over every hidden tile (built once per fog change, like BASE), and a second layer of light
+   on the puffs' tops. Both drift a little against each other, slowly, so the clouds look alive; the edge is bumpy and soft,
+   never a tile outline. Tiles seen before get a thin mist. */
+const FOG = { cv: null, hi: null, key: null, any: false };
+function fogColours() {
+  const f = (TH.fog || '#c5cddc').trim(), c = /^#([0-9a-f]{6})$/i.test(f) ? [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16)) : [197, 205, 220];
+  const dk = LOOKDARK, w = [255, 255, 255], mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  return dk ? { body: mix(c, [120, 138, 168], 0.42), hi: mix(c, [214, 226, 245], 0.55), lo: mix(c, [0, 0, 0], 0.35) }
+    : { body: mix(c, w, 0.62), hi: w, lo: mix(c, [80, 92, 118], 0.35) };
+}
+function fogLayers(fogs) {
+  const s = G.s, b = G.board, N = s.N, w = cv.width, h = cv.height;
+  let k = 2166136261; for (let i = 0; i < N; i++) k = Math.imul(k ^ fogs[i], 16777619);
+  const key = [k >>> 0, w, h, L.s, L.dpr, L.w, LOOK, LOOKDARK, TH.fog, G.id].join('|');
+  FOG.any = false; for (let i = 0; i < N; i++) if (fogs[i] !== 2) { FOG.any = true; break; }
+  if (!FOG.any) return null;
+  if (FOG.key === key && FOG.cv) return FOG;
+  const mk = o => { if (!o || o.width !== w || o.height !== h) { o = document.createElement('canvas'); o.width = w; o.height = h; } return o; };
+  FOG.cv = mk(FOG.cv); FOG.hi = mk(FOG.hi); FOG.key = key;
+  const C = fogColours(), mixC = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const d = b.sq ? 2 * L.s * b.halfH : Math.sqrt(3) * L.s;   // distance between neighbouring tiles
+  const rnd = (i, n) => { let x = Math.imul(i * 31 + n, 2654435761) >>> 0; x ^= x >>> 13; x = Math.imul(x, 1274126177) >>> 0; return (x >>> 0) / 4294967296; };
+  const puffs = [];
+  for (let i = 0; i < N; i++) {   // one big soft puff per hidden tile and a smaller one beside it: they overlap into one cloud
+    if (fogs[i] !== 0) continue;
+    const x = L.px[i], y = L.py[i], a = rnd(i, 4) * Math.PI * 2;
+    puffs.push([x + (rnd(i, 1) - 0.5) * d * 0.14, y + (rnd(i, 2) - 0.5) * d * 0.14, d * (0.62 + rnd(i, 3) * 0.16), i]);
+    puffs.push([x + Math.cos(a) * d * 0.22, y + Math.sin(a) * d * 0.22, d * (0.4 + rnd(i, 5) * 0.14), i]);
+  }
+  puffs.sort((p1, p2) => p1[1] - p2[1]);   // lower puffs over higher ones: a heap of cloud lit from above
+  let g = FOG.cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+  for (let i = 0; i < N; i++) {   // a thin mist over tiles seen before
+    if (fogs[i] !== 1) continue;
+    const x = L.px[i], y = L.py[i], gr = g.createRadialGradient(x, y, d * 0.1, x, y, d * 0.8);
+    gr.addColorStop(0, rgba(C.body, 0.42)); gr.addColorStop(0.55, rgba(C.body, 0.32)); gr.addColorStop(1, rgba(C.body, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, d * 0.8, 0, 7); g.fill();
+  }
+  for (let i = 0; i < N; i++) {   // a solid core, so no board shows through between the puffs
+    if (fogs[i] !== 0) continue;
+    const x = L.px[i], y = L.py[i], hs = L.s * b.halfH;
+    g.fillStyle = rgba(C.body, 1); g.beginPath();
+    // a square tile deep in the cloud fills its whole square (round cores leave holes at square corners); at the cloud's edge a round core
+    const nb = (b.nbrAll || s.nbr)[i], deep = b.sq && nb.length === 4 && nb.every(j => fogs[j] === 0);
+    if (deep) g.rect(x - hs * 1.02, y - hs * 1.02, 2.04 * hs, 2.04 * hs); else g.arc(x, y, d * 0.58, 0, 7);
+    g.fill();
+  }
+  for (const [x, y, r] of puffs) {   // the shade under each puff gives the cloud its volume
+    const yy = y + r * 0.16, gr = g.createRadialGradient(x, yy, r * 0.3, x, yy, r);
+    gr.addColorStop(0, rgba(C.lo, 0.55)); gr.addColorStop(0.75, rgba(C.lo, 0.3)); gr.addColorStop(1, rgba(C.lo, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, yy, r, 0, 7); g.fill();
+  }
+  for (const [x, y, r, i] of puffs) {   // the puff itself: some lit at the top left, its edge fades out (no outline anywhere)
+    const lit = rnd(i, Math.round(r)) < 0.5, gr = g.createRadialGradient(x - r * 0.28, y - r * 0.34, 0, x, y, r);
+    gr.addColorStop(0, rgba(lit ? mixC(C.body, C.hi, LOOKDARK ? 0.45 : 0.7) : C.body, 0.95)); gr.addColorStop(0.6, rgba(C.body, 0.95)); gr.addColorStop(0.82, rgba(C.body, 0.82)); gr.addColorStop(1, rgba(C.body, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  // big soft shadows across several tiles break up the even pattern (only on the cloud: source-atop)
+  g.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < N; i++) {
+    if (fogs[i] !== 0 || rnd(i, 88) > 0.16) continue;
+    const x = L.px[i] + (rnd(i, 89) - 0.5) * d, y = L.py[i] + (rnd(i, 90) - 0.5) * d, R = d * (1.3 + rnd(i, 91) * 1.1), gr = g.createRadialGradient(x, y, 0, x, y, R);
+    gr.addColorStop(0, rgba(C.lo, LOOKDARK ? 0.32 : 0.22)); gr.addColorStop(1, rgba(C.lo, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  g = FOG.hi.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+  for (let i = 0; i < N; i++) {   // wide patches of light over the clouds: this layer drifts against the other
+    if (fogs[i] !== 0 || rnd(i, 77) > 0.24) continue;
+    const x = L.px[i] + (rnd(i, 78) - 0.5) * d, y = L.py[i] + (rnd(i, 79) - 0.5) * d, R = d * (1.2 + rnd(i, 80) * 1.2), gr = g.createRadialGradient(x, y, 0, x, y, R);
+    gr.addColorStop(0, rgba(C.hi, LOOKDARK ? 0.3 : 0.7)); gr.addColorStop(0.5, rgba(C.hi, LOOKDARK ? 0.12 : 0.3)); gr.addColorStop(1, rgba(C.hi, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+  }
+  // the clouds stay over the hidden tiles: the light only where there is cloud
+  g.globalCompositeOperation = 'destination-in'; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(FOG.cv, 0, 0); g.globalCompositeOperation = 'source-over';
+  return FOG;
+}
+function drawClouds(fogs, now) {
+  const F = fogLayers(fogs);
+  if (F) {
+    const d = L.s, t = REDUCED ? 0 : now;
+    const ax = Math.sin(t / 3100) * d * 0.07, ay = Math.cos(t / 3900) * d * 0.05;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(F.cv, Math.round(ax * L.dpr), Math.round(ay * L.dpr));
+    ctx.globalAlpha = REDUCED ? 0.8 : 0.6 + 0.3 * Math.sin(t / 2300);
+    ctx.drawImage(F.hi, Math.round((ax - Math.sin(t / 2700) * d * 0.12) * L.dpr), Math.round((ay - Math.cos(t / 3300) * d * 0.06) * L.dpr));
+    ctx.restore();
+  }
+  // gems a little beyond what you see glimmer through the clouds
+  if (G.glim && G.glim.length) for (const i of G.glim) {
+    const ph = REDUCED ? 0.7 : 0.5 + 0.5 * Math.sin(now / 520 + i * 1.7), x = L.px[i], y = L.py[i], r = L.s * (0.32 + 0.22 * ph);
+    ctx.save(); ctx.globalAlpha = 0.35 + 0.6 * ph; ctx.fillStyle = LOOKDARK ? '#fff' : '#ffc94a'; ctx.shadowColor = LOOKDARK ? 'rgba(255,255,255,.9)' : 'rgba(255,170,40,.85)'; ctx.shadowBlur = r * 1.4;   // (on white clouds a white glint would not show)
+    ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+    ctx.restore();
+  }
+  // king of the hill: the golden tiles are known from the start, so their frames show through the clouds (only where they are,
+  // never whether a hidden one is taken or has gone under)
+  if (G.s.gold) {
+    const hs = L.s * G.board.halfH;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.globalAlpha = 0.85;
+    for (let i = 0; i < G.s.N; i++) if (G.s.gold[i] && fogs[i] === 0) {
+      tilePath(L.px[i], L.py[i], hs * 0.8, ctx, G.board.sq, LOOKS[LOOK]);
+      ctx.strokeStyle = 'rgba(60,40,0,.45)'; ctx.lineWidth = Math.max(3, L.s * 0.22); ctx.stroke();
+      ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = Math.max(1.4, L.s * 0.11); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // a flare that was just lit: a bright burst that opens the clouds
+  const fx = G.flareFx;
+  if (fx) {
+    const e = (now - fx.t0) / 900;
+    if (e >= 1) G.flareFx = null;
+    else {
+      const x = L.px[fx.i], y = L.py[fx.i], R = L.s * (1.5 + 6 * e), gr = ctx.createRadialGradient(x, y, 0, x, y, R);
+      gr.addColorStop(0, `rgba(255,244,214,${0.9 * (1 - e)})`); gr.addColorStop(0.4, `rgba(255,214,140,${0.45 * (1 - e)})`); gr.addColorStop(1, 'rgba(255,200,120,0)');
+      ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.restore();
+    }
+  }
 }
 
 function animFor(i, now) {
@@ -5109,12 +5798,13 @@ function drawGlyph(g, x, y, size, color, lw) {
 
 function drawCell(i, x, y, r, now, fog) {
   const s = G.s, k = s.kind[i], st = LOOKS[LOOK], sq = G.board.sq;
-  if (fog === 0) { tilePath(x, y, r, ctx, sq, st); ctx.fillStyle = TH.fog; ctx.fill(); return; }
+  if (fog === 0) return;   // under the clouds (drawClouds)
   const an = animFor(i, now);
   let rr = r;
   const pop = !!(an && an.pop && an.p > 0);
   if (pop) rr = r * (1 + 0.14 * Math.sin(Math.PI * an.p));
-  if (k === 1) {
+  if (k === 1 && s.liv && !s.liv.base[i]) drawSunk(i, x, y, rr, now, an, st, sq);
+  else if (k === 1) {
     tilePath(x, y, rr, ctx, sq, st);
     ctx.fillStyle = TH.wall; ctx.fill();
     tilePath(x, y, rr * 0.58, ctx, sq, st); ctx.strokeStyle = TH['wall-2']; ctx.lineWidth = Math.max(1.5, L.s * 0.1); ctx.stroke();
@@ -5138,7 +5828,6 @@ function drawCell(i, x, y, r, now, fog) {
     else if (moving || pop || !PAL_RGB[ci] || pulsing) paintTile(ctx, sq, x, y, rr, c, st, L.dpr);
     else { const sp = tileSprite(st, ci, r, sq); ctx.drawImage(sp.cv, x - sp.w / 2, y - sp.w / 2, sp.w, sp.w); }
   }
-  if (fog === 1) { tilePath(x, y, r, ctx, sq, st); ctx.fillStyle = TH.fog; ctx.globalAlpha *= 0.55; ctx.fill(); ctx.globalAlpha /= 0.55; }
 }
 
 // the colour a tile has right now (mid-fade while it is changing)
@@ -5148,9 +5837,58 @@ function tileRgb(i, now) {
   if (an && an.from) { const t = an.lin ? an.p : ease(an.p); c = [0, 1, 2].map(q => an.from[q] + (c[q] - an.from[q]) * t); }
   return c;
 }
+/* Living boards (e35_twists.js): water and lava tiles. A tile that just went under fades from its old colour (G.anim). */
+const CROWN_D = 'M4.5 17.5L3.5 8l5 4L12 5.5l3.5 6.5 5-4-1 9.5z';
+function drawSunk(i, x, y, r, now, an, st, sq) {
+  const lava = G.s.liv.m === 'l', vent = lava && G.s.liv.vents.includes(i);
+  let a = 1;
+  if (an && an.from) { a = ease(an.p); tilePath(x, y, r, ctx, sq, st); ctx.fillStyle = rgbStr(an.from); ctx.fill(); }
+  ctx.save(); ctx.globalAlpha *= a;
+  tilePath(x, y, r, ctx, sq, st);
+  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.1, x, y, r * 1.2);
+  if (lava) { g.addColorStop(0, vent ? '#fff1a8' : '#ffc23d'); g.addColorStop(0.5, '#f0601e'); g.addColorStop(1, '#8a1f0c'); }
+  else { g.addColorStop(0, '#8fdcff'); g.addColorStop(0.55, '#3a9be0'); g.addColorStop(1, '#1f5fae'); }
+  ctx.fillStyle = g; ctx.fill();
+  ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.2, L.s * 0.09);
+  if (lava) {   // a dark crust with cracks; a volcano has a crater
+    ctx.strokeStyle = 'rgba(70,12,4,.55)'; ctx.beginPath();
+    ctx.moveTo(x - r * 0.5, y - r * 0.1); ctx.lineTo(x - r * 0.1, y + r * 0.15); ctx.lineTo(x + r * 0.15, y - r * 0.35);
+    ctx.moveTo(x - r * 0.1, y + r * 0.15); ctx.lineTo(x + r * 0.05, y + r * 0.55); ctx.stroke();
+    if (vent) { ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, 7); ctx.fillStyle = 'rgba(60,10,2,.75)'; ctx.fill(); ctx.beginPath(); ctx.arc(x, y, r * 0.2, 0, 7); ctx.fillStyle = '#ffe27a'; ctx.fill(); }
+  } else {      // two small waves
+    ctx.strokeStyle = 'rgba(255,255,255,.7)';
+    for (const dy of [-0.2, 0.25]) {
+      ctx.beginPath(); const yy = y + r * dy;
+      ctx.moveTo(x - r * 0.5, yy); ctx.quadraticCurveTo(x - r * 0.25, yy - r * 0.2, x, yy); ctx.quadraticCurveTo(x + r * 0.25, yy + r * 0.2, x + r * 0.5, yy);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+// King of the hill: a gold frame on the golden tiles (and a crown while nobody holds one). The hill shows through the fog.
+function drawGold(i, x, y, r, fog) {
+  const s = G.s;
+  if (!s.gold || !s.gold[i] || s.kind[i] === 1 || s.val[i] !== GOLD_PTS) return;
+  tilePath(x, y, r * 0.8, ctx, G.board.sq, LOOKS[LOOK]);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(60,40,0,.55)'; ctx.lineWidth = Math.max(3, L.s * 0.24); ctx.stroke();
+  ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = Math.max(1.6, L.s * 0.13); ctx.stroke();
+  if (fog === 2 && s.own[i] === -1 && !s.item[i]) drawGlyph(CROWN_D, x, y, r * 0.95, '#ffe27a', 2);
+}
+// The tiles that go under at the next rise or spread, marked during the round before it (G.livSoon, set by renderAll).
+function drawSoon(i, x, y, r) {
+  if (!G.livSoon || !G.livSoon.has(i)) return;
+  tilePath(x, y, r * 0.86, ctx, G.board.sq, LOOKS[LOOK]);
+  ctx.save(); ctx.setLineDash([L.s * 0.22, L.s * 0.16]); ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = Math.max(2.6, L.s * 0.2); ctx.stroke();
+  ctx.strokeStyle = G.s.liv.m === 'l' ? '#ff8a3d' : '#7fd4ff'; ctx.lineWidth = Math.max(1.4, L.s * 0.11); ctx.stroke();
+  ctx.restore();
+}
 function drawTop(i, x, y, r, now, fog) {
   const s = G.s;
+  if (s.gold && fog) drawGold(i, x, y, r, fog);   // (hidden ones: drawClouds)
   if (fog === 0) return;
+  if (G.livSoon && fog === 2) drawSoon(i, x, y, r);
   if (s.item[i] === ITEM.GEM && s.kind[i] !== 1) drawGlyph(GEM_D, x, y, r * 1.15, '#fff', 2);
   else if (s.item[i] >= 2) drawGlyph(POWER_INFO[s.item[i] - 2].d, x, y, r * 1.2, '#fff', 2.2);
   else if (G.symbols && s.own[i] === -1 && s.kind[i] === 0) drawGlyph(GLYPHS[s.col[i]], x, y, r * 0.8, '#fff', 2.6);
@@ -5163,7 +5901,8 @@ function drawTop(i, x, y, r, now, fog) {
   }
 }
 
-function draw(now) {
+function draw(now) { try { drawBoard(now); } finally { fogUnswap(); } }
+function drawBoard(now) {
   ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
   ctx.clearRect(0, 0, L.w, L.h);
   if (!G || !L.px || G.curtain) return;
@@ -5183,6 +5922,7 @@ function draw(now) {
   offs.push([0, 0]);
   const fogs = new Uint8Array(N);
   for (let i = 0; i < N; i++) fogs[i] = fogState(i);
+  fogSwap(fogs);   // tiles seen before are drawn as they were seen
   const LEGK = legendFrame(), legTile = i => !!LEGK && s.own[i] >= 0 && !!LEGK[s.own[i]] && fogs[i] === 2 && s.kind[i] !== 1;   // legendary territory (u48_legendary.js)
   const lifted = new Set();   // tiles that are lifted right now are drawn only in their lifted place, nothing of them stays behind
   if (st.anim && st.anim.group && G.pops) for (const pp of G.pops) if (now >= pp.t0 && now - pp.t0 < st.anim.up + st.anim.hold + st.anim.down) for (const i of pp.tiles) if (fogs[i] === 2 && s.kind[i] !== 1 && !legTile(i)) lifted.add(i);
@@ -5199,9 +5939,20 @@ function draw(now) {
   const cached0 = quiet && !BASE.prisms;
   // your outline (and its glow on your move) changes only with your territory: in a quiet frame it is part of BASE, so a waiting
   // board pays nothing for it (with a legendary territory it is drawn on top of the body each frame instead)
-  const me = meP(), meGlow = me >= 0 && s.turn === me && !s.over && canAct(), meInBase = cached0 && me >= 0 && !LEGK;
+  // While tiles are being claimed, the borders of the territories that changed fade out so they do not cover the animation,
+  // and come back once it is over (quickly out, gently back in; startAnim names the players)
+  const EF = G.edgeFade;
+  if (EF) {
+    const dt = Math.min(100, Math.max(0, now - EF.at)); EF.at = now;
+    for (const [p, a] of EF.a) {
+      const out = now < EF.end.get(p), v = out ? Math.max(0, a - dt / 110) : Math.min(1, a + dt / 280);
+      if (v >= 1 && !out) { EF.a.delete(p); EF.end.delete(p); } else EF.a.set(p, v);
+    }
+  }
+  const edgeA = p => { const a = EF && EF.a.get(p); return a == null ? 1 : a * a * (3 - 2 * a); };
+  const me = meP(), meGlow = me >= 0 && s.turn === me && !s.over && canAct(), meInBase = cached0 && me >= 0 && !LEGK && edgeA(me) === 1;
   if (cached0) {
-    const pq = PULSE.q, key = boardSig(fogs, [meInBase ? me + (meGlow ? 'g' : '') : '', G.id, L.w, L.h, L.dpr, L.s, LOOK, LOOKDARK, PAL.join(), G.symbols ? 1 : 0, G.pocket ? 1 : 0, s.over ? 1 : 0, PULSE.owner, LEGK ? LEGK.join() : '', legPend, TH.wall, TH.fog, TH['wall-2']].join('|'));
+    const pq = PULSE.q, key = boardSig(fogs, [meInBase ? me + (meGlow ? 'g' : '') : '', G.id, L.w, L.h, L.dpr, L.s, LOOK, LOOKDARK, PAL.join(), G.symbols ? 1 : 0, G.pocket ? 1 : 0, s.over ? 1 : 0, PULSE.owner, LEGK ? LEGK.join() : '', legPend, TH.wall, TH.fog, TH['wall-2'], G.livKey || ''].join('|'));
     const layer = (o, build) => {
       const w = cv.width, h = cv.height;
       if (!o.cv || o.cv.width !== w || o.cv.height !== h) { o.cv = document.createElement('canvas'); o.cv.width = w; o.cv.height = h; o.key = null; }
@@ -5276,11 +6027,12 @@ function draw(now) {
   if (!withShadowLater) boardShadow();
   }
   function mineEdge() {   // your territory: a soft glow on your move, then the outline in your colour over a dark edge
+    const k = edgeA(me); if (k <= 0) return;
     const g = edgePath(me), c = lighten(myRgb(me, now), 0.3), W = Math.max(2.5, L.s * 0.2);
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    if (meGlow) { ctx.strokeStyle = rgbStr(c); [[5.2, 0.1], [3.6, 0.16], [2.4, 0.24]].forEach(([m, a]) => { ctx.globalAlpha = a; ctx.lineWidth = W * m; ctx.stroke(g); }); }
-    ctx.globalAlpha = 0.9; ctx.strokeStyle = TH.bink; ctx.lineWidth = W + 2.5; ctx.stroke(g);
-    ctx.globalAlpha = 1; ctx.strokeStyle = rgbStr(c); ctx.lineWidth = W; ctx.stroke(g);
+    if (meGlow) { ctx.strokeStyle = rgbStr(c); [[5.2, 0.1], [3.6, 0.16], [2.4, 0.24]].forEach(([m, a]) => { ctx.globalAlpha = a * k; ctx.lineWidth = W * m; ctx.stroke(g); }); }
+    ctx.globalAlpha = 0.9 * k; ctx.strokeStyle = TH.bink; ctx.lineWidth = W + 2.5; ctx.stroke(g);
+    ctx.globalAlpha = k; ctx.strokeStyle = rgbStr(c); ctx.lineWidth = W; ctx.stroke(g);
     ctx.restore();
   }
   function litFill() {   // light from above: the top of the board is a touch brighter, the bottom a touch darker (tiles only)
@@ -5319,6 +6071,7 @@ function draw(now) {
     }
   }
   if (!cached0 || LEGK) boardShadow();   // (in BASE already otherwise)
+  if (G.fogOn && !s.over) drawClouds(fogs, now);
   // territory borders. Yours (when this screen belongs to one player) is a clear outline in your own colour, with a soft glow
   // while it is your move; the others' borders are thinner. Looks without borders (Pop Glass) still show your outline.
   const lw = Math.max(2, L.s * 0.15);
@@ -5354,8 +6107,9 @@ function draw(now) {
       continue;
     }
     if (st.noBorders) continue;
+    const k = edgeA(p); if (k <= 0) continue;
     ctx.strokeStyle = TH.bink; ctx.lineWidth = (active ? lw * 1.35 : lw) * (me >= 0 ? 0.7 : 1);
-    ctx.globalAlpha = active && borderPulses() ? 0.75 + 0.25 * Math.sin(now / 260) : 1;
+    ctx.globalAlpha = k * (active && borderPulses() ? 0.75 + 0.25 * Math.sin(now / 260) : 1);
     ctx.stroke(edgePath(p));
   }
   ctx.globalAlpha = 1;
@@ -5430,7 +6184,8 @@ function borderPulses() { return !REDUCED && !!G && !G.s.over && (!G.online || c
 function boardBusy(now) {
   for (const [i, a] of G.anim) if (now - a.t0 >= a.dur) G.anim.delete(i);   // (tiles drawn as a legendary body never ask animFor)
   if (G.anim.size || (G.fx && G.fx.length) || (G.leg && G.leg.t.size)) return true;
-  if ((G.pops && G.pops.length) || BASE.greek) return true;
+  if ((G.pops && G.pops.length) || BASE.greek || G.flareFx) return true;
+  if (G.edgeFade && G.edgeFade.a.size) return true;   // a territory border fading back in after a claim
   if (G.youT != null && now - G.youT < YOU_MS) return true;   // the "You" marker
   if (G.leg && G.leg.col.some(c => c && now - c.t < 650)) return true;   // a legendary territory changing colour
   return PULSE.t > 0.004 && !(LOOKS[LOOK].pulse && canAct());          // the breathing fading out after a pick
@@ -5440,6 +6195,7 @@ function boardAmbient(now) {
   if (now - ambLast > AMB_REST) return false;
   if (borderPulses() || (LOOKS[LOOK].pulse && canAct() && !G.s.over)) return true;
   if (BASE.prisms || legendFrame()) return true;
+  if (G.fogOn && !G.s.over && (FOG.any || (G.glim && G.glim.length))) return true;   // drifting clouds, glimmering gems
   return !!(G.mode && G.mode.type === 'bomb' && G.mode.target != null);
 }
 function boardWake() { ambLast = performance.now(); requestDraw(); }
@@ -5469,8 +6225,8 @@ function clearTimers() { if (G) { G.timers.forEach(clearTimeout); G.timers = [];
 /* ---------- who moves first ----------
    Moving first is a real advantage, so it changes hands. Offline: a random seat for the first game on this device, then the
    next seat in turn order every game (stored under hexfill.first). The daily board always lets the player begin.
-   Online the seat order in the game record decides: seat 1 moves first, and olBegin picks a random order for a room's first
-   game and rotates it by one seat for every rematch or new board, so all devices agree and older pages replay games unchanged.
+   Online the seat order in the game record decides: seat 1 moves first, and olBegin shuffles the seats for every game (olSeatOrder:
+   new start areas each time, while the first move passes round the room in turn), so all devices agree and older pages replay games unchanged.
    Tests that rely on seat 1 starting set window.__KF_FIXED_START. */
 const FIRST_KEY = 'hexfill.first';
 function fixedStart() { return !!window.__KF_FIXED_START; }
@@ -5490,7 +6246,7 @@ function maybeShowStarter() {
   G.msg = text + '.';
   const b = $('#starter');
   $('#starterT').textContent = text;
-  b.querySelector('.dot').style.background = PAL[G.s.pcol[p]];
+  b.querySelector('.dot').style.background = colourHidden(p) ? '' : PAL[G.s.pcol[p]];
   b.hidden = false;
   later(hideStarter, 1800);
 }
@@ -5501,9 +6257,10 @@ function firstMoveHold() { return G && G.starterShown && G.s.moves === 0 ? 1200 
 function startGame(cfg, opts) {
   if (G) { clearTimers(); if (G.online && G.online.unsub) { G.online.unsub(); G.online.unsub = null; } }
   cfg = normalizeCfg(Object.assign({}, cfg));
-  const gen = generate(cfg);
   const ol = (opts && opts.online) || null;      // an online game: { code, n, uid, uids, names, pal }
-  const starter = !ol && !(opts && opts.daily) ? nextStarter(cfg.players) : 0;   // online and on the daily board seat 1 begins
+  const gen = generate(cfg, ol ? ol.rv || 1 : 0); // an online game's board is built by the rules version it was started with
+  const boss = !ol && opts && opts.boss ? bossSetup(opts.boss) : null;   // a boss fight (u97_boss.js): the god decides who begins
+  const starter = boss ? boss.starter : !ol && !(opts && opts.daily) ? nextStarter(cfg.players) : 0;   // online and on the daily board seat 1 begins
   gen.state.turn = starter;
   if (ol) gen.state.rv = ol.rv || 1;             // an online game plays by the rules version it was started with
   if (gen.state.draftPool) setDraftOrder(gen.state, starter);   // with a draft, the picks come first (see the engine)
@@ -5517,14 +6274,15 @@ function startGame(cfg, opts) {
   // local[p]: this device plays seat p (offline that is every human seat; online only the seat that belongs to this player)
   const local = ol ? humans.map((h, p) => h && ol.uids[p] === ol.uid) : humans.slice();
   const mySeat = ol ? ol.uids.indexOf(ol.uid) : -1;
+  if (boss) names[boss.seat] = BOSSES[boss.id].god;
   G = {
     cfg, board: gen.board, s: gen.state, starts: gen.starts, humans, local, levels: slots, names, humanCount,
-    daily: (opts && opts.daily) || null, busy: false, mode: null, history: [], assisted: false, finished: false,
-    anim: new Map(), symbols: LS.get('hexfill.symbols', false), inspect: null, vis: null, fogOn: false,
+    daily: (opts && opts.daily) || null, boss, busy: false, mode: null, history: [], assisted: false, finished: false,
+    anim: new Map(), symbols: LS.get('hexfill.symbols', false), inspect: null, vis: null, fogOn: false, mem: null, glim: null, flare: null, flareFx: null, flares: slots.map((x, p) => ol && p === mySeat ? Math.max(0, FLARES - (+LS.get(`hexfill.flare.${ol.code}.${ol.n}`, 0) || 0)) : FLARES),
     explored: slots.map(() => new Uint8Array(gen.state.N)), viewer: ol ? Math.max(0, mySeat) : Math.max(0, humans.indexOf(true)),
     curtain: false, hintC: null, timers: [], msg: '', tip: '', lastHuman: -1, starterShown: false,
     tmLeft: (cfg.timer | 0) * 1000, tmAt: performance.now(),
-    online: ol ? { code: ol.code, n: ol.n, ser: ol.ser || null, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), orig: (ol.orig || ol.uids).slice(), asked: new Set(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '', async: !!ol.async, lastAt: ol.t || 0, done: {}, saved: null } : null
+    online: ol ? { code: ol.code, n: ol.n, ls: ol.ls || null, ser: ol.ser || null, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), orig: (ol.orig || ol.uids).slice(), asked: new Set(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '', async: !!ol.async, lastAt: ol.t || 0, done: {}, saved: null } : null
   };
   document.body.dataset.tile = G.board.sq ? 'sq' : 'hex';
   document.body.classList.toggle('online', !!ol);
@@ -5626,6 +6384,11 @@ function renderModes() {
     else if (inDraft(s)) pills.push(`Draft: ${plural(s.draftOrder.length - s.draftIx, 'pick')} left`);
     else pills.push(s.cuMode === 'c' ? `${name} ${s.cuN} turns` : s.draftPool ? name : `${name} ${s.cuN} each`);
   }
+  if (s.gold) pills.push(`King of the hill: gold = ${GOLD_PTS}`);
+  if (s.liv) {
+    const n = livIn(s), name = s.liv.m === 'l' ? 'Lava' : 'Tide';
+    pills.push(n ? `${name} in ${plural(n, 'turn')}` : s.liv.m === 't' ? 'Tide at its highest' : 'Lava');
+  }
   const box = $('#modes');
   box.hidden = !pills.length;
   box.innerHTML = pills.map(t => `<span>${t}</span>`).join('');
@@ -5637,9 +6400,15 @@ function refreshPockets() {
   const owner = new Int8Array(s.N); scanPockets(s, owner);
   G.pocket = { owner, tiles: Array.from(POCKET_TILES).slice(0, s.P), pts: Array.from(POCKET_PTS).slice(0, s.P) };
 }
+// Living boards: the tiles that go under at the next rise or spread, shown during the round before it.
+function refreshLiving() {
+  const s = G.s, n = livIn(s);
+  G.livSoon = s.liv && n && n <= s.P ? new Set(livNext(s)) : null;
+  G.livKey = G.livSoon ? Array.from(G.livSoon).join() : '';
+}
 function renderAll() {
   if (!G) return;
-  refreshPockets();
+  refreshPockets(); refreshLiving();
   renderChips(); renderModes(); renderPalette(); renderTray(); renderStatus(); renderTimer(); renderActionBar();
   $('#btnUndo').title = G.cfg.timer ? 'Undo is off in timed games' : 'Undo (U)';
   $('#btnUndo').disabled = !!G.online || !(G.humans.some(Boolean)) || G.cfg.timer > 0 || G.busy || G.s.over || G.curtain || !(G.s.used || G.history.length > 1);
@@ -5647,7 +6416,7 @@ function renderAll() {
   requestDraw();
 }
 function renderChips() {
-  const s = G.s, hiddenFor = p => G.fogOn && !s.over && p !== G.viewer;
+  const s = G.s, peek = fogPeek(), hiddenFor = p => G.fogOn && !s.over && !sameSide(s, p, G.viewer) && !peek;   // partners see each other (the score peek shows scores, not colours)
   const reserveInv = G.cfg.powers || !s.stuckEnds;     // that line can appear during the game, so its room is always kept
   let html = '';
   for (let p = 0; p < s.P; p++) {
@@ -5656,26 +6425,59 @@ function renderChips() {
     if (s.limit) { const n = Math.max(0, s.left[p]); lf = `<small class="lf${n === 1 && !s.over ? ' last' : ''}">${s.over ? 'done' : n + ' left'}</small>`; }
     else if (s.cu && (s.cuMode === 'r' || s.cuMode === 'h') && !hid) { const n = chargesLeft(s, p); lf = `<small class="lf${n <= 1 && !s.over ? ' last' : ''}" title="Charges left for colors this player can pick">${n ? plural(n, 'charge') : 'out'}</small>`; }
     if (G.cfg.powers && !hid) for (let k = 0; k < 4; k++) if (s.inv[p * 4 + k] > 0) inv += `<span title="${POWER_INFO[k].name}">${svgIcon(POWER_INFO[k].d)}${s.inv[p * 4 + k]}</span>`;
+    if (G.boss && p === G.boss.seat) inv += bossChipNote(p);   // a boss fight: turns until the god's power (u97_boss.js)
     if (G.pocket && !hid && G.pocket.tiles[p] > 0) inv += `<span title="${s.limit ? 'Tiles only this player can reach. They count only once claimed.' : 'Tiles only this player can reach. They are added to the score when the game ends.'}">${s.limit ? '' : '+'}${G.pocket.pts[p]} sealed</span>`;
     const shown = hid ? '?' : (LOOKS[LOOK].world ? String(s.score[p]).padStart(2, '0') : s.score[p]);
-    const cls = (p === s.turn && !s.over ? ' active' : '') + (G.online && G.local[p] ? ' me' : '') + (G.online && olAbsent(p) ? ' away' : '');
-    html += `<div class="chip${cls}" style="--pc:${PAL[c]}"${G.online && olAbsent(p) ? ' title="Not connected right now"' : ''}><span class="disc">${p + 1}</span>` +
-      `<div class="nm"><b>${progChipBadge(p)}${G.names[p]}${G.online ? olLookBadge(p) : ''}</b><small>${hid ? 'Hidden' : `<i class="sw2" style="background:${PAL[c]}"></i>${PAL_NAMES[c]}`}</small></div>` +
+    const cls = (s.team ? ` tm t${p & 1}` : '') + (p === s.turn && !s.over ? ' active' : '') + (G.online && G.local[p] ? ' me' : '') + (G.online && olAbsent(p) ? ' away' : '');
+    const ch = colourHidden(p);
+    html += `<div class="chip${cls}"${ch ? '' : ` style="--pc:${PAL[c]}"`}${G.online && olAbsent(p) ? ' title="Not connected right now"' : ''}><span class="disc">${p + 1}</span>` +
+      `<div class="nm"><b>${progChipBadge(p)}${G.names[p]}${G.online ? olLookBadge(p) : ''}</b><small>${ch ? 'Color hidden' : `<i class="sw2" style="background:${PAL[c]}"></i>${PAL_NAMES[c]}`}</small></div>` +
       `<div class="scw"><span class="sc num">${shown}</span>${lf}</div>${reserveInv ? `<div class="inv">${inv}</div>` : ''}</div>`;
   }
   $('#chips').innerHTML = html;
+  $('#chips').classList.toggle('teamed', !!s.team);
+  renderTeams(hiddenFor);
   olSeriesBar();
   let bar = '';
-  for (let p = 0; p < s.P; p++) if (!hiddenFor(p)) bar += `<i style="width:${(100 * s.score[p] / s.total).toFixed(2)}%;background:${PAL[s.pcol[p]]}"></i>`;
+  for (const p of (s.team ? [0, 2, 1, 3] : Array.from({ length: s.P }, (_, q) => q))) if (!hiddenFor(p) && !colourHidden(p)) bar += `<i style="width:${(100 * s.score[p] / s.total).toFixed(2)}%;background:${PAL[s.pcol[p]]}"></i>`;
   $('#share').innerHTML = bar;
   $('#share').classList.toggle('mis', !!s.misere);
+}
+/* ---------- teams (2 vs 2) ----------
+   Under the chips (which stand in two columns, one per team): each team's total, and the link bonus, still open or won.
+   The moment a team links up first, a short message says so. */
+function teamLabel(t) {
+  if (G.online) return G.local[t] || G.local[t + 2] ? 'Your team' : 'Team ' + (t + 1);
+  if (G.humanCount === 1) return G.humans[t] || G.humans[t + 2] ? 'Your team' : 'Their team';
+  return 'Team ' + (t + 1);
+}
+function renderTeams(hiddenFor) {
+  const s = G.s, box = $('#teams');
+  box.hidden = !s.team;
+  if (!s.team) return;
+  const half = t => {
+    const hid = hiddenFor(t) && hiddenFor(t + 2), dots = [t, t + 2].map(p => colourHidden(p) ? '<i class="sw2 hid"></i>' : `<i class="sw2" style="background:${PAL[s.pcol[p]]}"></i>`).join('');
+    const won = s.lb >> t & 1;
+    return `<div class="th t${t}${won ? ' won' : ''}"><span class="dots">${dots}</span><b>${teamLabel(t)}</b><span class="sc num">${hid ? '?' : teamScore(s, t)}</span>${won ? `<small class="lk" title="Linked up first: ${s.misere ? '−' : '+'}${s.linkPts} points">${s.misere ? '−' : '+'}${s.linkPts}</small>` : ''}</div>`;
+  };
+  const mid = s.lb ? '' : `<small class="lk open" title="Link bonus: the first team to join its two territories earns it">${s.misere ? '−' : '+'}${s.linkPts} link</small>`;
+  box.innerHTML = half(0) + mid + half(1);
+  // the first link up: say so once (not while a game that is already under way loads)
+  const first = G.teamLb === undefined, was = G.teamLb | 0;
+  if (G.online && !G.online.live) return;
+  G.teamLb = s.lb;
+  if (s.lb && !was && !first && s.moves > 0) {
+    const t = s.lb === 3 ? -1 : s.lb - 1;
+    toast(t < 0 ? 'Both teams linked up at once' : `${teamLabel(t)} linked up first: ${s.misere ? '−' : '+'}${s.linkPts} points`);
+    SFX.turn();
+  }
 }
 function renderPalette() {
   const s = G.s, mine = canAct(), lg = legal(s, s.turn), mode = G.mode && G.mode.type;
   const lockMode = mode === 'lock';
   $('#palette').classList.toggle('waiting', !mine && G.picking == null);   // some looks fold the colors away until it is your move
   $('#palette').querySelectorAll('.pick').forEach(b => {
-    const c = +b.dataset.c, ok = lg.includes(c), holder = s.pcol.indexOf(c);
+    const c = +b.dataset.c, ok = lg.includes(c), held = s.pcol.findIndex((x, q) => x === c && !colourHidden(q)), holder = held >= 0 ? held : s.pcol.includes(c) ? -2 : -1;   // -2: taken, by someone under the clouds
     let dis = !mine || (mode && !lockMode);
     if (lockMode) dis = !mine || c === s.pcol[s.turn]; else if (!ok) dis = true;
     b.disabled = dis;
@@ -5703,23 +6505,31 @@ function renderPalette() {
       }
       if (html) b.insertAdjacentHTML('beforeend', `<span class="${cls}" aria-hidden="true">${html}</span>`);
     }
-    b.setAttribute('aria-label', PAL_NAMES[c] + (holder >= 0 ? `, held by player ${holder + 1}` : '') + cuLab);
+    b.setAttribute('aria-label', PAL_NAMES[c] + (holder >= 0 ? `, held by player ${holder + 1}` : holder === -2 ? ', taken' : '') + cuLab);
   });
 }
 function renderTray() {
-  const tray = $('#tray'), s = G.s;
-  tray.hidden = !G.cfg.powers;
-  $('#trayslot').classList.toggle('none', !G.cfg.powers);
-  if (!G.cfg.powers) return;
+  const tray = $('#tray'), s = G.s, fl = G.fogOn && !s.over, show = G.cfg.powers || fl;
+  tray.hidden = !show;
+  $('#trayslot').classList.toggle('none', !show);
+  if (!show) return;
   const p = viewPlayer(), mine = canAct();
   tray.innerHTML = '';
-  POWER_INFO.forEach((pw, k) => {
+  tray.style.gridTemplateColumns = `repeat(${(G.cfg.powers ? 4 : 0) + (fl ? 1 : 0)}, 1fr)`;
+  if (G.cfg.powers) POWER_INFO.forEach((pw, k) => {
     const n = s.inv[p * 4 + k];
     const b = el('button', { type: 'button', class: 'pw' + (G.mode && G.mode.type === pw.key ? ' on' : ''), 'aria-label': `${pw.name}, ${n} held`, title: pw.text }, `${svgIcon(pw.d)}<span class="l">${pw.name}</span><span class="ct num">${n}</span>`);
     b.disabled = !mine || !canUse(s, p, pw.key);
     b.onclick = () => togglePower(pw.key);
     tray.appendChild(b);
   });
+  if (fl) {   // fog of war: flares light up a part of the board for this turn (they are not part of the game's rules or record)
+    const n = G.flares[p] || 0;
+    const b = el('button', { type: 'button', class: 'pw flare' + (G.mode && G.mode.type === 'flare' ? ' on' : ''), 'aria-label': `Flare, ${n} left`, title: FLARE_INFO.text }, `${svgIcon(FLARE_INFO.d)}<span class="l">Flare</span><span class="ct num">${n}</span>`);
+    b.disabled = !mine || n <= 0 || (G.flare && G.flare.p === p && G.flare.moves === s.moves);
+    b.onclick = toggleFlare;
+    tray.appendChild(b);
+  }
 }
 // The status line always takes two lines of room; a longer message gets a smaller font instead of pushing the board around.
 function fitStatus() {
@@ -5748,7 +6558,7 @@ function renderStatusText() {
   const mv = s.free ? 'bonus move' : (s.limit && s.left[p] === 1 ? 'last move' : 'move');
   const who = (G.humanCount === 1 || G.online) ? `Your ${mv}` : `${G.names[p]}, your ${mv}`;
   const base = G.tip || (G.msg ? G.msg + ' ' : '');
-  st.textContent = G.tip ? G.tip : `${base}${who}${s.used ? ': now pick a color.' : '.'}`;
+  st.textContent = G.tip ? G.tip : `${base}${who}${s.used ? ': now pick a color.' : '.'}${fogPeek() ? ' The clouds part for a moment: everyone\'s score shows this turn.' : ''}`;
 }
 function renderActionBar() {
   const bar = $('#actionbar'), s = G.s, m = G.mode;
@@ -5778,9 +6588,9 @@ function renderActionBar() {
   if (m.type === 'bomb') {
     let txt = 'Tap a tile to place the bomb.', go = '';
     if (m.target != null) {
-      const t = cloneState(s); useBomb(t, p, m.target);
+      const t = fogView(s, p); useBomb(t, p, m.target);   // (under fog: the guess from what you can see)
       const gain = t.score[p] - s.score[p];
-      txt = gain > 0 ? `The bomb would claim ${t.lastCount} tile${t.lastCount === 1 ? '' : 's'} (+${gain}).` : 'The bomb recolors the tiles around it, but claims nothing yet.';
+      txt = G.fogOn ? (gain > 0 ? `From what you can see, the bomb would claim about ${plural(t.lastCount, 'tile')}.` : 'The bomb recolors the tiles around it. You see no tiles it would claim.') : gain > 0 ? `The bomb would claim ${t.lastCount} tile${t.lastCount === 1 ? '' : 's'} (+${gain}).` : 'The bomb recolors the tiles around it, but claims nothing yet.';
       go = `<button class="btn ink" id="abGo" type="button">Detonate</button>`;
     }
     bar.innerHTML = `<span class="tx">${txt}</span>${go}${cancel}`;
@@ -5789,9 +6599,11 @@ function renderActionBar() {
     bar.innerHTML = `<span class="tx">Pick a color to lock. Opponents cannot use it on their next turn.</span>${cancel}`;
   } else if (m.type === 'swap') {
     let btns = '';
-    for (let q = 0; q < s.P; q++) if (q !== p) btns += `<button class="btn ink" data-q="${q}" type="button">Swap with player ${q + 1}</button>`;
+    for (let q = 0; q < s.P; q++) if (!sameSide(s, p, q)) btns += `<button class="btn ink" data-q="${q}" type="button">Swap with player ${q + 1}</button>`;
     bar.innerHTML = `<span class="tx">Trade colors. Both territories grow into tiles that now match.</span>${btns}${cancel}`;
     bar.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => usePower({ type: 'swap', opp: +b.dataset.q }); });
+  } else if (m.type === 'flare') {
+    bar.innerHTML = `<span class="tx">Tap anywhere on the board to light a flare there. It clears the clouds around it for this turn.</span>${cancel}`;
   } else if (m.type === 'double') {
     bar.innerHTML = `<span class="tx">Take a second move straight after this one?</span><button class="btn ink" id="abGo" type="button">Use extra move</button>${cancel}`;
     $('#abGo').onclick = () => usePower({ type: 'double' });
@@ -5829,6 +6641,14 @@ function startAnim(snap, trace) {
   G.animMs = REDUCED ? 0 : A.group ? A.up + A.hold + A.down + 30 : maxLayer * step + (A.dur ? A.dur + 40 : 320);
   spawnClaimFx(changed, snap, delay, step, now);   // the player's claim effect, if they picked one (u47_progress.js)
   legendClaim(changed, snap, delay, now);           // legendary territory flows in (u48_legendary.js)
+  if (!REDUCED && changed.length) {   // the borders of the territories that changed fade out while the claim plays, then back in (draw)
+    let end = now + G.animMs;
+    if (G.fx) for (const f of G.fx) if (f.t0 >= now) end = Math.max(end, f.t0 + 720);
+    if (G.leg) for (const i of changed) if (G.leg.t.has(i) && legendOf(s.own[i])) end = Math.max(end, G.leg.t.get(i) + LEGEND[legendOf(s.own[i])].fill);
+    const ef = G.edgeFade || (G.edgeFade = { a: new Map(), end: new Map(), at: now });
+    if (!ef.a.size) ef.at = now;
+    for (const i of changed) for (const p of [snap.own[i], s.own[i]]) if (p >= 0) { if (!ef.a.has(p)) ef.a.set(p, 1); ef.end.set(p, Math.max(ef.end.get(p) || 0, end)); }
+  }
   requestDraw();
 }
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -5864,12 +6684,27 @@ function skipNote() {
 }
 function describeMove(p, pre, gained) {
   const s = G.s, n = s.lastCount;
+  if (fogVague(p)) return `${G.names[p]} moved.` + deadNote();   // under the clouds: no counts, finds or sealed tiles
   let t = n > 0 ? `${G.names[p]} claimed ${plural(n, 'tile')}` : `${G.names[p]} claimed nothing`;
   if (n > 0 && gained > n) t += ` (+${gained})`;
   const found = [];
   for (let k = 0; k < 4; k++) if (s.inv[p * 4 + k] > pre.inv[k]) found.push(POWER_INFO[k].name.toLowerCase());
   if (found.length) t += `, found ${found.join(' and ')}`;
-  return t + '.' + chargeNote(p, pre) + sealedNote(pre.pockets) + payoutNote() + skipNote() + deadNote();
+  return t + '.' + livNote() + chargeNote(p, pre) + sealedNote(pre.pockets) + payoutNote() + skipNote() + deadNote();
+}
+// Living boards: what the tide or the lava took after this move.
+function livNote() {
+  const s = G.s, h = s.livHit;
+  if (!h || !h.length) return '';
+  return s.liv.m === 'l' ? ` The lava took ${plural(h.length, 'tile')}.` : ` The tide rose: ${plural(h.length, 'tile')} flooded.`;
+}
+// The tiles that just went under fade into water or lava once the claim has rippled out.
+function livAnim() {
+  const s = G.s, h = s.livHit;
+  if (!h || !h.length || REDUCED) return;
+  let t0 = 0; for (const a of G.anim.values()) if (a.t0 + a.dur > t0) t0 = a.t0 + a.dur;
+  t0 = Math.max(t0, performance.now() + 120);
+  h.forEach((i, k) => { const a = G.anim.get(i); if (a) { a.t0 = t0 + (k % 6) * 40; a.dur = 520; a.pop = false; } });
 }
 // Nobody can reach the last tiles (deadEnd in the engine): say why the game ended, or whose last turn with a power is still due.
 function deadNote() {
@@ -5909,10 +6744,11 @@ function commitColor(c, prefix) {
   const gained = playColor(s, c, trace);
   progMove(p, s.lastCount);
   hideStarter();
-  startAnim(snap, trace);
+  startAnim(snap, trace); livAnim();
   if (G.local[p]) SFX.pick(c); else SFX.opp(c);
   const lk = legendOf(p);   // a legendary board claims with its own sound (u46_sound.js)
-  if (lk) SFX.legend(lk, s.lastCount, !!G.local[p]); else SFX.claim(s.lastCount, !!G.local[p]);
+  const heard = fogVague(p) ? 3 : s.lastCount;   // under the clouds every hidden move sounds the same size
+  if (lk) SFX.legend(lk, heard, !!G.local[p]); else SFX.claim(heard, !!G.local[p]);
   G.msg = (prefix ? prefix + ' ' : '') + describeMove(p, pre, gained); G.hintC = null; G.inspect = null; G.mode = null; G.tip = '';
   G.busy = true; renderAll();
   // looks with the lift animation hand over to the next player while the tiles are still settling, so nobody waits for it
@@ -5929,7 +6765,7 @@ function doPower(a) {
   SFX.power(a.type);
   const name = POWER_INFO.find(x => x.key === a.type).name.toLowerCase();
   const gain = s.score[p] - pre.score;
-  G.msg = `${G.names[p]} used ${a.type === 'double' ? 'an extra move' : 'a ' + name}${gain > 0 ? ` (+${gain})` : ''}.${payoutNote()}`;
+  G.msg = `${G.names[p]} used ${a.type === 'double' ? 'an extra move' : 'a ' + name}${gain > 0 && !fogVague(p) ? ` (+${gain})` : ''}.${fogVague(p) ? '' : payoutNote()}`;
   G.mode = null; G.hintC = null; G.tip = '';
   G.busy = true; renderAll();
 }
@@ -5943,6 +6779,26 @@ function togglePower(key) {
   if (!canAct() || !canUse(G.s, G.s.turn, key)) return;
   G.mode = (G.mode && G.mode.type === key) ? null : { type: key, target: null };
   G.hintC = null; renderAll();
+}
+function toggleFlare() {
+  const p = G.s.turn;
+  if (!canAct() || !G.fogOn || !(G.flares[p] > 0)) return;
+  G.mode = (G.mode && G.mode.type === 'flare') ? null : { type: 'flare', target: null };
+  G.hintC = null; renderAll();
+}
+// A flare: the clouds clear FLARE_R steps around tile i for the rest of this turn (what is seen there is remembered).
+// It is this screen's view only: no move, nothing sent, nothing in the game record.
+function fireFlare(i) {
+  const s = G.s, p = s.turn, nb = G.board.nbrAll || s.nbr, seen = new Set([i]);
+  let front = [i];
+  for (let d = 0; d < FLARE_R; d++) { const nx = []; for (const a of front) for (const j of nb[a]) if (!seen.has(j)) { seen.add(j); nx.push(j); } front = nx; }
+  G.flare = { p, moves: s.moves, tiles: Array.from(seen) };
+  G.flares[p] = Math.max(0, (G.flares[p] || 0) - 1);
+  if (G.online) LS.set(`hexfill.flare.${G.online.code}.${G.online.n}`, FLARES - G.flares[p]);
+  G.flareFx = { i, t0: performance.now() };
+  G.mode = null; G.inspect = null;
+  SFX.flare();
+  updateVisibility(); renderAll(); boardWake();
 }
 function onPick(c) {
   if (!canAct()) return;
@@ -5965,12 +6821,13 @@ function aiMove() {
   if (G.online) return;           // online, the computer's moves are calculated by olTick and arrive through the shared move log
   G.busy = true; renderAll();
   later(() => {
-    const s = G.s, lv = G.levels[s.turn];
+    const s = G.s, lv = G.levels[s.turn], v = G.fogOn ? fogMask(s, s.turn) : s;   // under fog the computer plays on what it can see
+    if (bossAiTurn()) return;     // a boss fight: the god's power strikes first when it is due (u97_boss.js)
     if (!s.used && G.cfg.powers) {
-      const a = choosePower(s, lv);
+      const a = choosePower(v, lv);
       if (a) { doPower(a); if (s.over) { later(finishGame, G.animMs + 300); return; } later(aiMove, G.animMs + 520); return; }
     }
-    commitColor(chooseColor(s, lv));
+    commitColor(chooseColor(G.fogOn ? fogMask(s, s.turn) : s, lv));
   }, ((LOOKS[LOOK].anim || {}).group && !REDUCED ? 220 : 420) + firstMoveHold());
 }
 
@@ -5982,14 +6839,15 @@ function undo() {
   clearTimers();
   G.s = cloneState(snap); G.anim.clear(); G.mode = null; G.msg = ''; G.hintC = null; G.tip = ''; G.assisted = true;
   G.lastHuman = G.s.turn; G.viewer = G.s.turn; G.busy = false;
+  bossUndo();
   updateVisibility(); renderAll();
 }
 function hint() {
   if (!canAct() || G.online) return;
   G.assisted = true;
-  const h = hintColor(cloneState(G.s));
+  const h = hintColor(fogView(G.s, G.s.turn));   // under fog Hint knows only what you can see
   G.hintC = h.color;
-  G.tip = `Try ${PAL_NAMES[h.color]}${h.now > 0 ? `: claims ${h.count} tile${h.count === 1 ? '' : 's'} (+${h.now}) now` : ' to set up a bigger move'}.`;
+  G.tip = G.fogOn ? `From what you can see, try ${PAL_NAMES[h.color]}.` : `Try ${PAL_NAMES[h.color]}${h.now > 0 ? `: claims ${h.count} tile${h.count === 1 ? '' : 's'} (+${h.now}) now` : ' to set up a bigger move'}.`;
   renderAll();
   later(() => { G.hintC = null; G.tip = ''; renderAll(); }, 5000);
 }
@@ -5997,7 +6855,8 @@ function hint() {
 /* ---------- results ---------- */
 function resultTitle() {
   const s = G.s, w = s.winners || [];
-  if (w.length > 1) return 'A draw';
+  if (isDraw(s)) return 'A draw';
+  if (s.team) { const t = w[0] & 1, lab = teamLabel(t); return lab === 'Your team' ? 'Your team wins' : `${lab} wins`; }
   if (G.online) return G.local[w[0]] ? 'You win' : `${G.names[w[0]]} wins`;
   if (G.humanCount === 1) return G.humans[w[0]] ? 'You win' : `${G.names[w[0]]} wins`;
   return `${G.names[w[0]]} wins`;
@@ -6007,10 +6866,10 @@ function finishGame() {
   G.finished = true; G.busy = false; G.mode = null;
   updateVisibility(); renderAll();
   const s = G.s, w = s.winners || [];
-  if (G.online) { const mp = G.online.mySeat; if (w.length > 1 && w.includes(mp)) SFX.tie(); else if (w.includes(mp)) SFX.win(); else SFX.lose(); G.online.saved = olSaveResult(); }
-  else if (G.humanCount === 1) { const hp = G.humans.indexOf(true); if (w.length > 1 && w.includes(hp)) SFX.tie(); else if (w.includes(hp)) SFX.win(); else SFX.lose(); } else SFX.win();
+  if (G.online) { const mp = G.online.mySeat; if (isDraw(s) && w.includes(mp)) SFX.tie(); else if (w.includes(mp)) SFX.win(); else SFX.lose(); G.online.saved = olSaveResult(); }
+  else if (G.humanCount === 1) { const hp = G.humans.indexOf(true); if (isDraw(s) && w.includes(hp)) SFX.tie(); else if (w.includes(hp)) SFX.win(); else SFX.lose(); } else SFX.win();
   if (G.humanCount === 1 && !G.assisted && !G.online) {
-    const hp = G.humans.indexOf(true), won = w.length === 1 && w[0] === hp, lost = !w.includes(hp);
+    const hp = G.humans.indexOf(true), won = soleWin(s, hp), lost = !w.includes(hp);
     const top = G.levels.includes('D') ? 'Hard' : G.levels.includes('M') ? 'Medium' : 'Easy';
     const st = LS.get('hexfill.stats', {}); st[top] = st[top] || [0, 0];
     if (won) st[top][0]++; else if (lost) st[top][1]++;
@@ -6018,9 +6877,10 @@ function finishGame() {
   }
   if (G.daily) {
     const d = LS.get('hexfill.daily', {}), hp = G.humans.indexOf(true);
-    d[G.daily] = (w.length === 1 && w[0] === hp && !G.assisted) ? 'won' : (d[G.daily] === 'won' ? 'won' : 'played');
+    d[G.daily] = (soleWin(s, hp) && !G.assisted) ? 'won' : (d[G.daily] === 'won' ? 'won' : 'played');
     LS.set('hexfill.daily', d);
   }
+  bossFinish();   // a boss fight's try and win (u97_boss.js)
   progFinish();   // XP, feats and the weekly task (u47_progress.js)
   later(showResult, 900);
 }
@@ -6036,27 +6896,33 @@ function closeOverlay() { parkLooks(); const r = $('#overlays'); r.innerHTML = '
 function showResult() {
   if (!G || !G.s.over) return;
   const s = G.s, hi = Math.max.apply(null, Array.from(s.score)) || 1;
-  const rows = G.names.map((n, p) => `<div class="fr"><span class="disc">${p + 1}</span><div><b>${n}</b>${progRowTitle(p)}<div class="bar"><i style="width:${(100 * s.score[p] / hi).toFixed(1)}%;background:${PAL[s.pcol[p]]}"></i></div></div><b class="sc num">${s.score[p]}</b></div>`).join('');
-  const w = s.winners, mis = s.misere, sorted = Array.from(s.score).sort((a, b) => mis ? a - b : b - a);
+  const row = p => `<div class="fr"><span class="disc">${p + 1}</span><div><b>${G.names[p]}</b>${progRowTitle(p)}<div class="bar"><i style="width:${(100 * s.score[p] / hi).toFixed(1)}%;background:${PAL[s.pcol[p]]}"></i></div></div><b class="sc num">${s.score[p]}</b></div>`;
+  // a team game: the two teams, winners first, each with its total (and the link bonus) above its two players
+  const order = s.team ? (teamScore(s, 1) !== teamScore(s, 0) && soleWin(s, 1) ? [1, 0] : [0, 1]) : null;
+  const rows = s.team ? order.map(t => `<div class="ftm"><b>${teamLabel(t)}</b>${s.lb >> t & 1 ? `<small>linked up first, ${s.misere ? '−' : '+'}${s.linkPts}</small>` : ''}<b class="sc num">${teamScore(s, t)}</b></div>${row(t)}${row(t + 2)}`).join('') : G.names.map((n, p) => row(p)).join('');
+  const w = s.winners, mis = s.misere, sorted = (s.team ? [teamScore(s, 0), teamScore(s, 1)] : Array.from(s.score)).sort((a, b) => mis ? a - b : b - a);
   let why = '';
-  if (!mis && sorted[0] * 2 > s.total) why = '';
+  if (!mis && !s.team && sorted[0] * 2 > s.total) why = '';
+  else if (!mis && s.team && s.unowned > 0 && teamOutOfReach(s)) why = ', the other team can no longer catch up';
   else if (s.endWhy === 'dead') why = ', nobody can reach the last tiles';
   else if (s.limit && s.left.every(x => x <= 0)) why = ', all moves played';
   else if (s.unowned <= 0) why = ', board filled';
   else if (s.stuckEnds && G.names.some((_, q) => !touchesFree(s, q))) why = ', a player was stuck';
   else why = ', no tiles left to reach';
-  const sub = w.length > 1 ? `Tied on ${sorted[0]} points${why}.` : `${mis ? 'Fewest wins: ' : ''}${sorted[0]} to ${sorted[1]} points${why}.`;
+  const sub = isDraw(s) ? `Tied on ${sorted[0]} points${why}.` : `${mis ? 'Fewest wins: ' : ''}${sorted[0]} to ${sorted[1]} points${why}.`;
   const paid = s.sealCnt ? G.names.map((n, q) => s.sealCnt[q] > 0 ? `${n} ${s.sealCnt[q]}` : '').filter(Boolean).join(', ') : '';
   const ser = G.online ? olSeriesAfter() : null;
-  overlay(`${ser ? olSeriesHTML(ser) : ''}<h3>${resultTitle()}${w.length === 1 ? '!' : '.'}</h3><p class="sub num">${sub}</p>${paid ? `<p class="sub num">Sealed tiles added at the end: ${paid}.</p>` : ''}${G.online ? '<p class="sub num" id="rRec" hidden></p><p class="sub" id="rWait" hidden></p>' : ''}<div class="final">${rows}</div>${progResultHTML()}` +
-    `<div class="btns"><button class="btn ink" id="rRe" type="button">${ser && !ser.done ? `Game ${ser.k + 1}: rematch` : 'Rematch'}</button>${G.daily ? '' : '<button class="btn" id="rNew" type="button">New board</button>'}<button class="btn" id="rView" type="button">View board</button><button class="btn" id="rMenu" type="button">${G.online ? 'Leave' : 'Setup'}</button></div>`);
+  overlay(`${ser ? olSeriesHTML(ser) : ''}<h3>${resultTitle()}${w.length === 1 ? '!' : '.'}</h3><p class="sub num">${sub}</p>${paid ? `<p class="sub num">Sealed tiles added at the end: ${paid}.</p>` : ''}${G.online ? '<p class="sub num" id="rRec" hidden></p><p class="sub" id="rWait" hidden></p>' : ''}${bossResultHTML()}<div class="final">${rows}</div>${progResultHTML()}` +
+    `<div class="btns"><button class="btn ink" id="rRe" type="button">${ser && !ser.done ? `Game ${ser.k + 1}: rematch` : 'Rematch'}</button>${G.daily ? '' : '<button class="btn" id="rNew" type="button">New board</button>'}${G.online && OL && olIsHost(OL, OL.uid) ? '<button class="btn" id="rEdit" type="button">Change settings</button>' : ''}<button class="btn" id="rView" type="button">View board</button><button class="btn" id="rMenu" type="button">${G.online ? 'Leave' : 'Setup'}</button></div>`);
   if (G.online) {
     olShowRecord(); olGate();
     $('#rRe').onclick = () => { $('#rRe').disabled = true; olBegin('rematch'); };
     $('#rNew').onclick = () => { $('#rNew').disabled = true; olBegin('new'); };
+    if ($('#rEdit')) $('#rEdit').onclick = () => { $('#rEdit').disabled = true; olBackToLobby(); };   // everyone back to the lobby, the host to the room settings
   } else {
-    $('#rRe').onclick = () => startGame(G.cfg, { daily: G.daily });
-    if (!G.daily) $('#rNew').onclick = () => { const c = Object.assign({}, G.cfg, { seed: randomSeed() }); CFG.seed = c.seed; CFG.seedKeep = false; startGame(c, {}); };
+    $('#rRe').onclick = () => startGame(G.cfg, { daily: G.daily, boss: G.boss && G.boss.id });
+    if (G.boss) $('#rNew').onclick = () => bossStart(G.boss.id);
+    else if (!G.daily) $('#rNew').onclick = () => { const c = Object.assign({}, G.cfg, { seed: randomSeed() }); CFG.seed = c.seed; CFG.seedKeep = false; startGame(c, {}); };
   }
   $('#rView').onclick = closeOverlay;
   $('#rMenu').onclick = leaveGame;
@@ -6096,6 +6962,10 @@ function showHelp() { overlay(`<h3>How to play</h3><div class="rules" style="mar
 function describeCell(i) {
   const s = G.s;
   if (fogState(i) === 0) return 'Hidden by fog.';
+  if (fogState(i) === 1) {   // seen before: what it looked like then, not what it is now
+    const m = fogMem(G.viewer), q = m.own[i];
+    return 'Seen earlier: ' + (m.kind[i] === 1 ? 'a wall' : q >= 0 ? (G.local[q] && q === G.viewer ? 'your territory' : `territory of ${G.names[q]}`) : `a ${PAL_NAMES[m.col[i]]} tile`) + '. The clouds hide it now.';
+  }
   if (s.kind[i] === 1) return 'Wall: nobody can claim it. A bomb clears it.';
   if (s.kind[i] === 2 && s.own[i] === -1) return 'Prism: joins any territory that touches it.';
   if (s.item[i] === ITEM.GEM) return `${PAL_NAMES[s.col[i]]} gem: worth 3 points.`;
@@ -6110,6 +6980,7 @@ function describeCell(i) {
 cv.addEventListener('pointerdown', e => {
   if (!G || G.curtain) return;
   const r = cv.getBoundingClientRect(), i = cellAt(e.clientX - r.left, e.clientY - r.top);
+  if (G.mode && G.mode.type === 'flare' && canAct()) { if (i >= 0) fireFlare(i); return; }
   if (G.mode && G.mode.type === 'bomb' && canAct()) {
     if (i >= 0 && fogState(i) > 0) { G.mode.target = i; renderAll(); }
     return;
@@ -6156,7 +7027,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = '699f86b452f5'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = 'e7565ac83c07'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -6324,14 +7195,36 @@ let OL = null;   // the room this device is in
    device with a clear message instead of carrying on silently. Records without h (from older builds) are not checked.
    Versions: 1 = the rules up to Dec 2026; 2 = adds the colour limits (an HX5 game code); 3 = a game ends as soon as nobody
    can reach the last free tiles (deadEnd in e3_rules.js). Every new game is version 3, so a device that has not reloaded yet
-   asks for a reload; games started earlier keep playing by their own version on both kinds of device. */
-const OL_V = 3;
-function olRulesV(cfg) { return 3; }
+   asks for a reload; games started earlier keep playing by their own version on both kinds of device.
+   4 = teams, 2 vs 2 (cfg.team, bit 1024 of the game code's flags): only team games are version 4, so every other game stays
+   version 3 and older pages keep playing them.
+   5 = king of the hill and living boards (e35_twists.js; game code flags 2048, 4096, 8192). A game with one of them is
+   version 5 (also when it is a team game); every other game keeps its version.
+   6 = no stuck starts (RV_STARTS, fixStuckStarts in e2_generate.js): with 3 or 4 players a start could have only tiles of
+   colours other players hold around it, so that player's first moves claimed nothing. The generator now gives such a
+   start one free colour. Only games whose board this changes are version 6; every other board is the same as before, so
+   those games keep their old version and older pages keep playing them.
+   Version 6 also has the move limit fix (advanceTurn, deadEnd in e3_rules.js): a player who has used all their moves is
+   passed over and gets no last turn. That could only matter with a move limit and power-ups, so those games are version 6.
+   */
+const OL_V = 6;
+function olRulesV(cfg) {
+  let v = cfg && (cfg.gold || cfg.liv) ? 5 : cfg && cfg.team && cfg.players === 4 ? 4 : 3;
+  if (cfg && cfg.moves > 0 && cfg.powers) v = 6;
+  if (!cfg || !(cfg.players >= 3)) return v;   // a two-player start always has a free colour around it
+  if (!cfg.seed || !Array.isArray(cfg.slots)) return v;   // only settings, no board yet (a game record always has both)
+  const c = decodeCode(encodeCode(cfg));   // the board every device builds from the game code
+  if (!c) return v;
+  const g = generate(normalizeCfg(Object.assign({}, c)), RV_STARTS - 1), held = startHeld(g);
+  for (let p = 0; p < g.state.P; p++) if (seatStuck(g, p, held)) return Math.max(v, RV_STARTS);
+  return v;
+}
 function olHash(s) {
   let h = 2166136261 >>> 0;
   const mix = v => { v |= 0; h = Math.imul(h ^ (v & 0xffff), 16777619); h = Math.imul(h ^ ((v >>> 16) & 0xffff), 16777619); };
   for (const a of [s.col, s.own, s.kind, s.val, s.item, s.score, s.inv, s.pcol, s.locked, s.left]) { mix(a.length); for (let i = 0; i < a.length; i++) mix(a[i]); }
   if (s.cu) { mix(s.cu.length); for (let i = 0; i < s.cu.length; i++) mix(s.cu[i]); if (s.hv) for (let i = 0; i < s.hv.length; i++) mix(s.hv[i]); if (s.draftPool) mix(s.draftIx); }   // games without a colour limit hash exactly as before
+  if (s.team) { mix(s.link); mix(s.lb); }                                           // and so do games without teams
   mix(s.turn); mix(s.stall); mix(s.moves); mix((s.over ? 1 : 0) | (s.used ? 2 : 0) | (s.extra ? 4 : 0) | (s.free ? 8 : 0));
   return (h >>> 0).toString(36);
 }
@@ -6433,7 +7326,7 @@ async function olJoin(code) {
   try { room = await be.get(base); } catch (e) { throw new Error(netError(e)); }
   if (!room || !room.meta) throw new Error('There is no room with that code. Check the letters.');
   const seats = toObj(room.seats), mine = olSeatOf(uid, seats);
-  if (room.game) {
+  if (room.game && !olLobbyRoom(room)) {
     if (!olMap(arr(room.game.uids, 4, ''), room.moved).includes(uid)) throw new Error('That game has already started, and you are not in it.');
   } else if (mine < 0) {
     const name = olName(); if (!name) throw new Error(olNameErr());
@@ -6458,11 +7351,16 @@ function olEnter(be, code) {
   const base = `rooms/${code}/`, live = fn => v => { if (OL === me) fn(v); }, fail = e => { if (OL === me) olGone(netError(e)); };
   me.unsubs.push(be.on(base + 'meta', live(v => {
     if (!v) { if (me.joined) olGone('The room was closed.'); return; }
-    me.joined = true; me.meta = v; me.cfg = decodeCode(String(v.code || '')); renderOnline();
+    const was = me.meta;
+    me.joined = true; me.meta = v; me.cfg = decodeCode(String(v.code || ''));
+    if (G && G.online && olLobbyRoom({ meta: v, game: { n: G.online.n } })) { olToLobby(); return; }   // the host took everyone back to the lobby
+    if (!was && me.gameV && !me.gameN) { olOnGame(me.gameV); return; }   // the game record came first: now we know whether it is still on
+    if (!G && was && was.code !== v.code && !olIsHost(me, me.uid)) toast('The host changed the settings.');
+    renderOnline();
   }), fail));
   me.unsubs.push(be.on(base + 'seats', live(v => {
     me.seats = toObj(v); me.seatsLoaded = true;
-    if (!G && me.joined && !me.gameN && olSeatOf(me.uid) < 0) { olGone('The host removed you from the room.'); return; }
+    if (!G && me.joined && (!me.gameN || olLobbyRoom({ meta: me.meta, game: { n: me.gameN } })) && olSeatOf(me.uid) < 0) { olGone('The host removed you from the room.'); return; }
     if (!G) renderOnline();
     olStyleSync();
     if (G && G.online) { renderChips(); olOppScene(); }
@@ -6489,6 +7387,7 @@ function olEnter(be, code) {
 function olDetach() {
   const me = OL; if (!me) return;
   OL = null;
+  olEditDrop();
   me.unsubs.forEach(f => { try { f(); } catch (e) { /* already gone */ } });
   if (G && G.online && G.online.unsub) { G.online.unsub(); G.online.unsub = null; }
   me.be.set(`rooms/${me.code}/presence/${me.uid}`, null).catch(() => {});
@@ -6527,8 +7426,9 @@ function olOnGame(v) {
   const me = OL;
   if (!v || !Number.isInteger(v.n) || me.gameN === v.n) return;
   me.gameV = v;
-  if (!me.movedLoaded) return;                                          // who moved to a new id decides which seat is ours
+  if (!me.movedLoaded || !me.meta) return;                              // who moved to a new id decides which seat is ours; meta says if the game is on
   me.gameN = v.n;
+  if (olLobbyRoom({ meta: me.meta, game: v })) { if (!G) renderOnline(); return; }   // this game is over and the room is back in its lobby
   const cfg = decodeCode(String(v.code || '')), orig = cfg ? arr(v.uids, cfg.players, '') : [], uids = olMap(orig, me.moved), names = cfg ? arr(v.names, cfg.players, '') : [];
   if (!cfg) { olGone('The game settings in this room could not be read.'); return; }
   if (!uids.includes(me.uid)) { olGone('That game has already started, and you are not in it.'); return; }
@@ -6536,8 +7436,10 @@ function olOnGame(v) {
   const rv = Number.isInteger(v.rv) && v.rv > 0 ? v.rv : 1;
   if (rv > OL_V) { olNeedUpdate(); return; }
   closeOverlay();
+  olEditDrop();                                                         // (someone started a game while the host had the room settings open)
   $('#online').hidden = true;
-  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, orig, names, ser: olSeriesOf(v.ser, cfg.players), pal: typeof v.pal === 'string' ? v.pal : null, async: !!(me.meta && me.meta.a), t: Number.isFinite(v.t) ? v.t : 0, rv } });
+  const ls = Array.isArray(v.ls) && v.ls.length === cfg.players && v.ls.every(x => Number.isInteger(x) && x >= 0 && x < 4) ? v.ls.slice() : null;
+  startGame(cfg, { online: { code: me.code, n: v.n, uid: me.uid, uids, orig, names, ls, ser: olSeriesOf(v.ser, cfg.players), pal: typeof v.pal === 'string' ? v.pal : null, async: !!(me.meta && me.meta.a), t: Number.isFinite(v.t) ? v.t : 0, rv } });
   olOppScene();
   G.s.rv = rv;
 }
@@ -6545,23 +7447,27 @@ function olOnGame(v) {
 async function olBegin(kind) {
   const me = OL; if (!me) return;
   let cfg, uids, names, n;
+  let ls, prev = null;
   if (kind === 'start') {
     cfg = Object.assign({}, me.cfg);
-    const P = cfg.players; uids = []; names = []; cfg.slots = cfg.slots.slice();
+    const P = cfg.players; uids = []; names = []; ls = []; cfg.slots = cfg.slots.slice();
     for (let p = 0; p < P; p++) {
       const s = me.seats['s' + p];
       if (s && s.uid) { uids.push(s.uid); names.push(cleanName(s.name) || 'Player'); cfg.slots[p] = 'H'; }
       else if (s && AI_LEVELS.includes(s.ai)) { uids.push(''); names.push(''); cfg.slots[p] = s.ai; }
       else { toast('Every seat needs a player or a computer.'); return; }
+      ls.push(p);
     }
-    n = (G && G.online ? G.online.n : me.gameN) + 1;
+    const last = G && G.online ? G.online.n : Math.max(me.gameN, (me.gameV && me.gameV.n) || 0);
+    n = last + 1;
+    if (last && !me.meta.sk) cfg.seed = randomSeed();                  // back from the lobby: a fresh board, unless the host kept a seed
   } else {
     if (!G || !G.online) return;
     cfg = Object.assign({}, G.cfg); uids = G.online.uids.slice(); names = G.online.names.slice(); n = G.online.n + 1;
+    ls = G.online.ls || uids.map((u, p) => p);                         // (a game started by an older page: its seat order is the room order)
+    prev = ls[0];
     if (kind === 'new') cfg.seed = randomSeed();
   }
-  // Seat 1 moves first. A room's first game gets a random seat order, and every rematch or new board passes the first move on
-  // to the next player by rotating the order one seat. The order is part of the game record, so every device agrees.
   // A best of three (meta.bo): the record carries the series so far (wins before this game, in this game's seat order, and the game's
   // number in the series). A won series starts a new one with the next game.
   let ser = null;
@@ -6569,16 +7475,110 @@ async function olBegin(kind) {
     const done = kind !== 'start' && G && G.online && G.online.ser ? olSeriesAfter() : null;
     ser = done && !done.done ? { bo: 3, w: done.w.slice(), k: done.k + 1 } : { bo: 3, w: Array(cfg.players).fill(0), k: 1 };
   }
-  const P = cfg.players, rot = fixedStart() ? 0 : kind === 'start' ? Math.floor(Math.random() * P) : 1;
-  if (rot) {
-    const turn = a => a.slice(0, P).map((x, p) => a[(p + rot) % P]);
-    uids = turn(uids); names = turn(names); cfg.slots = turn(cfg.slots).concat(cfg.slots.slice(P));
+  // Who sits where: seat 1 moves first, and seat p starts on the board's start tile p. olSeatOrder shuffles the seats for every game,
+  // so the start areas change, while the first move still passes round the room in turn. The order is part of the game record, so
+  // every device agrees; ls (each seat's place in the room) lets the next game know whose turn it is to begin.
+  const P = cfg.players;
+  if (!fixedStart()) {
+    const ord = olSeatOrder(ls.slice(0, P), prev, !!(cfg.team && P === 4)), turn = a => ord.map(i => a[i]);
+    uids = turn(uids); names = turn(names); ls = turn(ls); cfg.slots = turn(cfg.slots).concat(cfg.slots.slice(P));
     if (ser) ser.w = turn(ser.w);
   }
-  const rec = { n, rv: olRulesV(cfg), code: encodeCode(cfg), uids, names, by: me.uid, t: Date.now(), pal: kind === 'start' ? myPalId() : ((G && G.online && G.online.pal) || myPalId()) };   // pal: whose colours the whole room uses
+  const rec = { n, rv: olRulesV(cfg), code: encodeCode(cfg), uids, names, ls: ls.slice(0, P), by: me.uid, t: Date.now(), pal: kind === 'start' ? myPalId() : ((G && G.online && G.online.pal) || myPalId()) };   // pal: whose colours the whole room uses
   if (ser) rec.ser = ser;
   try { await me.be.set(`rooms/${me.code}/game`, rec); }
   catch (e) { toast(isDenied(e) ? 'Someone just started the next game.' : netError(e)); }
+}
+
+/* A new seat order for the next game, as a list of the current seats. ids: each seat's place in the room (lobby seat).
+   The first seat (who moves first) goes to the place after prev, the room place that began last game (none: a random place);
+   every other seat is shuffled. In a 2 vs 2 game partners stay partners: seats 1 and 3 against 2 and 4. */
+function olSeatOrder(ids, prev, team, rnd) {
+  rnd = rnd || Math.random;
+  const P = ids.length, idx = ids.map((x, i) => i), sorted = ids.slice().sort((a, b) => a - b);
+  const firstId = prev == null || !ids.includes(prev) ? ids[Math.floor(rnd() * P)] : (sorted.find(x => x > prev) ?? sorted[0]);
+  const first = ids.indexOf(firstId);
+  const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  if (!team) return [first].concat(mix(idx.filter(i => i !== first)));
+  const mate = idx.find(i => i !== first && (i & 1) === (first & 1)), them = mix(idx.filter(i => (i & 1) !== (first & 1)));
+  return [first, them[0], mate, them[1]];
+}
+// Is the room in its lobby? Yes before its first game, and after the host took everyone back from a finished game (meta.lob = that game).
+function olLobbyRoom(room) {
+  if (!room || !room.game) return true;
+  const lob = room.meta && room.meta.lob;
+  return Number.isInteger(lob) && Number.isInteger(room.game.n) && lob >= room.game.n;
+}
+// Back to the lobby from a finished game (every device, when the host presses Change settings on the result sheet).
+function olToLobby() {
+  const host = OL && olIsHost(OL, OL.uid);
+  if (G) { clearTimers(); if (G.online && G.online.unsub) { G.online.unsub(); G.online.unsub = null; } }
+  closeOverlay(); G = null; document.body.classList.remove('online'); setRoomPalette(null); $('#game').hidden = true;
+  document.querySelectorAll('.wbanner, canvas.confetti').forEach(e => e.remove());   // a win moment still playing belongs to the game screen
+  showScreen('online'); renderOnline();
+  if (!host) toast('Back in the lobby. The host is changing the settings.');
+  if (typeof olLookSync === 'function') olLookSync();
+}
+// The host on the result sheet: the room goes back to its lobby (on every device), and the host lands on the room settings.
+async function olBackToLobby() {
+  const me = OL; if (!me || !G || !G.online || !G.s.over || !olIsHost(me, me.uid)) return;
+  const n = G.online.n;
+  try { await me.be.set(`rooms/${me.code}/meta`, Object.assign({}, me.meta, { lob: n })); }
+  catch (e) { toast(netError(e)); return; }
+  if (OL === me && G && G.online) olToLobby();
+  if (OL === me) olEditRoom();
+}
+
+/* ---------- changing a room's settings (the host, in the lobby) ----------
+   The setup screen is borrowed: this device's own settings are put aside while it shows the room's, and come back afterwards. */
+var OL_EDIT = null;   // (var: renderSetup asks about it while the page is still loading)
+function olRoomEditing() { return !!OL_EDIT; }
+// the room settings screen closes without saving (the room is gone, or a game started meanwhile): this device's own settings come back
+function olEditDrop() {
+  const ed = OL_EDIT; if (!ed) return;
+  OL_EDIT = null; Object.keys(CFG).forEach(k => delete CFG[k]); Object.assign(CFG, ed.own); LS.set('hexfill.cfg2', CFG);
+  $('#olSave').hidden = true; $('#gsetup').hidden = true;
+}
+function olEditRoom() {
+  const me = OL; if (!me || !me.cfg || !olIsHost(me, me.uid) || G) return;
+  OL_EDIT = { code: me.code, own: JSON.parse(JSON.stringify(CFG)) };
+  Object.assign(CFG, JSON.parse(JSON.stringify(me.cfg)), { seedKeep: !!me.meta.sk });
+  openSetup('room');
+  const b = $('#olSave');
+  b.disabled = false;
+  b.onclick = async () => { b.disabled = true; await olEditDone(true); b.disabled = false; };
+}
+function olEditDone(save) {
+  const ed = OL_EDIT; if (!ed) return Promise.resolve();
+  const cfg = normalizeCfg(JSON.parse(JSON.stringify(CFG)));
+  const back = () => { olEditDrop(); showScreen('online'); renderOnline(); };
+  const me = OL;
+  if (!save || !me || me.code !== ed.code) { back(); return Promise.resolve(); }
+  return olSaveRoom(me, cfg).then(err => { if (err) { toast(err); return; } back(); toast('Saved for this room.'); });
+}
+// Write new settings into the room: the seats first (people keep their seats where they can), then meta.code.
+async function olSaveRoom(me, cfg) {
+  const P = cfg.players, seats = me.seats, people = [];
+  for (let p = 0; p < 4; p++) { const s = seats['s' + p]; if (s && s.uid) people.push(p); }
+  if (people.length > P) return `${people.length} people are in this room. Choose at least ${people.length} players, or remove someone in the lobby first.`;
+  if (me.meta.a) cfg.timer = 0;                                          // turn-by-turn: no clock, as when the room was made
+  const want = {};
+  people.filter(p => p < P).forEach(p => { want['s' + p] = seats['s' + p]; });
+  const free = []; for (let p = 0; p < P; p++) if (!want['s' + p]) free.push(p);
+  people.filter(p => p >= P).forEach(p => { want['s' + free.shift()] = seats['s' + p]; });   // someone in a seat that goes: into a free one
+  for (let p = 0; p < P; p++) if (!want['s' + p]) { const s = seats['s' + p]; want['s' + p] = s && AI_LEVELS.includes(s.ai) ? { ai: s.ai } : { o: 1 }; }
+  cfg.slots = cfg.slots.map((x, p) => { const s = want['s' + p]; return p < P ? (s && s.ai ? s.ai : 'H') : x; });
+  const base = `rooms/${me.code}/`;
+  try {
+    for (let p = 0; p < 4; p++) {
+      const k = 's' + p, v = p < P ? want[k] : null;
+      if (JSON.stringify(seats[k] || null) !== JSON.stringify(v)) await me.be.set(base + 'seats/' + k, v);
+    }
+    const meta = Object.assign({}, me.meta, { code: encodeCode(cfg) });
+    if (cfg.seedKeep) meta.sk = true; else delete meta.sk;
+    await me.be.set(base + 'meta', meta);
+  } catch (e) { return netError(e); }
+  return null;
 }
 
 /* ---------- best of three ----------
@@ -6593,7 +7593,7 @@ function olSeriesOf(v, P) {
 function olSeriesAfter() {
   const O = G && G.online, S = O && O.ser; if (!S) return null;
   const w = S.w.slice(), win = G.s.over ? Array.from(G.s.winners) : [];
-  if (G.s.over && win.length === 1) w[win[0]]++;
+  if (G.s.over && soleWin(G.s, win[0])) win.forEach(p => { w[p]++; });   // a team win gives both partners a point
   const champ = w.findIndex(x => x >= 2);
   return { w, k: S.k, over: G.s.over, done: champ >= 0, champ };
 }
@@ -6635,6 +7635,8 @@ function cfgChips(cfg) {
   if (cfg.moves) out.push(`${cfg.moves} moves each`);
   if (cfg.timer) out.push(`${cfg.timer} s per move`);
   if (cfg.stuck) out.push('Ends when a player is stuck');
+  if (cfg.team && cfg.players === 4) out.push('Teams: seats 1 + 3 vs 2 + 4');
+  if (cfg.liv && LIV_INFO[cfg.liv]) out.push(cfg.liv === 'tide' ? 'Rising tide' : 'Lava');
   if (cfg.cu && CU_INFO[cfg.cu]) out.push(cfg.cu === 'cool' ? `Cooldown ${cfg.cuN} turns` : `${CU_INFO[cfg.cu].name} ${cfg.cuN} ${cfg.cu === 'shared' ? 'per color' : cfg.cu === 'draft' ? 'picks each' : 'each'}${cfg.drought ? ', drought' : ''}`);
   return out.map(t => `<span>${esc(t)}</span>`).join('');
 }
@@ -6692,6 +7694,7 @@ function renderLobby() {
   // who sits here: a friend, or the computer at a level (the same segmented control as on the setup screen)
   const levelSel = (p, cur) => `<div class="seg seatseg" role="radiogroup" aria-label="Seat ${p + 1}: friend or computer" data-seat="${p}">` +
     [['o', 'Friend']].concat(AI_LEVELS.map(l => [l, LEVELS[l]])).map(([v, t]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === cur}"${v === 'o' ? '' : ` aria-label="Computer: ${t}"`}>${t}</button>`).join('') + '</div>';
+  const tmTag = p => cfg.team && cfg.players === 4 ? `<span class="tmtag t${p & 1}">Team ${(p & 1) + 1}</span>` : '';
   let rows = '', humans = 0, open = 0, hostName = 'the host';
   for (let p = 0; p < cfg.players; p++) {
     const s = me.seats['s' + p];
@@ -6700,12 +7703,12 @@ function renderLobby() {
       humans++;
       const mine = s.uid === me.uid, isH = olIsHost(me, s.uid), on = !me.presLoaded || mine || me.present.has(s.uid);
       if (isH) hostName = cleanName(s.name) || hostName;
-      body = `<div class="seat"><span class="disc">${p + 1}</span><span class="nm">${esc(cleanName(s.name) || 'Player')}${mine ? ' <i>you</i>' : ''}${isH ? ' <i>host</i>' : ''}</span><span class="dot${on ? '' : ' off'}" title="${on ? 'Here' : 'Away'}"></span>${isHost && !mine ? `<button class="btn sm" data-kick="${p}" type="button">Remove</button>` : ''}</div>`;
+      body = `<div class="seat"><span class="disc">${p + 1}</span>${tmTag(p)}<span class="nm">${esc(cleanName(s.name) || 'Player')}${mine ? ' <i>you</i>' : ''}${isH ? ' <i>host</i>' : ''}</span><span class="dot${on ? '' : ' off'}" title="${on ? 'Here' : 'Away'}"></span>${isHost && !mine ? `<button class="btn sm" data-kick="${p}" type="button">Remove</button>` : ''}</div>`;
     } else if (s && AI_LEVELS.includes(s.ai)) {
-      body = `<div class="seat${isHost ? ' hs' : ''}"><span class="disc">${p + 1}</span><span class="nm">Computer</span>${isHost ? levelSel(p, s.ai) : `<span class="tag">${LEVELS[s.ai]}</span>`}</div>`;
+      body = `<div class="seat${isHost ? ' hs' : ''}"><span class="disc">${p + 1}</span>${tmTag(p)}<span class="nm">Computer</span>${isHost ? levelSel(p, s.ai) : `<span class="tag">${LEVELS[s.ai]}</span>`}</div>`;
     } else {
       open++;
-      body = `<div class="seat open${isHost ? ' hs' : ''}"><span class="disc">${p + 1}</span><span class="nm">Waiting for a friend…</span>${isHost ? levelSel(p, 'o') : ''}</div>`;
+      body = `<div class="seat open${isHost ? ' hs' : ''}"><span class="disc">${p + 1}</span>${tmTag(p)}<span class="nm">Waiting for a friend…</span>${isHost ? levelSel(p, 'o') : ''}</div>`;
     }
     rows += body;
   }
@@ -6714,11 +7717,12 @@ function renderLobby() {
   box.innerHTML = `<p class="msg" id="olMsg" role="status"></p>
     <div class="sec"><h2>Invite friends</h2><div class="card"><div class="olcode" aria-label="Room code">${me.code}</div><p class="muted" style="margin:0;text-align:center">Friends open the game, press Join a game, and type this code. Or send the link.</p><div class="row" style="justify-content:center"><button class="btn" id="olCopy" type="button">Copy link</button>${navigator.share ? '<button class="btn" id="olShare" type="button">Share</button>' : ''}</div></div></div>
     <div class="sec"><h2>Players</h2><div class="card"><div class="seats">${rows}</div></div></div>
-    <div class="sec"><h2>Rules</h2><div class="card"><div class="modes">${me.meta.bo === 3 ? '<span>Best of three</span>' : ''}${me.meta.a ? '<span>Turn-by-turn</span>' : ''}${cfgChips(cfg)}</div>${me.meta.a ? '<p class="muted" style="margin:0">Turn-by-turn: this room stays under My games on the start screen. You can close the page and come back any time.</p>' : ''}</div></div>
+    <div class="sec"><h2>Rules</h2><div class="card"><div class="modes">${me.meta.bo === 3 ? '<span>Best of three</span>' : ''}${me.meta.a ? '<span>Turn-by-turn</span>' : ''}${cfgChips(cfg)}</div>${me.meta.a ? '<p class="muted" style="margin:0">Turn-by-turn: this room stays under My games on the start screen. You can close the page and come back any time.</p>' : ''}${isHost ? '<div class="row" style="justify-content:center"><button class="btn" id="olEdit" type="button">Change settings</button></div>' : ''}</div></div>
     <div class="sec">${isHost ? `<button class="btn ink big" id="olStart" type="button"${ready ? '' : ' disabled'}>Start game</button><p class="muted" style="text-align:center">${hint}</p>` : `<p class="muted" style="text-align:center">Waiting for ${esc(hostName)} to start the game…</p>`}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="olLeave" type="button">${me.meta.a ? (isHost ? 'Cancel this game' : 'Leave this game') : isHost ? 'Close room' : 'Leave room'}</button></div></div>`;
   $('#olCopy').onclick = () => olCopy(olLink(), 'Invite link copied');
   if ($('#olShare')) $('#olShare').onclick = () => navigator.share({ title: 'KillerFiller', text: 'Join my KillerFiller game. Room ' + me.code, url: olLink() }).catch(() => {});
   if ($('#olStart')) $('#olStart').onclick = () => { $('#olStart').disabled = true; olBegin('start'); };
+  if ($('#olEdit')) $('#olEdit').onclick = olEditRoom;
   $('#olLeave').onclick = () => olLeaveLobby();
   box.querySelectorAll('.seatseg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
     const on = g.querySelector('button[aria-checked="true"]'); if (on === b) return;
@@ -6869,7 +7873,7 @@ function olAcceptRaw(raw, s, humans, seatUid, orig) {
     if (!a || typeof a !== 'object' || !canUse(s, seat, a.type)) return null;
     if (a.type === 'bomb') return Number.isInteger(a.target) && a.target >= 0 && a.target < s.N ? { t: 'p', a: { type: 'bomb', target: a.target } } : null;
     if (a.type === 'lock') return Number.isInteger(a.color) && a.color >= 0 && a.color < s.K ? { t: 'p', a: { type: 'lock', color: a.color } } : null;
-    if (a.type === 'swap') return Number.isInteger(a.opp) && a.opp !== seat && a.opp >= 0 && a.opp < s.P ? { t: 'p', a: { type: 'swap', opp: a.opp } } : null;
+    if (a.type === 'swap') return Number.isInteger(a.opp) && a.opp !== seat && a.opp >= 0 && a.opp < s.P && !sameSide(s, seat, a.opp) ? { t: 'p', a: { type: 'swap', opp: a.opp } } : null;
     if (a.type === 'double') return { t: 'p', a: { type: 'double' } };
   }
   return null;
@@ -6950,8 +7954,9 @@ function olSchedAI() {
     if (!G || G.online !== O || O.next !== idx || G.s.over || G.humans[G.s.turn] || !olIsDriver()) { if (O.aiFor === idx) O.aiFor = -1; return; }
     const s = G.s, lv = G.levels[s.turn];
     let rec = null;
-    if (!s.used && G.cfg.powers) { const a = choosePower(s, lv); if (a) rec = { t: 'p', a }; }
-    if (!rec) rec = { t: 'c', c: chooseColor(s, lv) };
+    const v = G.fogOn ? fogMask(s, s.turn) : s;   // under fog the computer plays on what it can see
+    if (!s.used && G.cfg.powers) { const a = choosePower(v, lv); if (a) rec = { t: 'p', a }; }
+    if (!rec) rec = { t: 'c', c: chooseColor(G.fogOn ? fogMask(s, s.turn) : s, lv) };
     olPublish(rec);
   }, ((LOOKS[LOOK].anim || {}).group && !REDUCED ? 220 : 420) + hold);
 }
@@ -7024,18 +8029,19 @@ function olTakeoverAsk(p) {
 // The result sheet: Rematch and New board wait until every person has seen this result.
 function olGate() {
   const O = G && G.online; if (!O || !O.async || !G.s.over) return;
-  const re = $('#rRe'), nw = $('#rNew'), wait = $('#rWait'); if (!re) return;
+  const re = $('#rRe'), nw = $('#rNew'), ed = $('#rEdit'), wait = $('#rWait'); if (!re) return;
   const miss = [];
   O.seatUid.forEach((u, p) => { if (u && G.humans[p] && !O.done[u] && !O.done[O.orig[p]]) miss.push(u === O.uid ? null : G.names[p]); });
   const others = miss.filter(Boolean), lock = miss.length > 0;
-  re.disabled = lock; if (nw) nw.disabled = lock;
+  re.disabled = lock; if (nw) nw.disabled = lock; if (ed) ed.disabled = lock;
   if (wait) { wait.hidden = !lock; wait.textContent = !lock ? '' : others.length ? `Waiting for ${others.join(' and ')} to look at the result.` : 'Saving your result…'; }
 }
 
 // Replay a room's current game without the screen.
 function olReplay(room) {
   const v = room.game, c0 = decodeCode(String(v.code || '')); if (!c0) throw new Error('settings');
-  const cfg = normalizeCfg(Object.assign({}, c0)), s = generate(cfg).state;
+  const rv = Number.isInteger(v.rv) && v.rv > 0 ? v.rv : 1;
+  const cfg = normalizeCfg(Object.assign({}, c0)), s = generate(cfg, rv).state;
   const orig = arr(v.uids, cfg.players, ''), uids = olMap(orig, room.moved), names = arr(v.names, cfg.players, '').map(cleanName);
   const humans = cfg.slots.slice(0, cfg.players).map(x => x === 'H');
   const moves = toObj(toObj(room.moves)['g' + v.n]);
@@ -7068,8 +8074,8 @@ function olSummarize(code, room, uid, results) {
   const others = R.names.filter((n, p) => p !== me && R.uids[p]), ai = R.humans.some((h, p) => !R.uids[p] || !h) ? ' + computer' : '';
   const sum = { code, st: 'wait', t: R.lastAt, with: (others.join(', ') || 'the computer') + (others.length ? ai : '') };
   if (R.s.over) {
-    const w = Array.from(R.s.winners || []), sc = Array.from(R.s.score), opp = sc.filter((x, p) => p !== me);
-    sum.st = 'over'; sum.res = w.includes(me) ? (w.length > 1 ? 'draw' : 'won') : 'lost';
+    const w = Array.from(R.s.winners || []), sc = R.s.team ? [0, 1, 2, 3].map(p => teamScore(R.s, p & 1)) : Array.from(R.s.score), opp = sc.filter((x, p) => !sameSide(R.s, p, me));
+    sum.st = 'over'; sum.res = w.includes(me) ? (isDraw(R.s) ? 'draw' : 'won') : 'lost';
     sum.sc = `${sc[me]} – ${opp.length ? (R.misere ? Math.min.apply(null, opp) : Math.max.apply(null, opp)) : 0}`;
     if (!toObj(results)[`${code}_${R.n}`]) out.save = { n: R.n, seat: me, s: R.s, uids: R.uids, names: R.names };
     const dn = toObj(toObj(room.done)['g' + R.n]), orig = arr(room.game.uids, R.P, ''); if (!dn[uid] && !dn[orig[me]]) out.mark = R.n;
@@ -7271,6 +8277,7 @@ const lst = (v, n) => arr(v, n, null).filter(x => x != null);
 async function olWriteResult(be, uid, code, n, seat, s, uids, names) {
   const path = `results/${uid}/${code}_${n}`;
   const rec = { room: code, n, t: Date.now(), seat, uids: arr(uids, s.P, ''), names: arr(names, s.P, '').map(cleanName), score: Array.from(s.score), win: Array.from(s.winners), misere: !!s.misere };
+  if (s.team) rec.team = true;              // a team game: win lists both partners, and a partner is no opponent
   try { if (await be.get(path)) return true; await be.set(path, rec); return 'new'; }          // already there (a reload after the game) is fine; 'new': this device saved it first (XP counts here)
   catch (e) { return false; }
 }
@@ -7292,13 +8299,14 @@ function olTally(map, since) {
     const me = r.seat, uids = arr(r.uids, 4, ''), names = arr(r.names, 4, ''), score = arr(r.score, 4, -1), win = lst(r.win, 4);
     if (me < 0 || me > 3 || score[me] < 0) continue;
     total.g++;
-    if (win.includes(me)) { if (win.length > 1) total.d++; else total.w++; } else total.l++;
+    const team = r.team === true, side = q => team ? (q & 1) === (me & 1) : q === me;
+    if (win.includes(me)) { if (win.length > (team ? 2 : 1)) total.d++; else total.w++; } else total.l++;
     for (let q = 0; q < 4; q++) {
-      if (q === me || !uids[q] || score[q] < 0) continue;
+      if (side(q) || !uids[q] || score[q] < 0) continue;                 // partners are not counted head to head
       let o = opp.get(uids[q]);
       if (!o) { o = { uid: uids[q], name: cleanName(names[q]) || 'Player', g: 0, w: 0, d: 0, l: 0, last: r.t || 0 }; opp.set(o.uid, o); }   // newest game first: the newest name and date
       o.g++;
-      const diff = r.misere ? score[q] - score[me] : score[me] - score[q];
+      const diff = team ? (win.includes(me) ? 1 : 0) - (win.includes(q) ? 1 : 0) : r.misere ? score[q] - score[me] : score[me] - score[q];
       if (diff > 0) o.w++; else if (diff < 0) o.l++; else o.d++;
     }
   }
@@ -7608,7 +8616,7 @@ function olLookBadge(p) {
   if (!G || !G.online || p === G.online.mySeat || (G.local && G.local[p])) return '';
   const st = olSeatStyle(p); if (!st || !st.lk) return '';
   const lk = LOOKS[st.lk], tier = lk.legendary ? ' legendary' : PREMIUM.includes(st.lk) ? ' premium' : lk.special ? ' special' : '';
-  return `<span class="lkb${tier}" data-lk="${st.lk}" role="button" tabindex="0" title="${esc(G.names[p])} plays ${lk.name}"><img src="${lookMini(st.lk, G.s.pcol[p])}" alt="">${G.s.P > 2 ? '' : `<span>${lk.name}</span>`}</span>`;
+  return `<span class="lkb${tier}" data-lk="${st.lk}" role="button" tabindex="0" title="${esc(G.names[p])} plays ${lk.name}"><img src="${lookMini(st.lk, colourHidden(p) ? -1 : G.s.pcol[p])}" alt="">${G.s.P > 2 ? '' : `<span>${lk.name}</span>`}</span>`;
 }
 document.getElementById('chips').addEventListener('click', e => {
   const b = e.target.closest('.lkb'); if (!b) return;
@@ -8011,6 +9019,118 @@ function testerLevelUp() {
   });
 })();
 testerCheck();
+/* ===== KillerFiller interface: boss fights (Dec 2026) =====
+   A row on the start screen opens the gods: Poseidon, Hephaestus and Boreas (engine part e5_boss.js has their boards, powers and
+   levels). Each is a single player game against the god, whose territory is drawn with their legendary look (Poseidon's Reach,
+   Hephaestus' Forge, Boreas' Breath; legendOf asks bossKindOf). The god's power strikes at the start of their turn every few
+   turns (bossAiTurn, called by aiMove); the god's score chip counts down to it. The gods come in order: beating one (without
+   undo or hints) opens the next. Results stay on this device under hexfill.boss: { id: { won, tries } }. Offline only. */
+// (no top-level constants here: renderSetup calls bossTile while the page is still starting, before this part has run)
+function bossRecs() { return LS.get('hexfill.boss', {}) || {}; }
+function bossWon(id) { const r = bossRecs()[id]; return !!(r && r.won > 0); }
+function bossOpen(id) {
+  const k = BOSS_ORDER.indexOf(id);
+  return k <= 0 || bossWon(BOSS_ORDER[k - 1]) || (typeof TESTING !== 'undefined' && TESTING);
+}
+// the legendary kind of the god's territory (legendOf), or null
+function bossKindOf(p) {
+  if (!G || !G.boss || p !== G.boss.seat) return null;
+  return LOOKS[BOSSES[G.boss.id].look].legendary;
+}
+function bossSign(id, size) {
+  const d = GREEK[BOSSES[id].look].sign;
+  return `<svg class="bsign" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
+/* ---------- start screen row and the gods' sheet ---------- */
+function bossTile() {
+  const row = $('#btnBoss'); if (!row) return;
+  const beaten = BOSS_ORDER.filter(bossWon).length, next = BOSS_ORDER.find(id => !bossWon(id));
+  $('#bossNote').textContent = beaten === 3 ? 'All three gods beaten' : beaten ? `${beaten} of 3 beaten · ${BOSSES[next].god} awaits` : 'Three Greek gods, each with a power';
+  $('#bossSigns').innerHTML = BOSS_ORDER.map(id => `<span class="bs bs-${id}${bossWon(id) ? ' won' : ''}">${bossSign(id, 18)}</span>`).join('');
+}
+function openBosses() {
+  const recs = bossRecs();
+  const cards = BOSS_ORDER.map((id, k) => {
+    const b = BOSSES[id], r = recs[id] || { won: 0, tries: 0 }, open = bossOpen(id);
+    const stars = '★'.repeat(BOSSES[id].stars) + '☆'.repeat(3 - BOSSES[id].stars);
+    const state = r.won ? `Beaten${r.won > 1 ? ' ' + r.won + ' times' : ''}` : r.tries ? `${r.tries} ${r.tries === 1 ? 'try' : 'tries'}, not beaten yet` : 'Not fought yet';
+    return `<div class="boss bs-${id}${open ? '' : ' locked'}${r.won ? ' won' : ''}">` +
+      `<div class="bh"><span class="bsg">${bossSign(id, 30)}</span><span class="lab"><b>${b.god}</b><small>${b.title} · <span class="stars" aria-label="Difficulty ${BOSSES[id].stars} of 3">${stars}</span></small></span></div>` +
+      `<p class="bp"><b>${b.powerName}.</b> ${b.powerText}</p><p class="bb">${b.boardText}. Plays like ${LEVELS[b.level]}.</p>` +
+      `<div class="bf"><small>${open ? state : `Beat ${BOSSES[BOSS_ORDER[k - 1]].god} first`}</small><button class="btn${open ? ' ink' : ''}" type="button" data-boss="${id}"${open ? '' : ' disabled'}>${r.won ? 'Fight again' : 'Fight'}</button></div></div>`;
+  }).join('');
+  overlay(`<h3>Boss fights</h3><p class="sub">Beat each god on their own board to face the next. Undo and hints are allowed, but then the win does not count.</p><div class="bosses">${cards}</div><div class="btns"><button class="btn" id="bossClose" type="button">Close</button></div>`);
+  $('#bossClose').onclick = closeOverlay;
+  document.querySelectorAll('[data-boss]').forEach(b => { b.onclick = () => { closeOverlay(); bossStart(b.dataset.boss); }; });
+}
+function bossStart(id, cfg) {
+  if (!BOSSES[id] || !bossOpen(id)) return;
+  startGame(cfg || bossCfg(id, randomSeed()), { boss: id });
+}
+// startGame: the god's seat, who begins and the turns their power has struck on
+function bossSetup(id) {
+  const b = BOSSES[id];
+  return { id, seat: 1, starter: b.first === 'god' ? 1 : 0, given: new Set() };
+}
+
+/* ---------- in the game ---------- */
+// aiMove: on the god's turn, the power strikes first when it is due. True when it did (aiMove comes back after the animation).
+function bossAiTurn() {
+  if (!G || !G.boss) return false;
+  const s = G.s, B = G.boss, b = BOSSES[B.id];
+  const a = bossStrike(s, B.id, B.seat, B.starter, B.given);
+  if (!a) return false;
+  const p = s.turn, snap = snapView(), trace = [], pre = s.score[p];
+  let walls = 0; if (a.type === 'hammer') for (const j of hammerArea(s, a.target)) if (s.kind[j] === 1 && s.own[j] === -1) walls++;
+  bossApply(s, a, trace);
+  hideStarter();
+  startAnim(snap, trace);
+  SFX.power(a.type === 'hammer' ? 'bomb' : a.type);
+  G.legIntro = { t0: performance.now() };   // the god's sign rises over the territory again (u48_legendary.js)
+  const gain = s.score[p] - pre;
+  G.msg = a.type === 'double' ? `${b.god}'s tidal wave: he moves twice.`
+    : a.type === 'hammer' ? `${b.god}'s hammer smashes ${plural(walls, 'wall')}${gain > 0 ? ` (+${gain})` : ''}.`
+    : `${b.god} breathes frost: ${PAL_NAMES[a.color]} is frozen for your next turn.`;
+  G.mode = null; G.hintC = null; G.tip = '';
+  G.busy = true; renderAll(); requestDraw();
+  if (s.over) { later(finishGame, G.animMs + 300); return true; }
+  later(aiMove, Math.max(G.animMs + 520, 1300));
+  return true;
+}
+// the god's score chip: how many of their turns until the power strikes again
+function bossChipNote(p) {
+  if (!G || !G.boss || p !== G.boss.seat || G.s.over) return '';
+  const B = G.boss, b = BOSSES[B.id], s = G.s;
+  const cur = bossTurnNo(s.turn === B.seat ? s : { moves: s.moves + 1 }, B.seat, B.starter);   // the god's current or next turn
+  let due = Math.ceil(cur / b.every) * b.every; if (B.given.has(due)) due += b.every;
+  const n = due - cur + 1, word = b.short;                                         // 1: on that turn
+  return `<span class="bossn${n === 1 ? ' next' : ''}" title="${b.powerName}: ${b.powerText}">${bossSign(B.id, 13)}${n === 1 ? word + ' next turn' : word + ' in ' + n}</span>`;
+}
+// undo: the power can strike again on turns that are played again
+function bossUndo() { if (G && G.boss) bossRewind(G.s, G.boss.seat, G.boss.starter, G.boss.given); }
+// finishGame: count the try, and the win when it was played without help
+function bossFinish() {
+  if (!G || !G.boss) return;
+  const s = G.s, w = s.winners || [], id = G.boss.id, recs = bossRecs(), r = recs[id] || { won: 0, tries: 0 };
+  G.boss.wasOpen = BOSS_ORDER.map(bossOpen);
+  r.tries++;
+  G.boss.result = w.length === 1 && w[0] !== G.boss.seat ? (G.assisted ? 'helped' : 'won') : w.length > 1 ? 'draw' : 'lost';
+  if (G.boss.result === 'won') r.won++;
+  recs[id] = r; LS.set('hexfill.boss', recs);
+}
+// the result sheet: one line about the fight
+function bossResultHTML() {
+  if (!G || !G.boss || !G.boss.result) return '';
+  const id = G.boss.id, b = BOSSES[id], k = BOSS_ORDER.indexOf(id), next = BOSS_ORDER[k + 1];
+  const r = G.boss.result;
+  let t;
+  if (r === 'won') t = next && !G.boss.wasOpen[k + 1] ? `${b.god} is beaten. ${BOSSES[next].god} awaits you now.` : next ? `${b.god} is beaten.` : `${b.god} is beaten: you have beaten all three gods.`;
+  else if (r === 'helped') t = `You beat ${b.god} with undo or a hint. Win without them to count it.`;
+  else if (r === 'draw') t = `A draw with ${b.god}. Only a win counts.`;
+  else t = `${b.god} wins this time. Try again: each fight gets a new board.`;
+  return `<p class="bossres">${bossSign(id, 18)}<span>${t}</span></p>`;
+}
 
 </script>
 <script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
