@@ -315,6 +315,7 @@ body:not(.online) #oppScene, body:not(:has(#game:not([hidden]))) #oppScene { dis
 .share { position: relative; height: 10px; border-radius: 99px; background: var(--surface-2); display: flex; overflow: hidden; }
 .share i { display: block; height: 100%; transition: width .35s ease; }
 .share::after { content: ""; position: absolute; left: var(--mark, 50%); top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--ink); opacity: .75; }
+.share.nomark::after { display: none; }
 #boardwrap { grid-area: board; position: relative; min-height: 220px; background: var(--board); border-radius: 18px; overflow: hidden; touch-action: manipulation; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .lookfade { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: opacity .38s ease; }
@@ -396,6 +397,33 @@ body:not(.online) #oppScene, body:not(:has(#game:not([hidden]))) #oppScene { dis
   .chips { grid-template-columns: 1fr 1fr; }
 }
 @media (max-height: 640px) and (max-aspect-ratio: 1/1) { .chip .inv { display: none; } #tray .pw span.l { display: none; } .pw { min-height: 40px; } }
+/* little height for three or four players and the game's notes: a tighter score box, the notes on one line (swipe for the rest), a lower
+   smallest board. Phones upright and, further down, phones on their side, which always get the board next to the buttons. */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .chips:has(.chip:nth-child(3)) { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .chips:has(.chip:nth-child(3)) .chip { padding-top: 5px; padding-bottom: 5px; }
+  .chips:has(.chip:nth-child(3)) .chip .inv { display: none; }
+  #game .modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #game .modes::-webkit-scrollbar { display: none; }
+  #boardwrap { min-height: 150px; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) and (min-width: 560px) {
+  #game { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(280px, 42%); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "head head" "board score" "board ctrl"; column-gap: 12px; }
+  #game .ib { width: 34px; height: 34px; }
+  #scorebox, #ctrl { gap: 5px; }
+  #ctrl { align-self: start; }
+  #boardwrap { min-height: 0; }
+  .chips { grid-template-columns: 1fr 1fr; gap: 5px; }
+  #game .chip { padding: 4px 8px; }
+  .chip .inv { display: none; }
+  .chip .disc { width: 22px; height: 22px; font-size: 12px; }
+  .chip .sc { font-size: 19px; }
+  #game .modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #game .modes::-webkit-scrollbar { display: none; }
+  #tray .pw span.l { display: none; }
+  .pw { min-height: 34px; padding: 4px; }
+  #game .pick, body[data-tile="sq"] #game .pick { max-width: 44px; }
+}
 body[data-tile="sq"] .pick { aspect-ratio: 1; max-width: 58px; }
 body[data-tile="sq"] .pick .hx { clip-path: none; border-radius: 14px; }
 body[data-tile="sq"] .chip .sw2 { clip-path: none; border-radius: 3px; width: 11px; height: 11px; }
@@ -445,7 +473,7 @@ body[data-look="pop"] #palette, body[data-look="popglass"] #palette { transform-
 body[data-look="pop"] #palette.waiting, body[data-look="popglass"] #palette.waiting { transform: scale(.05); opacity: 0; transition: transform .17s cubic-bezier(.5, 1, .89, 1), opacity .1s linear; }
 body[data-look="pop"] .pick.picked .hx, body[data-look="popglass"] .pick.picked .hx { transform: scale(1.11); opacity: 1; transition: transform .067s linear; }
 body[data-look="pop"] .pick .badge, body[data-look="pop"] .pick .kb, body[data-look="popglass"] .pick .badge, body[data-look="popglass"] .pick .kb { display: none; }
-@media (max-width: 400px) { body[data-look="pop"] .chip .disc, body[data-look="neon"] .pick:hover:not(:disabled) .hx { filter: brightness(1.15); }
+body[data-look="neon"] .pick:hover:not(:disabled) .hx { filter: brightness(1.15); }
 @media (max-width: 400px) { .chip { padding: 7px 8px; gap: 6px; } .chip .disc { width: 23px; height: 23px; font-size: 12px; } .chip .sc { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
@@ -1732,7 +1760,7 @@ function cloneState(s) {
     stuckEnds: s.stuckEnds, sealTotal: 0, sealCnt: null, skips: null, rv: s.rv, lastT: s.lastT | 0, endWhy: s.endWhy || '',
     cu: s.cu ? s.cu.slice() : null, cuMode: s.cuMode, draftOrder: s.draftOrder, draftIx: s.draftIx, draftPool: s.draftPool ? s.draftPool.slice() : null, gameStarter: s.gameStarter, cuN: s.cuN, drought: s.drought, hv: s.hv ? s.hv.slice() : null, dry: s.dry,
     team: s.team, link: s.link, lb: s.lb, linkPts: s.linkPts,
-    gold: s.gold || null, liv: s.liv || null, livHit: null, puzzle: !!s.puzzle
+    gold: s.gold || null, liv: s.liv || null, livHit: null, puzzle: !!s.puzzle, marks: s.marks || null
   };
 }
 
@@ -2001,6 +2029,7 @@ function checkEnd(s, full, trace) {
   checkLinks(s);
   if (s.team) { if (!s.misere && teamOutOfReach(s)) s.over = true; }
   else if (!s.misere && !s.puzzle) for (let p = 0; p < s.P; p++) if (s.score[p] * 2 > s.total) s.over = true;   // the daily puzzle (e6_puzzle.js) plays all its moves
+  if (!s.over && s.marks && s.marks.every(i => s.own[i] === 0)) s.over = true;   // a daily puzzle with marked tiles: all claimed
   if (!s.over && s.unowned <= 0) s.over = true;
   if (!s.over && s.stall >= 6 * s.P && !s.puzzle) s.over = true;
   if (!s.over && movesSpent(s)) s.over = true;
@@ -2085,8 +2114,11 @@ function useBomb(s, p, t, trace) {
   s.sealTotal = 0; s.sealCnt = null;
   s.inv[p * 4]--; s.used = true; checkEnd(s, false, trace);
 }
+// Locks add up until the locked player has moved: with 3 or 4 players a second Lock no longer lifts the first (rules version 7).
+// If they leave a player no colour at all, legal() ignores them for that move.
 function useLock(s, p, c) {
-  for (let q = 0; q < s.P; q++) if (!sameSide(s, p, q)) s.locked[q] = 1 << c;
+  const keep = !(s.rv < 7);
+  for (let q = 0; q < s.P; q++) if (!sameSide(s, p, q)) s.locked[q] = keep ? s.locked[q] | 1 << c : 1 << c;
   s.inv[p * 4 + 1]--; s.used = true;
 }
 function useSwap(s, p, q, trace) {
@@ -2261,8 +2293,9 @@ function setAiCharges(on) { AI_CU = !!on; }
    a different answer on a faster or slower device. With setAiFixed(salt) the search stops after a set number of positions instead
    (AI_NODES_PER_MS for every millisecond of its time box) and Easy's coin flips come from the position, so the same moves on the
    same board always get the same answers, on any device. A device too slow to finish in AI_FIXED_CAP times the box stops early
-   (then a ghost match there may differ). setAiFixed(null) goes back to the time box. GHOST_AI changes whenever this changes. */
-const GHOST_AI = 1, AI_NODES_PER_MS = 60, AI_FIXED_CAP = 6;
+   (then a ghost match there may differ). setAiFixed(null) goes back to the time box. GHOST_AI changes whenever this changes
+   (2: locks add up, so with three or more players the computer can choose differently; ghosts of version 1 still play the old way). */
+const GHOST_AI = 2, AI_NODES_PER_MS = 60, AI_FIXED_CAP = 6;
 let AI_FIX = null;
 function setAiFixed(salt) { AI_FIX = salt == null ? null : (hashStr(String(salt)) >>> 0); }
 function aiFixed() { return AI_FIX !== null; }
@@ -2415,7 +2448,7 @@ function copyState(d, s) {
   if (s.hv) d.hv.set(s.hv); d.dry = s.dry;
   d.team = s.team; d.link = s.link; d.lb = s.lb; d.linkPts = s.linkPts;
   d.gold = s.gold || null; d.liv = s.liv || null; d.livHit = null;   // king of the hill, living boards (constant per game)
-  d.puzzle = !!s.puzzle;
+  d.puzzle = !!s.puzzle; d.marks = s.marks || null;
   return d;
 }
 function scratch(k, s) { return (SCRATCH[k] = copyState(SCRATCH[k], s)); }
@@ -2660,6 +2693,10 @@ if (typeof module !== 'undefined') Object.assign(module.exports, { BOSSES, BOSS_
      of the board; the goal is what it reached then, rounded down to 5%, and the puzzle gives n + 1 moves (one to spare). Plain greedy
      play (always the colour that claims most right now) falls short in most puzzles.
    - In the game state s.puzzle is set: the more-than-half end and the empty-move end are off, so all moves are played (checkEnd).
+   - Since 29 Dec 2026 the days differ (puzzleKind): 'claim' is the puzzle above; 'cross': reach the far corner; 'stars': claim every
+     marked tile; 'ration': claim a share with only two goes at each colour; 'lava': claim a share while lava spreads from two corners.
+     Their goals come from puzzleSearch, which plays by the real rules. Reaching the last marked tile ends the puzzle (s.marks, checkEnd).
+     Nothing may change a day that people have played: the days before keep the claim puzzle exactly as it was.
    - A result is the string of colours played (mv). puzzleReplay turns it back into a score, so the leaderboard checks each entry. */
 const PUZZLE_EPOCH = Date.UTC(2026, 11, 25);          // puzzle #1 is 25 Dec 2026
 const PUZZLE_KINDS = [                                // rotates day by day
@@ -2673,10 +2710,11 @@ function puzzleNo(day) {
   return Math.round((t - PUZZLE_EPOCH) / 864e5) + 1;
 }
 function puzzleConfig(day) {
+  const kind = puzzleKind(day);
   const k = PUZZLE_KINDS[((puzzleNo(day) - 1) % PUZZLE_KINDS.length + PUZZLE_KINDS.length) % PUZZLE_KINDS.length];
   return { tile: k.tile, touch: false, fair: false, shape: k.shape, size: 'm', K: k.K, players: 2, slots: ['H', 'E', 'M', 'M'], walls: true, barriers: false,
-    gems: false, wild: true, powers: false, fog: false, misere: false, moves: 0, timer: 0, stuck: false, cu: '', cuN: 0, drought: false, team: false,
-    gold: false, liv: '', seed: 'P' + day };
+    gems: false, wild: true, powers: false, fog: false, misere: false, moves: 0, timer: 0, stuck: false, cu: kind === 'ration' ? 'ration' : '', cuN: kind === 'ration' ? PUZZLE_RATION : 0, drought: false, team: false,
+    gold: false, liv: kind === 'lava' ? 'lava' : '', seed: 'P' + day };
 }
 // Turn a freshly generated two-player game into a one-player puzzle with n moves.
 function puzzleSolo(g, n) {
@@ -2684,6 +2722,7 @@ function puzzleSolo(g, n) {
   if (s.P === 2) {
     s.own[other] = -1; s.unowned++;
     s.P = 1; s.pcol = s.pcol.slice(0, 1); s.score = s.score.slice(0, 1); s.inv = s.inv.slice(0, 4); s.locked = s.locked.slice(0, 1);
+    if (s.cu) s.cu = s.cu.slice(0, s.K);
     g.starts = g.starts.slice(0, 1);
   }
   s.turn = 0; s.puzzle = true;
@@ -2719,24 +2758,107 @@ function puzzleBeam(s0, depth, width) {
   }
   return { best, path };
 }
+/* ---------- the kinds of puzzle ---------- */
+// Which kind a day has: 'claim' on every day before PUZZLE_MIX (those puzzles were out already), then one for each weekday.
+const PUZZLE_MIX = 5;                                 // puzzle #5, Tuesday 29 Dec 2026 (Monday 28 Dec is a claim day either way)
+const PUZZLE_WEEK = ['stars', 'claim', 'cross', 'stars', 'ration', 'lava', 'cross'];   // Sunday first
+function puzzleKind(day) {
+  return puzzleNo(day) < PUZZLE_MIX ? 'claim' : PUZZLE_WEEK[new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8))).getUTCDay()];
+}
+// Tuned by simulating 500 days: plain greedy play reaches about 1 goal in 5 with 'ration', 1 in 7 with 'lava' and hardly any with 'cross' and 'stars'.
+const PUZZLE_RATION = 2, PUZZLE_LAVA = 3, PUZZLE_LAVA_AIM = 0.5, PUZZLE_LAVA_MAX = 14, PUZZLE_LONG = 28;
+// Steps between tiles for a player who claims their way along: 0 inside a patch of one colour, 1 into the next one, from tile t.
+function puzzleSteps(s, t) {
+  const d = new Int16Array(s.N).fill(999), q = [t];
+  d[t] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h];
+    for (const j of s.nbr[i]) {
+      if (s.kind[j] === 1) continue;
+      const w = s.kind[i] === 2 || (s.kind[j] === 0 && s.col[i] === s.col[j]) ? 0 : 1;
+      if (d[i] + w < d[j]) { d[j] = d[i] + w; q.push(j); }
+    }
+  }
+  return d;
+}
+// The marked tiles of the day: spread over the board, away from the start and from each other.
+function puzzleStars(g, day) {
+  const s = g.state, b = g.board, want = b.sq ? 4 : 5, rnd = mulberry32(hashStr('stars' + day)), out = [], far = puzzleSteps(s, g.starts[0]);
+  for (let gap = 5; out.length < want && gap > 0; gap--) {
+    const near = bfsFrom(b, [g.starts[0]].concat(out)), free = [];
+    for (let i = 0; i < s.N; i++) if (s.kind[i] === 0 && s.own[i] < 0 && far[i] < 999 && near[i] >= gap) free.push(i);
+    if (!free.length) continue;
+    const i = free[Math.floor(rnd() * free.length)];
+    out.push(i); gap++;
+  }
+  return out.sort((x, y) => x - y);
+}
+// The day's board as a one-player game of n moves, with whatever its kind adds.
+function puzzleSetup(g, day, n) {
+  const s = g.state, kind = puzzleKind(day), corner = g.starts[1];
+  puzzleSolo(g, n);
+  if (kind === 'cross') s.marks = [corner];
+  if (kind === 'stars') s.marks = puzzleStars(g, day);
+  if (s.liv) s.liv = Object.assign({}, s.liv, { every: PUZZLE_LAVA });
+  return g;
+}
+// The beam search for the newer kinds. It plays by the real rules (colours that run out, lava that spreads), one layer per move.
+// Marked tiles: more of them first, then the fewest steps to the ones left. Otherwise: the most points.
+function puzzleSearch(s0, depth, width) {
+  const marks = s0.marks, steps = marks && marks.map(m => puzzleSteps(s0, m)), best = [], path = [];
+  let layer = [{ s: s0, mv: '', v: 0 }];
+  const value = s => {
+    if (!marks) return s.score[0] * 1000;
+    let v = s.score[0] / 1000;
+    marks.forEach((m, k) => { if (s.own[m] === 0) { v += 100; return; } let d = 999; const D = steps[k]; for (let i = 0; i < s.N; i++) if (s.own[i] === 0 && D[i] < d) d = D[i]; v -= d; });
+    return v;
+  };
+  for (let d = 0; d < depth; d++) {
+    const next = new Map();
+    for (const m of layer) if (!m.s.over) for (const c of legal(m.s, 0)) {
+      const s = cloneState(m.s);
+      flood(s, 0, c);
+      if (s.score[0] === m.s.score[0]) continue;
+      const key = s.own.join('') + c + (s.cu ? m.s.cu.join('') : '');
+      if (next.has(key)) continue;
+      const t = cloneState(m.s);
+      playColor(t, c);
+      next.set(key, { s: t, mv: m.mv + c, v: value(t) });
+    }
+    if (!next.size) break;
+    layer = Array.from(next.values()).sort((a, b) => b.v - a.v || (a.mv < b.mv ? -1 : 1)).slice(0, width);
+    best.push(marks ? puzzleGot(layer[0].s) : layer[0].s.score[0]); path.push(layer[0].mv);
+    if (marks && best[d] === marks.length) break;
+  }
+  return { best, path };
+}
+const puzzleGot = s => s.marks ? s.marks.reduce((n, i) => n + (s.own[i] === 0 ? 1 : 0), 0) : 0;
 const PUZZLES = new Map();
 function makePuzzle(day) {
   if (PUZZLES.has(day)) return PUZZLES.get(day);
-  const cfg = puzzleConfig(day), g = generate(cfg);
-  puzzleSolo(g, 0);
-  const T = g.state.total, b = puzzleBeam(g.state, PUZZLE_MAX, PUZZLE_BEAM);
-  let n = b.best.findIndex(x => x >= PUZZLE_AIM * T) + 1;
-  if (n <= 0) n = b.best.length;
-  const goal = Math.max(5, Math.floor(100 * b.best[n - 1] / T / 5) * 5);
-  const pz = { day, no: puzzleNo(day), cfg, moves: n + 1, goal, goalPts: Math.ceil(goal * T / 100), total: T, par: b.path[n - 1] };
+  const cfg = puzzleConfig(day), kind = puzzleKind(day), g = generate(cfg);
+  puzzleSetup(g, day, kind === 'claim' ? 0 : PUZZLE_LONG);
+  const s = g.state, T = s.total, pz = { day, no: puzzleNo(day), kind, cfg, moves: 0, goal: 0, goalPts: 0, total: T, marks: s.marks ? s.marks.length : 0, par: '' };
+  const b = kind === 'claim' ? puzzleBeam(s, PUZZLE_MAX, PUZZLE_BEAM) : puzzleSearch(s, kind === 'lava' ? PUZZLE_LAVA_MAX : PUZZLE_LONG, PUZZLE_BEAM);
+  const share = (x, k) => Math.max(5, Math.floor(k * x / T / 5) * 5);
+  let n = b.best.length;
+  if (kind === 'ration') {                            // every go at every colour; the goal is nine tenths of what the search claims with them
+    pz.moves = s.K * PUZZLE_RATION; pz.goal = share(b.best[n - 1], 90);
+  } else {
+    if (!pz.marks) { n = b.best.findIndex(x => x >= (kind === 'lava' ? PUZZLE_LAVA_AIM : PUZZLE_AIM) * T) + 1 || n; pz.goal = share(b.best[n - 1], 100); }
+    pz.moves = n + 1;
+  }
+  pz.goalPts = Math.ceil(pz.goal * T / 100); pz.par = b.path[n - 1];
   PUZZLES.set(day, pz);
   return pz;
 }
 // A fresh game of the puzzle: { board, state, starts }, like generate.
-function puzzleGame(pz) { return puzzleSolo(generate(pz.cfg), pz.moves); }
+function puzzleGame(pz) { return puzzleSetup(generate(pz.cfg), pz.day, pz.moves); }
+// Is the goal reached?
+function puzzleHit(pz, s) { return pz.marks ? puzzleGot(s) === pz.marks : s.score[0] >= pz.goalPts; }
 const puzzlePct = (pz, score) => Math.floor(100 * score / pz.total);
 // Plays the colours of mv on a fresh puzzle. ok: every colour was a legal move and there were not too many.
-// gains: tiles claimed by each move; hit: the move that reached the goal (0: not reached).
+// gains: tiles claimed by each move; hit: the move that reached the goal (0: not reached); got: marked tiles claimed.
 function puzzleReplay(pz, mv) {
   const g = puzzleGame(pz), s = g.state, gains = [];
   let ok = typeof mv === 'string' && mv.length <= pz.moves && /^[0-6]*$/.test(mv), hit = 0;
@@ -2746,12 +2868,18 @@ function puzzleReplay(pz, mv) {
     const before = s.score[0];
     playColor(s, c);
     gains.push(s.score[0] - before);
-    if (!hit && s.score[0] >= pz.goalPts) hit = gains.length;
+    if (!hit && puzzleHit(pz, s)) hit = gains.length;
   }
-  return { ok, g, s, score: s.score[0], pct: puzzlePct(pz, s.score[0]), gains, hit, done: s.over };
+  return { ok, g, s, score: s.score[0], pct: puzzlePct(pz, s.score[0]), gains, hit, got: puzzleGot(s), done: s.over };
+}
+// The order of two results of a day. A share: the higher one, then the earlier goal. Marked tiles: more of them, then fewer moves
+// (and among those who missed the goal, the bigger share). 0: the same place.
+function puzzleOrder(pz, a, b) {
+  const early = (a.hit || 99) - (b.hit || 99);
+  return pz.marks ? b.got - a.got || early || (a.hit ? 0 : b.pct - a.pct) : b.pct - a.pct || early;
 }
 
-if (typeof module !== 'undefined') Object.assign(module.exports, { PUZZLE_EPOCH, PUZZLE_KINDS, puzzleNo, puzzleConfig, puzzleSolo, puzzleBeam, makePuzzle, puzzleGame, puzzlePct, puzzleReplay });
+if (typeof module !== 'undefined') Object.assign(module.exports, { PUZZLE_EPOCH, PUZZLE_KINDS, puzzleNo, puzzleConfig, puzzleSolo, puzzleBeam, makePuzzle, puzzleGame, puzzlePct, puzzleReplay, PUZZLE_MIX, puzzleKind, puzzleSteps, puzzleSetup, puzzleSearch, puzzleGot, puzzleHit, puzzleOrder });
 
 </script>
 <script>
@@ -2821,7 +2949,7 @@ const DEFAULT_CFG = { tile: 'sq', touch: false, fair: false, shape: 'rect', size
 const NO_MODES = { misere: false, moves: 0, timer: 0, stuck: false, cu: '', cuN: 0, drought: false, team: false, gold: false, liv: '' };
 const PRESETS = [
   { name: 'Classic', text: 'Plain colors, no twists.', cfg: Object.assign({ shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: false, gems: false, wild: false, powers: false, fog: false, barriers: false }, NO_MODES) },
-  { name: 'Advanced', text: 'Walls, gems and power-ups.', cfg: Object.assign({ shape: 'hex', size: 'm', K: 6, players: 2, slots: ['H', 'D', 'M', 'M'], walls: true, gems: true, wild: false, powers: true, fog: false, barriers: false }, NO_MODES) },
+  { name: 'Advanced', text: 'Walls, gems and power-ups on hexagons.', cfg: Object.assign({ tile: 'hex', shape: 'hex', size: 'm', K: 6, players: 2, slots: ['H', 'D', 'M', 'M'], walls: true, gems: true, wild: false, powers: true, fog: false, barriers: false }, NO_MODES) },
   { name: 'Chaos', text: 'Three players on a wrapped board.', cfg: Object.assign({ shape: 'wrap', size: 'm', K: 7, players: 3, slots: ['H', 'M', 'M', 'M'], walls: true, gems: true, wild: true, powers: true, fog: false, barriers: false }, NO_MODES) },
   { name: 'Sprint', text: '10 moves each. Make them count.', cfg: Object.assign({}, NO_MODES, { shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: true, gems: true, wild: false, powers: true, fog: false, barriers: false, moves: 10 }) },
   { name: 'Blitz', text: '15 seconds per move.', cfg: Object.assign({}, NO_MODES, { shape: 'rect', size: 'm', K: 6, players: 2, slots: ['H', 'M', 'M', 'M'], walls: false, gems: false, wild: false, powers: false, fog: false, barriers: false, timer: 15 }) },
@@ -3003,7 +3131,7 @@ function renderSetup() {
   $('#goalNote').textContent = CFG.misere ? 'The lowest score wins. You must claim a tile whenever a color lets you.' : 'Own more than half, or the most when the game ends.';
   const withCustom = (list, v) => (v && !list.includes(v)) ? list.concat([v]).sort((a, b) => a - b) : list;
   seg('#segMoves', withCustom([0, 5, 10, 15, 20, 30], CFG.moves).map(n => [n, n ? String(n) : 'Off']), CFG.moves, v => { CFG.moves = v; renderSetup(); });
-  $('#movesNote').textContent = CFG.moves ? `Everyone plays ${CFG.moves} moves, then the game ends. Sealed off tiles do not count unless claimed.` : 'No limit: play until the board is decided.';
+  $('#movesNote').textContent = CFG.moves ? `Everyone plays ${CFG.moves} moves, then the game ends. Sealed off tiles do not count unless claimed.${CFG.moves < MIN_MOVES ? ` Games under ${MIN_MOVES} moves each give no XP.` : ''}` : 'No limit: play until the board is decided.';
   seg('#segTimer', withCustom([0, 10, 20, 30, 60], CFG.timer).map(n => [n, n ? n + ' s' : 'Off']), CFG.timer, v => { CFG.timer = v; renderSetup(); });
   $('#timerNote').textContent = CFG.timer ? 'When time runs out, a random color is played. Computer players are not timed.' : 'No clock.';
   const sr = $('#stuckRow');
@@ -4413,7 +4541,7 @@ const FEATS = [
   { id: 'gems', name: 'Gem hoarder', text: 'Own every gem on the board (at least 4) when the game ends.', xp: 150 },
   { id: 'landlord', name: 'Landlord', text: 'Get 10 or more sealed tiles added at the end of a game.', xp: 150 },
   { id: 'less', name: 'Less is more', text: 'Win a fewest-tiles game with 10 points or fewer.', xp: 150 },
-  { id: 'giant', name: 'Giant slayer', text: 'Beat Hard on a large board with all six twists on.', xp: 300 },
+  { id: 'giant', name: 'Giant slayer', text: 'Beat Hard on a large board with walls, barriers, gems, prisms, power-ups and fog on.', xp: 300 },
   { id: 'regular', name: 'Regular', text: "Finish the daily duel 7 days in a row.", xp: 200 },
   { id: 'house', name: 'Full house', text: 'Win a 4-player game online.', xp: 200 }
 ];
@@ -4489,13 +4617,14 @@ table(KIND_PICK);
 
 /* ---------- stored progress ---------- */
 // base: the XP from before levels got slower (progLift); pend: XP earned on this device since the last sync with the account; acct: the account it last synced with; stT: when picks changed
-function progBlank() { return { v: 1, xp: 0, base: 0, pend: 0, acct: null, stT: 0, feats: {}, seen: [], owed: [], fresh: { d: '', n: 0 }, daily: { last: '', streak: 0 }, week: { w: '', n: 0, done: false }, pick: {}, riv: {}, mast: {}, keep: {}, keepDone: false, keepOld: false, legGot: {} }; }
+function progBlank() { return { v: 1, xp: 0, base: 0, pend: 0, acct: null, stT: 0, feats: {}, seen: [], owed: [], pzq: [], fresh: { d: '', n: 0 }, daily: { last: '', streak: 0 }, week: { w: '', n: 0, done: false }, pick: {}, riv: {}, mast: {}, keep: {}, keepDone: false, keepOld: false, legGot: {} }; }
 function progLoad(key) {
   const old = LS.get(key || PROG_KEY, null), p = Object.assign(progBlank(), old || {});
   if (!Number.isFinite(p.xp) || p.xp < 0) p.xp = 0;
   if (old && !Number.isFinite(old.base) || p.base < 0) p.base = p.xp;   // saved before levels got slower: all of it keeps its old worth
   if (!Number.isFinite(p.pend) || p.pend < 0) p.pend = 0;
   if (!Array.isArray(p.owed)) p.owed = [];
+  if (!Array.isArray(p.pzq)) p.pzq = [];
   ['feats', 'pick', 'riv', 'mast', 'keep', 'legGot'].forEach(k => { if (!p[k] || typeof p[k] !== 'object') p[k] = {}; });
   if (!Array.isArray(p.seen)) p.seen = [];
   return p;
@@ -4641,7 +4770,8 @@ function progScore(g, prog, today) {
   if (!g.assisted) {
     const t = g.px || { big: [], swap: [], powers: [] };
     let gemsAll = 0, gemsMine = 0;
-    for (let i = 0; i < s.N; i++) if (s.val[i] === 3 && s.kind[i] !== 1) { gemsAll++; if (s.own[i] === me) gemsMine++; }
+    // (a gem on a golden tile is worth more than 3; one that went under and was bombed free is worth 1 and no gem any more)
+    for (const i of g.gems || []) if (s.val[i] >= 3 && s.kind[i] !== 1) { gemsAll++; if (s.own[i] === me) gemsMine++; }
     const sorted = (s.team ? [teamScore(s, 0), teamScore(s, 1)] : Array.from(s.score)).sort((a, b) => s.misere ? a - b : b - a);
     const has = {
       gulp: (t.big[me] || 0) >= 20,
@@ -4696,7 +4826,7 @@ function progApply(G, r, res, today) {   // G here is the finished game (the liv
   let xp = r.xp;
   if (r.fresh && r.xp > 0) { if (PROG.fresh.d !== today) PROG.fresh = { d: today, n: 0 }; PROG.fresh.n++; }
   if (G.daily && r.xp > 0 && PROG.daily.last !== G.daily) {
-    const y = new Date(); y.setDate(y.getDate() - 1);
+    const d = G.daily, y = new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) - 1);   // the day before the board's own day: it may be finished after midnight
     PROG.daily.streak = PROG.daily.last === dayKey(y) ? PROG.daily.streak + 1 : 1;
     PROG.daily.last = G.daily;
     if (PROG.daily.streak >= 7 && !PROG.feats.regular && !r.feats.includes('regular')) r.feats.push('regular');
@@ -4723,6 +4853,44 @@ function progApply(G, r, res, today) {   // G here is the finished game (the liv
   PROG.xp += xp; PROG.pend = (PROG.pend || 0) + xp; res.after = progXp();
   progSave();
   return res;
+}
+// The daily puzzle (u98_puzzle.js): XP for the day's first try, more for reaching the goal and for playing several days in a row
+// (streak: how many, today included). Once a day; practice never comes here.
+// On an account the day counts once for all its devices: the first one to sync notes the day in the account (progPuzzleSettle in
+// u95_progsync.js) and only then gets the XP. PROG.pzq lists the days not noted there yet: { d: day, t: a random number, xp, paid }. A guest gets
+// the XP at once (paid); the day is noted when the guest signs in, and the XP is taken back if the account already had that day.
+const PUZZLE_XP = 20, PUZZLE_GOAL_XP = 30, PUZZLE_DAY_XP = 5, PUZZLE_DAY_MAX = 25;
+function progPuzzle(day, hit, streak) {
+  const key = 'pz' + day, res = { before: progXp(), after: progXp(), lines: [], feats: [], titles: [], weekDone: false, note: '', counted: false, week: null };
+  if (PROG.seen.includes(key)) { res.counted = true; return res; }
+  PROG.seen.push(key); if (PROG.seen.length > 400) PROG.seen.splice(0, PROG.seen.length - 400);
+  res.lines.push(['Daily puzzle', PUZZLE_XP]);
+  if (hit) res.lines.push(['Goal reached', PUZZLE_GOAL_XP]);
+  const days = Math.min(PUZZLE_DAY_MAX, PUZZLE_DAY_XP * (streak - 1));
+  if (days > 0) res.lines.push([`${streak} days in a row`, days]);
+  const xp = res.lines.reduce((a, l) => a + l[1], 0);
+  const acct = !TESTING && netAvailable() && netReady() && LS.get(OL_ACCT, false);
+  if (!acct) { PROG.xp += xp; PROG.pend = (PROG.pend || 0) + xp; res.after = progXp(); }
+  if (!TESTING) PROG.pzq = PROG.pzq.concat({ d: day, t: 1 + Math.floor(Math.random() * 1e15), xp, paid: !acct }).slice(-60);
+  progSave();
+  if (!acct) { progSyncSoon(); return res; }
+  res.wait = true; res.pz = day;
+  const g = G, late = () => {                        // no answer: say so, the XP comes with a later sync
+    if (!res.wait) return;
+    res.wait = false; res.note = 'Your XP is added as soon as you are online.';
+    if (G === g) progResultRefresh();
+  };
+  setTimeout(late, 8000);
+  progSync().then(() => res.wait && progSync()).then(late, late);   // (twice: a sync that was already running may have missed it)
+  return res;
+}
+// The account answered for a day: got = the XP this device now has for it, or false when another device had it first.
+function progPuzzleDone(day, before, got) {
+  const res = G && G.prog;
+  if (!res || res.pz !== day) { if (got) toast(`+${got} XP for the daily puzzle`); return; }
+  res.wait = false; res.before = before; res.after = progXp(); res.note = '';
+  if (got === false) { res.lines = []; res.note = 'You already got the XP for this puzzle on another device.'; }
+  progResultRefresh();
 }
 function progOwe(key) { PROG.owed = (PROG.owed || []).concat('o' + key).slice(-50); progSave(); }   // a result the My games scan saved first
 // A legendary look is announced once, after the game that completes it (legGot: announced on this device)
@@ -4778,7 +4946,7 @@ function showProgress() {
     `</div><small class="muted">Shown under your name in online games. Earn titles with feats, or by beating the same friend ${NEMESIS_WINS} times.</small></div>` +
     mastHTML() +
     `<h4>Feats</h4><ul class="feats">${feats}</ul>` +
-    `<p class="muted small">XP: 10 for finishing, up to 20 for your share of the board, a win bonus that grows with the opponent (Easy 10, Medium 20, Hard or a person online 40), +5% per twist, double for your first ${FRESH_GAMES} games a day and your first finish of today's board. Feats pay once. Games under ${MIN_MOVES} moves each, replayed boards and games between people on one device give little or nothing.</p>` +
+    `<p class="muted small">XP: 10 for finishing, up to 20 for your share of the board, a win bonus that grows with the opponent (Easy 10, Medium 20, Hard or a person online 40), +5% per twist, double for your first ${FRESH_GAMES} games a day and your first finish of today's Daily duel. The daily puzzle gives ${PUZZLE_XP} for your first try, ${PUZZLE_GOAL_XP} more for reaching the goal and up to ${PUZZLE_DAY_MAX} for playing it several days in a row. Feats pay once. Games under ${MIN_MOVES} moves each, replayed boards and games between people on one device give little or nothing.</p>` +
     `<div class="btns"><button class="btn ink" id="lvDone" type="button">Done</button></div>`);
   $('#overlays').querySelectorAll('.pko').forEach(b => b.onclick = () => {
     if (b.classList.contains('locked')) { toast('Unlocks at ' + unlockHow(unlockFor(b.dataset.kind, b.dataset.key)).replace('Feat: ', 'the feat ')); return; }
@@ -6263,6 +6431,21 @@ function drawGold(i, x, y, r, fog) {
   ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = Math.max(1.6, L.s * 0.13); ctx.stroke();
   if (fog === 2 && s.own[i] === -1 && !s.item[i]) drawGlyph(CROWN_D, x, y, r * 0.95, '#ffe27a', 2);
 }
+// The daily puzzle: a gold ring and a star on the tiles to claim; once claimed only the ring stays.
+function drawMark(i, x, y, r) {
+  const s = G.s;
+  if (!s.marks || !s.marks.includes(i)) return;
+  tilePath(x, y, r * 0.8, ctx, G.board.sq, LOOKS[LOOK]);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(60,40,0,.6)'; ctx.lineWidth = Math.max(3, L.s * 0.24); ctx.stroke();
+  ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = Math.max(1.6, L.s * 0.13); ctx.stroke();
+  if (s.own[i] !== -1 || G.symbols) return;        // with symbols on, the tile's own symbol stays readable
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = r * (k % 2 ? 0.26 : 0.58); ctx.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); }
+  ctx.closePath();
+  ctx.strokeStyle = 'rgba(60,40,0,.75)'; ctx.lineWidth = Math.max(2, L.s * 0.14); ctx.stroke();
+  ctx.fillStyle = '#ffe27a'; ctx.fill();
+}
 // The tiles that go under at the next rise or spread, marked during the round before it (G.livSoon, set by renderAll).
 function drawSoon(i, x, y, r) {
   if (!G.livSoon || !G.livSoon.has(i)) return;
@@ -6277,6 +6460,7 @@ function drawTop(i, x, y, r, now, fog) {
   if (s.gold && fog) drawGold(i, x, y, r, fog);   // (hidden ones: drawClouds)
   if (fog === 0) return;
   if (G.livSoon && fog === 2) drawSoon(i, x, y, r);
+  if (s.marks) drawMark(i, x, y, r);
   if (s.item[i] === ITEM.GEM && s.kind[i] !== 1) drawGlyph(GEM_D, x, y, r * 1.15, '#fff', 2);
   else if (s.item[i] >= 2) drawGlyph(POWER_INFO[s.item[i] - 2].d, x, y, r * 1.2, '#fff', 2.2);
   else if (G.fl.at.length && flareShown(i, fog)) drawGlyph(FLARE_INFO.d, x, y, r * 1.2, '#fff', 2.2);
@@ -6673,7 +6857,7 @@ function startGame(cfg, opts) {
   const ol = (opts && opts.online) || null;      // an online game: { code, n, uid, uids, names, pal }
   const gen = generate(cfg, ol ? ol.rv || 1 : 0); // an online game's board is built by the rules version it was started with
   const puz = !ol && opts && opts.puzzle ? opts.puzzle : null;   // the daily puzzle (u98_puzzle.js): you alone, a fixed number of moves
-  if (puz) puzzleSolo(gen, puz.pz.moves);
+  if (puz) puzzleSetup(gen, puz.pz.day, puz.pz.moves);
   const boss = !ol && opts && opts.boss ? bossSetup(opts.boss) : null;   // a boss fight (u97_boss.js): the god decides who begins
   const gh = !ol && opts && opts.ghost ? opts.ghost : null;   // a ghost match (u98_ghost.js): the seat that began in the friend's game begins
   const starter = boss ? boss.starter : gh ? gh.t : !ol && !(opts && (opts.daily || puz)) ? nextStarter(cfg.players) : 0;   // online and on the daily board seat 1 begins
@@ -6697,12 +6881,13 @@ function startGame(cfg, opts) {
     anim: new Map(), symbols: LS.get('hexfill.symbols', false), inspect: null, vis: null, fogOn: false, mem: null, glim: null, flare: null, flareFx: null, fl: { at: flarePlace(cfg, gen.board, gen.state, gen.starts), by: [] },
     flareUsed: slots.map((x, p) => ol && p === mySeat ? +LS.get(`hexfill.flare.${ol.code}.${ol.n}`, 0) || 0 : 0),
     explored: slots.map(() => new Uint8Array(gen.state.N)), viewer: ol ? Math.max(0, mySeat) : Math.max(0, humans.indexOf(true)),
-    starter, rec: null, ghost: null,
+    starter, rec: null, ghost: null, gems: [],
     curtain: false, hintC: null, timers: [], msg: '', tip: '', lastHuman: -1, starterShown: false,
     tmLeft: (cfg.timer | 0) * 1000, tmAt: performance.now(),
     online: ol ? { code: ol.code, n: ol.n, ls: ol.ls || null, tm: ol.tm || null, ser: ol.ser || null, pal: PAL_LOOK, uid: ol.uid, uids: ol.uids.slice(), names: ol.names.slice(), seatUid: ol.uids.slice(), orig: (ol.orig || ol.uids).slice(), asked: new Set(), mySeat, next: 0, recs: {}, pending: new Set(), sending: false, synced: false, live: false, aiFor: -1, draining: false, unsub: null, absKey: '', async: !!ol.async, lastAt: ol.t || 0, done: {}, saved: null } : null
   };
   G.fl.by = G.fl.at.map(() => -1);
+  G.gems = Array.from(G.s.item.keys()).filter(i => G.s.item[i] === ITEM.GEM);   // where the gems lay (a claimed gem leaves only its points)
   document.body.dataset.tile = G.board.sq ? 'sq' : 'hex';
   document.body.classList.toggle('online', !!ol);
   showScreen(null); $('#game').hidden = false; $('#overlays').innerHTML = ''; hideStarter();
@@ -6718,6 +6903,11 @@ function startGame(cfg, opts) {
 function canAct() { return !!G && !G.busy && !G.s.over && G.local[G.s.turn] && !G.curtain && (!G.online || (G.online.synced && !G.online.sending)); }
 function viewPlayer() { return G.local[G.s.turn] ? G.s.turn : G.viewer; }
 
+// Fog of war with several people on one device: the board stays covered until player p has it in their hands.
+function passDevice(p) {
+  if (!G.cfg.fog || G.humanCount < 2 || G.online) return;
+  G.curtain = true; $('#curtainT').textContent = `Pass the device to ${G.names[p]}`; $('#curtain').hidden = false;
+}
 function beginMove() {
   const s = G.s;
   if (s.over) { finishGame(); return; }
@@ -6726,12 +6916,10 @@ function beginMove() {
   maybeShowStarter();
   if (G.local[p]) {
     G.viewer = p;
-    if (G.cfg.fog && G.humanCount > 1 && G.lastHuman !== p && !G.online) {
-      G.curtain = true; $('#curtainT').textContent = `Pass the device to ${G.names[p]}`; $('#curtain').hidden = false;
-    }
+    if (G.lastHuman !== p) passDevice(p);
     G.lastHuman = p;
     if (!G.online) { flareSync(); G.history.push(Object.assign(cloneState(s), { flareBy: G.fl.by.slice() })); if (G.history.length > 80) G.history.shift(); }
-    resetTimer();
+    resetTimer(); olClock();
     G.pulseT0 = performance.now();
     if (!G.curtain) SFX.turn();
     updateVisibility(); renderAll();
@@ -6801,11 +6989,11 @@ setInterval(tick, 100);
 function renderModes() {
   const s = G.s, pills = [];
   if (s.misere) pills.push('Fewest tiles wins', 'Must claim a tile');
-  if (G.puzzle) pills.push(`Goal: ${G.puzzle.pz.goal}% in ${s.limit} moves`);
+  if (G.puzzle) pills.push('Goal: ' + pzText(G.puzzle.pz).goal);
   else if (s.limit) pills.push(`${s.limit} moves each`);
   if (s.stuckEnds) pills.push('Ends when a player is stuck');
   if (G.cfg.timer) pills.push(`${G.cfg.timer} s per move`);
-  if (s.cu) {
+  if (s.cu && !G.puzzle) {      // (the goal says it already)
     const name = s.draftPool ? 'Drafted ration' : { r: 'Ration', s: 'Shared well', f: 'Full set', c: 'Cooldown', h: 'Harvest' }[s.cuMode];
     if (s.cuMode === 's') { let n = 0; for (let c = 0; c < s.K; c++) n += s.cu[c]; pills.push(`${name}${s.drought ? ' · drought' : ''}: ${n} left`); }
     else if (inDraft(s)) pills.push(`Draft: ${plural(s.draftOrder.length - s.draftIx, 'pick')} left`);
@@ -6855,7 +7043,7 @@ function renderChips() {
     if (G.cfg.powers && !hid) for (let k = 0; k < 4; k++) if (s.inv[p * 4 + k] > 0) inv += `<span title="${POWER_INFO[k].name}">${svgIcon(POWER_INFO[k].d)}${s.inv[p * 4 + k]}</span>`;
     if (G.boss && p === G.boss.seat) inv += bossChipNote(p);   // a boss fight: turns until the god's power (u97_boss.js)
     if (G.pocket && !hid && G.pocket.tiles[p] > 0) inv += `<span title="${s.limit ? 'Tiles only this player can reach. They count only once claimed.' : 'Tiles only this player can reach. They are added to the score when the game ends.'}">${s.limit ? '' : '+'}${G.pocket.pts[p]} sealed</span>`;
-    const shown = hid ? '?' : G.puzzle ? puzzlePct(G.puzzle.pz, s.score[p]) + '%' : (LOOKS[LOOK].world ? String(s.score[p]).padStart(2, '0') : s.score[p]);
+    const shown = hid ? '?' : G.puzzle ? pzChip(G.puzzle.pz, s) : (LOOKS[LOOK].world ? String(s.score[p]).padStart(2, '0') : s.score[p]);
     const cls = (s.team ? ` tm t${p & 1}` : '') + (p === s.turn && !s.over ? ' active' : '') + (G.online && G.local[p] ? ' me' : '') + (G.online && olAbsent(p) ? ' away' : '');
     const ch = colourHidden(p);
     html += `<div class="chip${cls}"${ch ? '' : ` style="--pc:${PAL[c]}"`}${G.online && olAbsent(p) ? ' title="Not connected right now"' : ''}><span class="disc">${p + 1}</span>` +
@@ -6867,10 +7055,11 @@ function renderChips() {
   renderTeams(hiddenFor);
   olSeriesBar();
   let bar = '';
-  for (const p of (s.team ? [0, 2, 1, 3] : Array.from({ length: s.P }, (_, q) => q))) if (!hiddenFor(p) && !colourHidden(p)) bar += `<i style="width:${(100 * s.score[p] / s.total).toFixed(2)}%;background:${PAL[s.pcol[p]]}"></i>`;
+  for (const p of (s.team ? [0, 2, 1, 3] : Array.from({ length: s.P }, (_, q) => q))) if (!hiddenFor(p) && !colourHidden(p)) bar += `<i style="width:${(100 * s.score[p] / (G.puzzle ? G.puzzle.pz.total : s.total)).toFixed(2)}%;background:${PAL[s.pcol[p]]}"></i>`;
   $('#share').innerHTML = bar;
-  if (G.puzzle) $('#share').style.setProperty('--mark', G.puzzle.pz.goal + '%'); else $('#share').style.removeProperty('--mark');   // the line marks the goal
+  if (G.puzzle && !G.puzzle.pz.marks) $('#share').style.setProperty('--mark', G.puzzle.pz.goal + '%'); else $('#share').style.removeProperty('--mark');   // the line marks the goal
   $('#share').classList.toggle('mis', !!s.misere);
+  $('#share').classList.toggle('nomark', !!s.marks);   // marked tiles are the goal: no share to reach
 }
 /* ---------- teams (2 vs 2) ----------
    Under the chips (which stand in two columns, one per team): each team's total, and the link bonus, still open or won.
@@ -6977,7 +7166,11 @@ function renderStatus() { renderStatusText(); fitStatus(); }
 function renderStatusText() {
   const s = G.s, st = $('#status');
   if (s.over) { st.textContent = resultTitle() + '.' + (s.endWhy === 'dead' ? ' Nobody can reach the last tiles.' : ''); return; }
+  if (G.online && OL && OL.down) {   // the connection is gone (the toast at that moment is easy to miss)
+    st.textContent = G.online.sending ? 'No connection. Your move goes out as soon as you are back online.' : 'No connection. Trying to reconnect…'; return;
+  }
   const p = s.turn;
+  if (G.local[p] && G.online && G.online.slow) { st.textContent = 'Sending your move…'; return; }
   if (!G.local[p]) {
     const base = G.humans[p] ? `Waiting for ${G.names[p]}` : inDraft(s) ? `${G.names[p]} is drafting` : `${G.names[p]} ${G.msg ? '' : 'is'} thinking`;
     st.innerHTML = `<span>${esc(base)}</span><span class="dots"><span>.</span><span>.</span><span>.</span></span>`; return;
@@ -7277,14 +7470,15 @@ function aiMove() {
 
 /* ---------- undo, hint ---------- */
 function undo() {
-  if (!G || G.online || G.ghost || G.puzzle || G.busy || G.s.over || G.cfg.timer > 0) return;
+  if (!G || G.online || G.ghost || G.puzzle || G.busy || G.s.over || G.curtain || G.cfg.timer > 0) return;
   if (!G.s.used) { if (G.history.length < 2) return; G.history.pop(); }
-  const snap = G.history[G.history.length - 1];
+  const snap = G.history[G.history.length - 1], was = G.viewer;
   clearTimers();
   G.s = cloneState(snap); G.anim.clear(); G.mode = null; G.msg = ''; G.hintC = null; G.tip = ''; G.assisted = true;
   G.lastHuman = G.s.turn; G.viewer = G.s.turn; G.busy = false;
   bossUndo();
   if (snap.flareBy) G.fl.by = snap.flareBy.slice();   // flares found since then lie on the board again; used ones stay used
+  if (G.s.turn !== was) passDevice(G.s.turn);   // back to somebody else's turn: they get the device first
   updateVisibility(); renderAll();
 }
 function hint() {
@@ -7294,7 +7488,8 @@ function hint() {
   G.hintC = h.color;
   G.tip = G.fogOn ? `From what you can see, try ${PAL_NAMES[h.color]}.` : `Try ${PAL_NAMES[h.color]}${h.now > 0 ? `: claims ${h.count} tile${h.count === 1 ? '' : 's'} (+${h.now}) now` : ' to set up a bigger move'}.`;
   renderAll();
-  later(() => { G.hintC = null; G.tip = ''; renderAll(); }, 5000);
+  clearTimeout(G.hintT);   // an earlier hint's timer must not take this one away
+  G.hintT = later(() => { G.hintC = null; G.tip = ''; renderAll(); }, 5000);
 }
 
 /* ---------- results ---------- */
@@ -7310,7 +7505,7 @@ function finishGame() {
   if (G.finished) return;
   G.finished = true; G.busy = false; G.mode = null;
   updateVisibility(); renderAll();
-  if (G.puzzle) { puzzleFinish(); return; }   // the daily puzzle has its own result (u98_puzzle.js), and gives no XP
+  if (G.puzzle) { puzzleFinish(); return; }   // the daily puzzle has its own result and its own XP (u98_puzzle.js)
   const s = G.s, w = s.winners || [];
   if (G.online) { const mp = G.online.mySeat; if (isDraw(s) && w.includes(mp)) SFX.tie(); else if (w.includes(mp)) SFX.win(); else SFX.lose(); G.online.saved = olSaveResult(); }
   else if (G.humanCount === 1) { const hp = G.humans.indexOf(true); if (isDraw(s) && w.includes(hp)) SFX.tie(); else if (w.includes(hp)) SFX.win(); else SFX.lose(); } else SFX.win();
@@ -7424,19 +7619,22 @@ function describeCell(i) {
   if (fogState(i) === 0) return 'Hidden by fog.';
   if (fogState(i) === 1) {   // seen before: what it looked like then, not what it is now
     const m = fogMem(G.viewer), q = m.own[i];
-    return 'Seen earlier: ' + (m.kind[i] === 1 ? 'a wall' : q >= 0 ? (G.local[q] && q === G.viewer ? 'your territory' : `territory of ${G.names[q]}`) : `a ${PAL_NAMES[m.col[i]]} tile`) + '. The clouds hide it now.';
+    return 'Seen earlier: ' + (m.kind[i] === 1 ? (s.liv && !s.liv.base[i] ? (s.liv.m === 'l' ? 'lava' : 'water') : 'a wall') : q >= 0 ? (G.local[q] && q === G.viewer ? 'your territory' : `territory of ${G.names[q]}`) : `a ${PAL_NAMES[m.col[i]]} tile`) + '. The clouds hide it now.';
   }
-  if (s.kind[i] === 1) return 'Wall: nobody can claim it. A bomb clears it.';
-  if (s.kind[i] === 2 && s.own[i] === -1) return 'Prism: joins any territory that touches it.';
-  if (s.item[i] === ITEM.GEM) return `${PAL_NAMES[s.col[i]]} gem: worth 3 points.`;
-  if (s.item[i] >= 2) { const pw = POWER_INFO[s.item[i] - 2]; return `${PAL_NAMES[s.col[i]]} ${pw.name.toLowerCase()} tile: claim it to collect the power.`; }
+  if (s.kind[i] === 1) return `${isLava(s, i) ? 'Lava' : isWater(s, i) ? 'Water' : 'Wall'}: nobody can claim it. A bomb clears it.`;
+  const mine = q => G.local[q] && (G.online || G.humanCount === 1);   // with several people on one device, nobody is "you"
+  if (s.own[i] >= 0) return mine(s.own[i]) ? 'Your territory.' : `Territory of ${G.names[s.own[i]]}.`;
+  if (s.marks && s.marks.includes(i)) return `Star on a ${PAL_NAMES[s.col[i]]} tile: claim it to reach the goal.`;
+  const gold = !!(s.gold && s.gold[i]), worth = gold ? ` Golden: worth ${s.val[i]} points.` : '';
+  if (s.kind[i] === 2) return 'Prism: joins any territory that touches it.' + worth;
+  if (s.item[i] === ITEM.GEM) return `${PAL_NAMES[s.col[i]]} gem${gold ? ' on a golden tile' : ''}: worth ${s.val[i]} points.`;
+  if (s.item[i] >= 2) { const pw = POWER_INFO[s.item[i] - 2]; return `${PAL_NAMES[s.col[i]]} ${pw.name.toLowerCase()} tile: claim it to collect the power.` + worth; }
   if (flareTile(i)) return `${PAL_NAMES[s.col[i]]} flare tile: claim it to collect a flare.`;
-  if (s.own[i] >= 0) return `Territory of ${G.names[s.own[i]] === 'You' || G.local[s.own[i]] ? 'yours' : G.names[s.own[i]]}.`;
   if (G.pocket && G.pocket.owner[i] >= 0) {
-    const q = G.pocket.owner[i], who = G.names[q] === 'You' || G.local[q] ? 'you' : G.names[q];
-    return `${PAL_NAMES[s.col[i]]} tile, sealed off: only ${who} can reach it. ${s.limit ? 'It counts only once claimed.' : 'It is added to the score at the end of the game.'}`;
+    const q = G.pocket.owner[i], who = mine(q) ? 'you' : G.names[q];
+    return `${PAL_NAMES[s.col[i]]} tile, sealed off: only ${who} can reach it. ${s.limit ? 'It counts only once claimed.' : 'It is added to the score at the end of the game.'}` + worth;
   }
-  return `${PAL_NAMES[s.col[i]]} tile, up for grabs.`;
+  return `${PAL_NAMES[s.col[i]]} tile, up for grabs.` + worth;
 }
 cv.addEventListener('pointerdown', e => {
   if (!G || G.curtain) return;
@@ -7488,7 +7686,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = '9e15f8ee31cf'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = '3079e6f962e5'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -7613,7 +7811,7 @@ async function netDiagnose(report) {
   if (!(await step('Library loaded and signed in', async () => { be = await netInit(); return 'player ' + be.uid.slice(0, 6); }))) return false;
   const code = 'QQ' + Array.from({ length: 3 }, () => ROOM_LETTERS[Math.floor(Math.random() * ROOM_LETTERS.length)]).join('');
   const path = 'rooms/' + code;
-  if (!(await step('Create a test room', () => be.set(path, { meta: { host: be.uid, code: 'test', v: 1, t: Date.now() }, players: { [be.uid]: true } })))) return false;
+  if (!(await step('Create a test room', () => be.set(path, { meta: { host: be.uid, code: 'test', v: 1, t: Date.now() }, players: { [be.uid]: true }, seats: { s0: { uid: be.uid, name: 'Test' } } })))) return false;
   if (!(await step('Read it back', async () => { const v = await be.get(path); if (!v || !v.meta || v.meta.host !== be.uid) throw new Error('The test room came back empty.'); }))) return false;
   if (!(await step('Write a test move', () => be.set(path + '/moves/g1/m0', { by: be.uid, seat: 0, t: 'c', c: 0 })))) { await be.set(path, null).catch(() => {}); return false; }
   if (!(await step('Second write to the same spot is refused', async () => {
@@ -7667,11 +7865,14 @@ let OL = null;   // the room this device is in
    those games keep their old version and older pages keep playing them.
    Version 6 also has the move limit fix (advanceTurn, deadEnd in e3_rules.js): a player who has used all their moves is
    passed over and gets no last turn. That could only matter with a move limit and power-ups, so those games are version 6.
+   7 = locks add up (useLock in e3_rules.js): before, a second player's Lock lifted the first one. That takes three or more
+   players and power-ups, so only those games are version 7.
    */
-const OL_V = 6;
+const OL_V = 7;
 function olRulesV(cfg) {
   let v = cfg && (cfg.gold || cfg.liv) ? 5 : cfg && cfg.team && cfg.players === 4 ? 4 : 3;
   if (cfg && cfg.moves > 0 && cfg.powers) v = 6;
+  if (cfg && cfg.powers && cfg.players >= 3) v = 7;
   if (!cfg || !(cfg.players >= 3)) return v;   // a two-player start always has a free colour around it
   if (!cfg.seed || !Array.isArray(cfg.slots)) return v;   // only settings, no board yet (a game record always has both)
   const c = decodeCode(encodeCode(cfg));   // the board every device builds from the game code
@@ -7840,6 +8041,8 @@ function olEnter(be, code) {
   me.unsubs.push(be.on(base + 'game', live(v => olOnGame(v)), fail));
   me.unsubs.push(be.onConnected(c => {
     if (OL !== me) return;
+    me.down = !c && me.wasConnected;
+    if (G && G.online) renderStatus();
     if (c) { me.wasConnected = true; be.hold(base + 'presence/' + me.uid, true).catch(() => {}); if (G && G.online) olTick(); }
     else if (me.wasConnected) toast('Connection lost. Trying to reconnect…');
   }));
@@ -8471,7 +8674,7 @@ function olDrain() {
       if (fast) { olApplyFast(rec); caught = true; } else olApply(rec);
       if (typeof raw.h === 'string' && rec.t !== 'ai' && olHash(G.s) !== raw.h) { const O2 = G.online, w = Math.max(O2.seatUid.indexOf(raw.by), O2.orig.indexOf(raw.by)); olDesync(G.names[w] || ''); return; }
     }
-    O.live = true;
+    if (!O.live) { O.live = true; if (!caught) olClock(); }              // (after catching up, beginMove below does it)
   } finally { O.draining = false; }
   if (caught && !G.busy) { G.anim.clear(); G.mode = null; G.hintC = null; beginMove(); }
 }
@@ -8517,6 +8720,7 @@ async function olPublish(rec) {
   if (rec.t === 'c' || rec.t === 'p') rec.h = olAfter(G.s, rec);
   O.sending = true; O.pending.add(key);
   renderAll();
+  const slow = later(() => { if (G.online === O && O.sending) { O.slow = true; renderStatus(); } }, 600);   // say so when it takes a while
   try { await me.be.set(`rooms/${O.code}/moves/g${O.n}/${key}`, rec); }
   catch (e) {
     if (O.recs[key] && O.recs[key].by === O.uid) delete O.recs[key];
@@ -8524,11 +8728,19 @@ async function olPublish(rec) {
     else setTimeout(() => { if (G && G.online === O && O.next === idx && !O.recs[key]) toast('The database refused the move. Check the rules from the setup guide.'); }, 1500);
   }
   if (!G || G.online !== O) return;
+  clearTimeout(slow); O.slow = false;
   O.pending.delete(key); O.sending = false; O.aiFor = -1;
   renderAll(); olTick();
 }
 function olSendColor(c, timedOut) { G.mode = null; G.hintC = null; G.tip = ''; olPublish(timedOut ? { t: 'c', c, to: 1 } : { t: 'c', c }); }
 function olSendPower(a) { G.mode = null; G.hintC = null; G.tip = ''; olPublish({ t: 'p', a }); }
+// Your own clock in a timed game: when your turn began is kept on this device, so loading the page again does not refill it.
+function olClock() {
+  const O = G && G.online; if (!O || !O.live || !(G.cfg.timer > 0) || G.s.over || !G.local[G.s.turn]) return;
+  const id = `${O.code}.${O.n}.${G.s.moves}`, c = LS.get('hexfill.olClock', null), now = Date.now();
+  if (c && c.id === id && c.t <= now) G.tmLeft = Math.max(0, G.cfg.timer * 1000 - (now - c.t));
+  else LS.set('hexfill.olClock', { id, t: now });
+}
 function olTimeUp() {
   const O = G.online, s = G.s, p = s.turn;
   if (G.busy || s.over || G.picking != null || O.sending || !O.synced || !O.live) return;
@@ -9216,7 +9428,8 @@ window.addEventListener('resize', () => { clearTimeout(olOppScene.t); olOppScene
 /*
   users/<uid>/prog (rules in firebase.rules.json, cases in prog_cases.js):
     xp          the account's XP. Only goes up, at most 1,000 a write (bigger gains are written in steps).
-    feats/<id>  the time a feat was earned. Only added, never changed. feats/lvbase is no feat but the XP the account had when levels
+    feats/<id>  the time a feat was earned. Only added, never changed. feats/pz<letters> is no feat
+                either: the daily puzzle of that number has given its XP (progPuzzleSettle). feats/lvbase is no feat but the XP the account had when levels
                 got slower (PROG.base in u47): written once, by the first device that syncs after the change.
     st          { t, pick, week, daily, riv, mast }: chosen unlocks and title, this week's task, the daily streak, wins against each person,
                 games finished with each look (look mastery).
@@ -9261,6 +9474,7 @@ async function progSyncRun() {
     if (gap > 0) PROG.pend = (PROG.pend || 0) + gap;
     PROG.xp = Math.max(0, had - progLift(lvb)); PROG.base = lvb; progSave();
   }
+  await progPuzzleSettle(be, base, r.feats || {}, put, live);
   const since = Math.max(0, PROG.xp - PROG.base);          // earned here at the new prices
   // XP: the account's total plus what this device earned since its last sync. Each step leaves pend at once: a page closed halfway adds nothing twice.
   const pend0 = PROG.pend || 0;
@@ -9314,6 +9528,27 @@ async function progSyncRun() {
   nickRefresh();
   if (!myNick()) nickAskSoon();
   return true;
+}
+// The daily puzzle's XP, once per account and day. A day is noted under feats, where the rules let every entry be written only once,
+// so of two devices exactly one gets it. The entry holds the random number from this device's list (PROG.pzq): a page closed between the
+// note and the XP finds its own number there and still gets the XP.
+function pzFeatId(day) { return 'pz' + String(Math.max(0, puzzleNo(day))).replace(/\d/g, n => 'abcdefghij'[n]); }   // ids are small letters only
+async function progPuzzleSettle(be, base, feats, put, live) {
+  for (const e of PROG.pzq.slice()) {
+    if (!e || !/^\d{8}$/.test(e.d) || !Number.isFinite(e.t) || !Number.isFinite(e.xp)) { PROG.pzq = PROG.pzq.filter(x => x !== e); continue; }
+    const path = `${base}/feats/${pzFeatId(e.d)}`;
+    let v = feats[pzFeatId(e.d)];
+    if (v == null) {
+      try { await put(path, e.t); v = e.t; }
+      catch (err) { live(); v = await be.get(path); live(); if (v == null) throw err; }   // another device was first
+    }
+    const mine = v === e.t, before = progXp();
+    PROG.pzq = PROG.pzq.filter(x => x !== e);
+    if (mine && !e.paid) { PROG.xp += e.xp; PROG.pend = (PROG.pend || 0) + e.xp; }
+    if (!mine && e.paid) { const back = Math.min(e.xp, PROG.pend || 0, PROG.xp); PROG.xp -= back; PROG.pend -= back; }
+    progSave();
+    if (!e.paid) progPuzzleDone(e.d, before, mine ? e.xp : false);
+  }
 }
 // What other players may see: level, the chosen title, the nickname, and whom this player beat NEMESIS_WINS times.
 function progPub() {
@@ -9752,6 +9987,7 @@ function ghostBegin(cfg, opts) {
   setAiFixed(on ? encodeCode(cfg) : null);
   G.rec = on ? [] : null;
   G.ghost = on && opts && opts.ghost ? opts.ghost : null;
+  if (G.ghost) G.s.rv = ghostRv(G.ghost.ai);             // a ghost from before locks added up plays by the rules it was made with
 }
 function ghostToken(a) {
   if (a.type === 'bomb') return 'b' + ('0' + a.target.toString(36)).slice(-2);
@@ -9776,13 +10012,15 @@ function ghostTokens(str) {
 }
 // Plays a run again from the start. Returns null if any move is not allowed, or if the moves do not finish the game.
 // at[n]: the person's score when their (n+1)-th colour move was due; fin: their score at the end.
-function ghostReplay(cfg, t, moves) {
+// ai: the version in the link. Version 1 is from before locks added up (rules version 7), so it plays by version 6.
+const ghostRv = ai => ai < 2 ? 6 : undefined;
+function ghostReplay(cfg, t, moves, ai) {
   const toks = typeof moves === 'string' ? ghostTokens(moves) : moves;
   if (!toks || !toks.length || toks.length > 2000) return null;
   const P = cfg.players, hp = cfg.slots.slice(0, P).indexOf('H');
   if (!(t >= 0 && t < P) || hp < 0) return null;
   const s = generate(cfg, 0).state;
-  s.turn = t;
+  s.turn = t; s.rv = ghostRv(ai);
   if (s.draftPool) setDraftOrder(s, t);
   const at = [];
   for (const k of toks) {
@@ -9806,8 +10044,8 @@ function ghostReplay(cfg, t, moves) {
 }
 function ghostMoves(rec) { return rec.map(r => r.k).join(''); }
 // The link to a run, for the friend.
-function ghostLink(code, t, moves, name) {
-  return location.href.split('#')[0] + '#ghost=' + ['g' + GHOST_AI, code, t, moves, encodeURIComponent(ghostClean(name) || 'A friend')].join('~');
+function ghostLink(code, t, moves, name, ai) {
+  return location.href.split('#')[0] + '#ghost=' + ['g' + (ai || GHOST_AI), code, t, moves, encodeURIComponent(ghostClean(name) || 'A friend')].join('~');
 }
 // Reads a ghost link (the part after #ghost=). Returns the ghost, or null if it is broken.
 function ghostParse(str) {
@@ -9818,9 +10056,9 @@ function ghostParse(str) {
   const t = +p[2], moves = p[3];
   if (!/^[0-9a-z]+$/.test(moves) || !Number.isInteger(t)) return null;
   let name = ''; try { name = ghostClean(decodeURIComponent(p.slice(4).join('~'))); } catch (e) { return null; }
-  const r = ghostReplay(cfg, t, moves);
+  const ai = +p[0].slice(1), r = ghostReplay(cfg, t, moves, ai);
   if (!r) return null;
-  return { ai: +p[0].slice(1), code: encodeCode(cfg), cfg, t, moves, name: name || 'A friend', hp: r.hp, at: r.at, fin: r.fin, won: r.won, draw: r.draw, mis: !!cfg.misere };
+  return { ai, code: encodeCode(cfg), cfg, t, moves, name: name || 'A friend', hp: r.hp, at: r.at, fin: r.fin, won: r.won, draw: r.draw, mis: !!cfg.misere };
 }
 // a beats b (fewest tiles: lower is better). 1 better, 0 level, -1 worse.
 function ghostCmp(a, b, mis) { return a === b ? 0 : (mis ? a < b : a > b) ? 1 : -1; }
@@ -9849,7 +10087,7 @@ function ghostAddMine(code, t, moves, sc, mis) {
 function ghostFromFoe(b, f) {
   const cfg = decodeCode(b.code); if (!cfg) return null;
   normalizeCfg(cfg); cfg.seedKeep = true;
-  const r = ghostReplay(cfg, b.t, f.m); if (!r) return null;
+  const r = ghostReplay(cfg, b.t, f.m, f.ai || 0); if (!r) return null;
   return { ai: f.ai || 0, code: b.code, cfg, t: b.t, moves: f.m, name: f.n, hp: r.hp, at: r.at, fin: r.fin, won: r.won, draw: r.draw, mis: !!cfg.misere };
 }
 function ghostBoardLabel(cfg) {
@@ -9882,7 +10120,7 @@ function ghostResultHTML() {
   if (!G || !G.ghost || !G.s.over) return '';
   const g = G.ghost, me = sideScore(G.s, g.hp), d = ghostCmp(me, g.fin, g.mis), nm = esc(g.name);
   const head = d > 0 ? `You beat ${nm}'s ghost` : d < 0 ? `${nm}'s ghost beat you` : `Level with ${nm}'s ghost`;
-  const old = g.ai !== GHOST_AI ? ' This link was made with an older version: the computer may have played a little differently.' : '';
+  const old = g.ai !== 1 && g.ai !== GHOST_AI ? ' This link was made with an older version: the computer may have played a little differently.' : '';
   return `<div class="ghostr${d > 0 ? ' won' : d < 0 ? ' lost' : ''}">${svgIcon(GHOST_D, 'gi')}<div><b>${head}</b><small class="num">You ${me} · ${nm} ${g.fin}${g.mis ? ' (fewest wins)' : ''}.${G.assisted ? ' You used undo or a hint, so this run cannot be sent back.' : ''}${old}</small></div></div>`;
 }
 function ghostBtnHTML() { return ghostSendable() ? `<button class="btn" id="rGhost" type="button">${G.ghost ? 'Send your score back' : 'Challenge a friend'}</button>` : ''; }
@@ -9898,7 +10136,7 @@ function ghostShareSheet() {
   overlay(`<h3>${G.ghost ? 'Send your score back' : 'Challenge a friend'}</h3><p class="sub">${vs} They don't need to be online at the same time: the link holds the whole game.</p>` +
     `<div class="field"><input id="ghName" maxlength="16" autocomplete="nickname" placeholder="Your name" aria-label="Your name in the challenge" value="${esc(pre)}"></div>` +
     `<div class="btns" style="margin-top:12px">${navigator.share ? '<button class="btn ink" id="ghShare" type="button">Share link</button>' : ''}<button class="btn${navigator.share ? '' : ' ink'}" id="ghCopy" type="button">Copy link</button><button class="btn" id="ghBack" type="button">Back</button></div>`);
-  const link = () => { const nm = ghostClean($('#ghName').value) || 'A friend'; LS.set(GHOST_NAME_KEY, nm); return { nm, url: ghostLink(code, t, moves, nm) }; };
+  const link = () => { const nm = ghostClean($('#ghName').value) || 'A friend'; LS.set(GHOST_NAME_KEY, nm); return { nm, url: ghostLink(code, t, moves, nm, G.ghost && G.ghost.ai === 1 ? 1 : 0) }; };
   const text = nm => `${nm} played a KillerFiller board and scored ${sc}${mis ? ' (fewest tiles wins)' : ''}. Same board, same computer: can you beat it?`;
   if ($('#ghShare')) $('#ghShare').onclick = () => { const l = link(); navigator.share({ title: 'KillerFiller ghost match', text: text(l.nm), url: l.url }).catch(() => {}); };
   $('#ghCopy').onclick = () => {
@@ -10567,12 +10805,14 @@ cupBoot();
    A tile under Daily on the start screen (next to the Daily duel, dailyConfig) opens today's puzzle (engine part e6_puzzle.js): one board a day, the same for everyone, played alone
    with a fixed number of moves and a goal ("claim 60% in 11 moves"). The first try is the one that counts: its moves are kept on
    this device as they are played, so leaving and coming back carries on where you were, and once it is over the result stays.
-   After that, Practice plays the board again without counting. No undo, no hints, no XP.
+   After that, Practice plays the board again without counting. No undo, no hints.
+   The kind of puzzle changes with the weekday (puzzleKind in e6_puzzle.js); pzText and pzScore hold everything that is worded
+   differently for each. The first try gives XP (progPuzzle in u47_progress.js), practice gives none.
    The result can be shared like Wordle: one square per move, by how much it claimed, so nothing gives the colours away.
    Online (hosted build), the finished first try is also posted to daily/<day>/<uid> = { nm, mv, p, k, t, lv } (write-once), and
    the friends ranking has a Daily puzzle tab: everybody's result today (or yesterday). Each entry is replayed from its moves (mv),
    so a made-up score does not show.
-   Kept on this device under hexfill.puzzle: { d: { <day>: { mv, done, sent } }, st: { last, streak, played, goals } }.
+   Kept on this device under hexfill.puzzle: { d: { <day>: { mv, done, sent, kd } }, st: { last, streak, played, goals } }.
    (No top-level constants here: renderSetup calls puzzleTile while the page is still starting, before this part has run.) */
 function pzStore() {
   const v = LS.get('hexfill.puzzle', null), o = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
@@ -10583,8 +10823,9 @@ function pzSaveStore(st) {
   for (const k of days.slice(0, Math.max(0, days.length - 14))) delete st.d[k];
   LS.set('hexfill.puzzle', st);
 }
-function pzEntry(day) { const e = pzStore().d[day]; return { mv: e && typeof e.mv === 'string' ? e.mv : '', done: !!(e && e.done), sent: !!(e && e.sent) }; }
-function pzSetEntry(day, e) { const st = pzStore(); st.d[day] = Object.assign({}, st.d[day], e); pzSaveStore(st); return st; }
+// A try saved on this day by a version of the game from before the kinds (kd missing) was played on another puzzle: it is left out.
+function pzEntry(day) { let e = pzStore().d[day]; if (e && puzzleKind(day) !== 'claim' && e.kd !== puzzleKind(day)) e = null; return { mv: e && typeof e.mv === 'string' ? e.mv : '', done: !!(e && e.done), sent: !!(e && e.sent) }; }
+function pzSetEntry(day, e) { const st = pzStore(); st.d[day] = Object.assign({}, st.d[day], e, 'mv' in e ? { kd: puzzleKind(day) } : null); pzSaveStore(st); return st; }
 function pzToday() { return makePuzzle(dayKey()); }
 function pzYesterday() { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); }
 // the result of this device's first try at a day's puzzle, or null when it is not finished
@@ -10596,14 +10837,34 @@ function pzResult(day) {
 }
 function pzNextIn() { const d = new Date(), m = new Date(d); m.setHours(24, 0, 0, 0); const min = Math.ceil((m - d) / 60000); return min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`; }
 
+/* ---------- the words for each kind of puzzle ---------- */
+// goal: what to do, after "Goal:"; tile: the short form on the start screen; rule: said once when the puzzle starts; rank: how the leaderboard sorts
+function pzText(pz) {
+  const n = `in ${pz.moves} moves`, most = 'The biggest share wins, then the earliest goal.', few = 'The fewest moves win.';
+  switch (pz.kind) {
+    case 'cross': return { goal: `reach the far corner ${n}`, tile: `Far corner ${n}`, rule: 'Reach the star in the far corner.', rank: few };
+    case 'stars': return { goal: `claim all ${pz.marks} stars ${n}`, tile: `${pz.marks} stars ${n}`, rule: `Claim the ${pz.marks} tiles with a star.`, rank: few };
+    case 'ration': return { goal: `claim ${pz.goal}%, each color ${pz.cfg.cuN === 2 ? 'twice' : pz.cfg.cuN + ' times'}`, tile: `${pz.goal}%, each color twice`, rule: 'Every color works only twice today.', rank: most };
+    case 'lava': return { goal: `claim ${pz.goal}% ${n}, with lava`, tile: `Lava: ${pz.goal}% ${n}`, rule: `Lava spreads every ${PUZZLE_LAVA} moves. Your tiles stop it.`, rank: most };
+  }
+  return { goal: `claim ${pz.goal}% ${n}`, tile: `${pz.goal}% ${n}`, rule: '', rank: most };
+}
+// A result in a few letters: 72%, 11 moves, 4/5 stars (or '' for a far corner that was not reached)
+function pzScore(pz, r) {
+  if (!pz.marks) return r.pct + '%';
+  return r.hit ? `${r.hit} moves` : pz.kind === 'stars' ? `${r.got}/${pz.marks} stars` : '';
+}
+// What the score chip shows during the game.
+function pzChip(pz, s) { return pz.kind === 'stars' ? `${puzzleGot(s)}/${pz.marks}` : puzzlePct(pz, s.score[0]) + '%'; }
+
 /* ---------- start screen row ---------- */
 function puzzleTile() {
   const row = $('#btnPuzzle'); if (!row) return;
   const pz = pzToday(), e = pzEntry(pz.day), r = e.done ? pzResult(pz.day) : null;
   let note;
-  if (r) note = `${r.hit ? '✓ Goal reached' : 'Goal missed'}: ${r.pct}%`;
+  if (r) note = [r.hit ? '✓ Goal reached' : 'Goal missed', pzScore(pz, r)].filter(Boolean).join(': ');
   else if (e.mv) note = `Carry on: move ${e.mv.length + 1} of ${pz.moves}`;
-  else note = `${pz.goal}% in ${pz.moves} moves`;
+  else note = pzText(pz).tile;
   $('#pzNote').textContent = note;
   row.setAttribute('aria-label', `Daily puzzle number ${pz.no}, on your own: ${note}`);
   setTimeout(puzzlePostAll, 0);          // not now: on the first drawing the online part (u8, u9) has not loaded yet
@@ -10618,9 +10879,9 @@ function puzzleStart(practice) {
   const pz = pzToday(), e = practice ? { mv: '' } : pzEntry(pz.day);
   closeOverlay();
   startGame(pz.cfg, { puzzle: { pz, practice: !!practice, mv: '', hit: 0 } });
-  if (!e.mv) return;
+  if (!e.mv) { if (pzText(pz).rule) { G.msg = pzText(pz).rule; renderStatus(); } return; }
   // carry on: play the saved moves straight away, without animation
-  for (const ch of e.mv) { if (G.s.over || !legal(G.s, 0).includes(+ch)) break; playColor(G.s, +ch); G.puzzle.mv += ch; if (!G.puzzle.hit && G.s.score[0] >= pz.goalPts) G.puzzle.hit = G.puzzle.mv.length; }
+  for (const ch of e.mv) { if (G.s.over || !legal(G.s, 0).includes(+ch)) break; playColor(G.s, +ch); G.puzzle.mv += ch; if (!G.puzzle.hit && puzzleHit(pz, G.s)) G.puzzle.hit = G.puzzle.mv.length; }
   G.history = [cloneState(G.s)]; G.msg = 'Welcome back.';
   hideStarter(); G.starterShown = true;
   if (G.s.over) { finishGame(); return; }
@@ -10632,32 +10893,33 @@ function puzzleStart(practice) {
 function puzzleMoved(c) {
   const P = G && G.puzzle; if (!P) return;
   P.mv += c;
-  if (!P.practice) pzSetEntry(P.pz.day, { mv: P.mv });
-  if (!P.hit && G.s.score[0] >= P.pz.goalPts) {
+  if (!P.practice) pzSetEntry(P.pz.day, { mv: P.mv, done: false });
+  if (!P.hit && puzzleHit(P.pz, G.s)) {
     P.hit = P.mv.length;
     if (!G.s.over) toast(`Goal reached on move ${P.hit}! Keep going for more.`);
   }
 }
 function puzzleStatus() {
   const P = G.puzzle, s = G.s, n = Math.min(s.moves + 1, P.pz.moves);
-  const pct = puzzlePct(P.pz, s.score[0]);
-  turnStatus(`${G.msg ? G.msg + ' ' : ''}${pct}% now, goal ${P.pz.goal}%.`, `Move ${n} of ${P.pz.moves}`, '.');
+  const now = P.pz.kind === 'cross' ? '' : P.pz.kind === 'stars' ? (s.moves ? `${puzzleGot(s)} of ${P.pz.marks} stars.` : '') : `${puzzlePct(P.pz, s.score[0])}% now, goal ${P.pz.goal}%.`;
+  turnStatus([G.msg, now].filter(Boolean).join(' '), `Move ${n} of ${P.pz.moves}`, '.');
 }
 function puzzleTitle() {
   const P = G.puzzle;
-  return `Daily puzzle #${P.pz.no}<small>${P.practice ? 'practice · ' : ''}claim ${P.pz.goal}% in ${P.pz.moves} moves</small>`;
+  return `Daily puzzle #${P.pz.no}<small>${P.practice ? 'practice · ' : ''}${pzText(P.pz).goal}</small>`;
 }
 // finishGame, for a puzzle: keep the first try's result, count the streak, post it, then show the result
 function puzzleFinish() {
-  const P = G.puzzle, s = G.s, hit = s.score[0] >= P.pz.goalPts;
+  const P = G.puzzle, s = G.s, hit = puzzleHit(P.pz, s);
   if (hit) SFX.win(); else SFX.lose();
   if (!P.practice) {
-    const st = pzStore(), day = P.pz.day, first = !(st.d[day] && st.d[day].done);
-    st.d[day] = Object.assign({}, st.d[day], { mv: P.mv, done: true });
+    const st = pzStore(), day = P.pz.day, first = !pzEntry(day).done;
+    st.d[day] = Object.assign({}, st.d[day], { mv: P.mv, done: true, kd: P.pz.kind });
     if (first) {
       const y = new Date(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8) - 1);
       st.st.streak = st.st.last === dayKey(y) ? st.st.streak + 1 : st.st.last === day ? st.st.streak : 1;
       st.st.last = day; st.st.played++; if (hit) st.st.goals++;
+      G.prog = progPuzzle(day, hit, st.st.streak);
     }
     pzSaveStore(st);
     puzzlePost(day);
@@ -10670,8 +10932,8 @@ function pzSquare(n) { return n <= 0 ? '⬛' : n < 5 ? '🟨' : n < 10 ? '🟩' 
 function pzLink() { return /^https?:$/.test(location.protocol) ? location.href.split('#')[0].split('?')[0] + '#daily' : ''; }
 function puzzleShareText(pz, r) {
   const st = pzStore().st, streak = st.last === pz.day && st.streak > 1 ? ` · 🔥${st.streak}` : '';
-  return [`KillerFiller daily #${pz.no} ${r.hit ? '🎯' : '❌'} ${r.pct}%${streak}`, r.gains.map(pzSquare).join(''),
-    `Goal ${pz.goal}% in ${pz.moves} moves · ${r.hit ? 'reached on move ' + r.hit : 'missed'}`, pzLink()].filter(Boolean).join('\n');
+  return [`KillerFiller daily #${pz.no} ${[r.hit ? '🎯' : '❌', pzScore(pz, r)].filter(Boolean).join(' ')}${streak}`, r.gains.map(pzSquare).join(''),
+    `${pz.kind === 'claim' ? `Goal ${pz.goal}% in ${pz.moves} moves` : 'Goal: ' + pzText(pz).goal} · ${r.hit ? 'reached on move ' + r.hit : 'missed'}`, pzLink()].filter(Boolean).join('\n');
 }
 function puzzleShare(text) {
   const fb = () => { overlay(`<h3>Share your result</h3><p class="sub">Copy this and paste it anywhere.</p><textarea class="pzta" readonly rows="5">${esc(text)}</textarea><div class="btns"><button class="btn" id="pzTaOk" type="button">Done</button></div>`); const t = $('#overlays .pzta'); t.focus(); t.select(); $('#pzTaOk').onclick = closeOverlay; };
@@ -10685,19 +10947,23 @@ function puzzleResult(day, practice) {
   if (!r) return;
   const mine = pzResult(day), st = pzStore().st, net = netAvailable() && netReady(), today = day === dayKey();
   const title = practice ? (r.hit ? 'Goal reached in practice' : 'Practice round over') : r.hit ? 'Goal reached!' : 'Not this time';
-  const sub = `${r.pct}% in ${pz.moves} moves. Goal ${pz.goal}%${r.hit ? `, reached on move ${r.hit}` : ''}.`;
+  const sub = pz.kind === 'cross' ? (r.hit ? `You reached the far corner on move ${r.hit} of ${pz.moves}.` : `${pz.moves} moves were not enough to reach the far corner.`)
+    : pz.kind === 'stars' ? (r.hit ? `All ${pz.marks} stars on move ${r.hit} of ${pz.moves}.` : `${r.got} of ${pz.marks} stars in ${pz.moves} moves.`)
+    : `${r.pct}% in ${r.gains.length} moves. Goal ${pz.goal}%${r.hit ? `, reached on move ${r.hit}` : ''}.`;
   const grid = `<div class="pzgrid" aria-label="Tiles claimed by each move: ${r.gains.join(', ')}">${r.gains.map(n => `<span title="${plural(n, 'tile')}">${pzSquare(n)}</span>`).join('')}</div>`;
-  const extra = practice ? `<p class="sub">Practice does not count. Your result today: ${mine ? mine.pct + '%' : 'not finished yet'}.</p>`
+  const extra = practice ? `<p class="sub">Practice does not count. Your result today: ${mine ? pzScore(pz, mine) || 'goal missed' : 'not finished yet'}.</p>`
     : `<p class="sub">${st.streak > 1 && st.last === day ? `${st.streak} days in a row. ` : ''}${today ? `Next puzzle in ${pzNextIn()}.` : ''}</p>`;
+  const xp = !practice && G && G.puzzle && !G.puzzle.practice && G.puzzle.pz.day === day ? progResultHTML() : '';
   const again = today ? `<button class="btn${practice ? ' ink' : ''}" id="pzPractice" type="button">${practice ? 'Practice again' : 'Practice'}</button>` : '';
   const more = `${net ? '<button class="btn" id="pzBoard" type="button">Leaderboard</button>' : ''}${practice ? '' : again}${G && G.puzzle ? '<button class="btn" id="pzView" type="button">View board</button>' : ''}`;
-  overlay(endSheet(`<h3>${title}</h3><p class="sub num">${sub}</p>${grid}<p class="pzkey">Each square is a move: ⬛ nothing, 🟨 1–4 tiles, 🟩 5–9, 🟦 10 or more.</p>${extra}${net && !practice ? '<p class="sub num" id="pzPlace"></p>' : ''}${more ? `<div class="btns rmore">${more}</div>` : ''}`,
+  overlay(endSheet(`<h3>${title}</h3><p class="sub num">${sub}</p>${grid}<p class="pzkey">Each square is a move: ⬛ nothing, 🟨 1–4 tiles, 🟩 5–9, 🟦 10 or more.</p>${extra}${xp}${net && !practice ? '<p class="sub num" id="pzPlace"></p>' : ''}${more ? `<div class="btns rmore">${more}</div>` : ''}`,
     `${practice ? again : '<button class="btn ink" id="pzShare" type="button">Share</button>'}<button class="btn" id="pzMenu" type="button">${G ? 'Leave' : 'Close'}</button>`));
   if ($('#pzShare')) $('#pzShare').onclick = () => puzzleShare(puzzleShareText(pz, r));
   if ($('#pzBoard')) $('#pzBoard').onclick = () => puzzleBoardOpen(day);
   if ($('#pzPractice')) $('#pzPractice').onclick = () => puzzleStart(true);
   if ($('#pzView')) $('#pzView').onclick = closeOverlay;
   $('#pzMenu').onclick = () => { if (G) leaveGame(); else closeOverlay(); };
+  if (xp) progResultShow();
   if (net && !practice) pzPlaceShow(day);
 }
 // The result sheet's line about the leaderboard: your place, or (before the first post) a name to post it under.
@@ -10753,11 +11019,10 @@ async function puzzleRows(day) {
     const e = all[uid]; if (!e || typeof e !== 'object' || typeof e.mv !== 'string') continue;
     const r = puzzleReplay(pz, e.mv);
     if (!r.ok || !r.done) continue;                      // only whole, legal tries
-    rows.push({ uid, name: cleanName(e.nm) || 'Player', lv: Number.isFinite(e.lv) ? Math.max(0, Math.min(LV_MAX, e.lv | 0)) : 0, pct: r.pct, hit: r.hit, t: +e.t || 0, me: uid === be.uid });
+    rows.push({ uid, name: cleanName(e.nm) || 'Player', lv: Number.isFinite(e.lv) ? Math.max(0, Math.min(LV_MAX, e.lv | 0)) : 0, pct: r.pct, hit: r.hit, got: r.got, score: pzScore(pz, r), t: +e.t || 0, me: uid === be.uid });
   }
-  rows.sort((a, b) => b.pct - a.pct || (a.hit || 99) - (b.hit || 99) || a.t - b.t);
-  let pos = 0, last = '';
-  rows.forEach((r, i) => { const k = r.pct + '/' + r.hit; if (k !== last) pos = i + 1; last = k; r.pos = pos; });
+  rows.sort((a, b) => puzzleOrder(pz, a, b) || a.t - b.t);
+  rows.forEach((r, i) => { r.pos = i && !puzzleOrder(pz, rows[i - 1], r) ? rows[i - 1].pos : i + 1; });
   return rows;
 }
 async function puzzlePlace(day) {
@@ -10770,7 +11035,7 @@ async function puzzleBoardDraw(box) {
   const mine = pzResult(day);
   const seg = hasY ? `<div class="sec"><div class="seg frseg" id="pzSeg" role="radiogroup" aria-label="Day"><button type="button" role="radio" data-v="today" aria-checked="${!which}">Today #${puzzleNo(days[0])}</button><button type="button" role="radio" data-v="yday" aria-checked="${!!which}">Yesterday #${puzzleNo(days[1])}</button></div></div>` : '';   // no yesterday on the first day
   box.innerHTML = `${seg}
-    <div class="sec"><div class="card"><p class="muted" style="margin:0">Goal: claim ${pz.goal}% in ${pz.moves} moves. Everybody plays the same board; the first try counts.</p><div class="franks" id="pzList"><p class="muted">Loading…</p></div>
+    <div class="sec"><div class="card"><p class="muted" style="margin:0">Goal: ${pzText(pz).goal}. ${pzText(pz).rank} Everybody plays the same board; the first try counts.</p><div class="franks" id="pzList"><p class="muted">Loading…</p></div>
     ${!mine && !which ? '<button class="btn ink" id="pzPlay" type="button">Play today\'s puzzle</button>' : ''}</div></div>`;
   box.querySelectorAll('#pzSeg button').forEach(b => b.onclick = () => { if (b.getAttribute('aria-checked') === 'true') return; LS.set('hexfill.pzDay', b.dataset.v); puzzleBoardDraw(box); });
   if ($('#pzPlay')) $('#pzPlay').onclick = () => { showScreen('setup'); renderSetup(); puzzleOpen(); };
@@ -10782,7 +11047,7 @@ async function puzzleBoardDraw(box) {
   if (meAt >= 50) shown.push(rows[meAt]);
   const reached = rows.filter(r => r.hit).length;
   list.innerHTML = `<p class="muted num" style="margin:0">${plural(rows.length, 'player')} · ${reached} reached the goal</p>` + shown.map(r =>
-    `<div class="frow${r.me ? ' me' : ''}"><span class="pos num">${r.pos}</span>${olBadge0(r.lv)}<span class="nm"><b>${esc(r.name)}</b><small>${r.hit ? `Goal on move ${r.hit}` : 'Goal missed'}</small></span><span class="st"><span><b class="num">${r.pct}%</b></span></span>${r.me ? '<span class="vs me">You</span>' : '<span class="vs none"></span>'}</div>`).join('');
+    `<div class="frow${r.me ? ' me' : ''}"><span class="pos num">${r.pos}</span>${olBadge0(r.lv)}<span class="nm"><b>${esc(r.name)}</b><small>${pz.marks ? (r.hit ? 'Goal reached' : `Goal missed · ${r.pct}%`) : r.hit ? `Goal on move ${r.hit}` : 'Goal missed'}</small></span><span class="st"><span><b class="num">${r.score || '–'}</b></span></span>${r.me ? '<span class="vs me">You</span>' : '<span class="vs none"></span>'}</div>`).join('');
 }
 // From the result sheet: the online screen with the ranking on its Daily puzzle tab.
 function puzzleBoardOpen(day) {
