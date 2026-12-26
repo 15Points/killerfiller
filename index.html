@@ -1023,6 +1023,7 @@ body:not([data-look="pop"]):not([data-look="popglass"]) #palette.waiting { trans
     </div>
 
     <div class="playnow" id="playNow">
+      <button class="btn big friend" id="btnContinue" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4.5H9"/><path d="M12 8v4.3l2.8 1.7"/></svg><span class="pt"><b>Continue your game</b><small id="contSub"></small></span></button>
       <button class="btn ink big play" id="btnPlay" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="pt"><b>Play</b><small id="playSub"></small></span></button>
       <button class="tlink" id="btnSettings" type="button">Change settings <span aria-hidden="true">›</span></button>
       <button class="btn big friend" id="btnPlayFriend" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.3c2.6-.4 4.6 1.2 5 4.2"/></svg><span class="pt"><b>Play a friend</b><small>Host an online game and send the link</small></span></button>
@@ -3107,10 +3108,15 @@ function teamLine(c) {
   const pair = t => `${nm(t)} and ${nm(t + 2)}`, first = me >= 0 ? me & 1 : 0;
   return `${pair(first)} vs ${pair(first ^ 1)}`;
 }
+// "You vs Medium", "2 players vs Hard", "3 players"
+function seatLine(c) {
+  if (c.team) return teamLine(c);
+  const seats = c.slots.slice(0, c.players), opp = seats.filter(x => x !== 'H').map(x => LEVELS[x]), you = seats.length - opp.length;
+  return (you > 1 ? `${you} players` : 'You') + (opp.length ? ' vs ' + opp.join(', ') : '');
+}
 function renderPlay() {
-  const c = playCfg(), opp = c.slots.slice(0, c.players).filter(x => x !== 'H').map(x => LEVELS[x]), you = c.slots.slice(0, c.players).filter(x => x === 'H').length;
-  const who = c.team ? teamLine(c) : (you > 1 ? `${you} players vs ` : 'You vs ') + (opp.length === 1 ? opp[0] : opp.join(', '));
-  $('#playSub').textContent = `${who} · ${TILE_LABELS[c.tile]}, ${SIZE_LABELS[c.size].toLowerCase()} board`;
+  const c = playCfg();
+  $('#playSub').textContent = `${seatLine(c)} · ${TILE_LABELS[c.tile]}, ${SIZE_LABELS[c.size].toLowerCase()} board`;
   $('#btnPlay').setAttribute('aria-label', 'Play now: ' + $('#playSub').textContent);
   let net = false; try { net = netAvailable(); } catch (e) { /* the online part has not loaded yet: olRefreshEntry shows the button */ }
   $('#btnPlayFriend').hidden = !net;
@@ -3169,7 +3175,7 @@ function renderSetup() {
   $('#seedNote').textContent = CFG.seedKeep ? 'Your seed is kept: every game uses this board. Press Random to get a new board every time again.' : 'Every new game gets a new board. Type a seed to keep one.';
   const dc = dailyConfig(), done = LS.get('hexfill.daily', {})[dc.day];
   $('#dailyNote').textContent = done ? (done === 'won' ? '✓ Beaten today' : 'Played, not beaten') : 'Beat the computer';
-  bossTile(); puzzleTile();
+  bossTile(); puzzleTile(); savedTile();
   if (!roomEditing()) LS.set('hexfill.cfg2', CFG);    // a room's settings are the room's, not this device's own
   renderLooks();
   renderProgRow();
@@ -3256,6 +3262,7 @@ function buildSetup() {
     $('#codeMsg').textContent = ''; $('#codeIn').value = ''; Object.assign(CFG, c); CFG.seedKeep = true; renderSetup(); toast('Settings loaded');
   };
   $('#btnStart').onclick = () => startGame(JSON.parse(JSON.stringify(normalizeCfg(CFG))), {});
+  $('#btnContinue').onclick = () => savedOpen();
   $('#btnPlay').onclick = () => startGame(playCfg(), {});
   $('#btnPlayFriend').onclick = () => { if (typeof olQuickHost === 'function') olQuickHost(); };
   $('#btnSettings').onclick = () => openSetup(false);
@@ -6860,13 +6867,14 @@ function startGame(cfg, opts) {
   if (puz) puzzleSetup(gen, puz.pz.day, puz.pz.moves);
   const boss = !ol && opts && opts.boss ? bossSetup(opts.boss) : null;   // a boss fight (u97_boss.js): the god decides who begins
   const gh = !ol && opts && opts.ghost ? opts.ghost : null;   // a ghost match (u98_ghost.js): the seat that began in the friend's game begins
-  const starter = boss ? boss.starter : gh ? gh.t : !ol && !(opts && (opts.daily || puz)) ? nextStarter(cfg.players) : 0;   // online and on the daily board seat 1 begins
+  const back = !ol && opts && opts.resume ? opts.resume : null;   // a saved game goes on (u98_save.js)
+  const starter = back ? back.starter : boss ? boss.starter : gh ? gh.t : !ol && !(opts && (opts.daily || puz)) ? nextStarter(cfg.players) : 0;   // online and on the daily board seat 1 begins
   gen.state.turn = starter;
   if (ol) gen.state.rv = ol.rv || 1;             // an online game plays by the rules version it was started with
   if (gen.state.draftPool) setDraftOrder(gen.state, starter);   // with a draft, the picks come first (see the engine)
   setRoomPalette(ol ? ol.pal : null);            // everyone in an online game sees the same colours
   // the next game started from the setup screen gets a fresh board, unless the player chose a seed on purpose (Replay this board on the result sheet plays this one)
-  if (!(opts && opts.daily) && !ol && !gh && !puz && !CFG.seedKeep) { CFG.seed = randomSeed(); LS.set('hexfill.cfg2', CFG); }
+  if (!(opts && opts.daily) && !ol && !gh && !puz && !back && !CFG.seedKeep) { CFG.seed = randomSeed(); LS.set('hexfill.cfg2', CFG); }
   const slots = puz ? ['H'] : cfg.slots.slice(0, cfg.players);
   const humans = slots.map(x => x === 'H');
   const humanCount = humans.filter(Boolean).length;
@@ -6888,6 +6896,7 @@ function startGame(cfg, opts) {
   };
   G.fl.by = G.fl.at.map(() => -1);
   G.gems = Array.from(G.s.item.keys()).filter(i => G.s.item[i] === ITEM.GEM);   // where the gems lay (a claimed gem leaves only its points)
+  savedBegin(gen, opts);
   document.body.dataset.tile = G.board.sq ? 'sq' : 'hex';
   document.body.classList.toggle('online', !!ol);
   showScreen(null); $('#game').hidden = false; $('#overlays').innerHTML = ''; hideStarter();
@@ -6897,7 +6906,7 @@ function startGame(cfg, opts) {
   buildPalette(); readTheme(); updateVisibility(); layoutBoard();
   ghostBegin(cfg, opts);   // records the game for a ghost match, with computer players that answer the same on every device
   if (ol) { olWatchMoves(); progPubFetch(); }   // progPubFetch: the other players' levels and titles (u95_progsync.js)
-  beginMove();
+  if (back) savedResume(back); else beginMove();
 }
 
 function canAct() { return !!G && !G.busy && !G.s.over && G.local[G.s.turn] && !G.curtain && (!G.online || (G.online.synced && !G.online.sending)); }
@@ -6928,6 +6937,7 @@ function beginMove() {
       else if (G.waitAt && performance.now() - G.waitAt > TURN_WAIT_MS) showTurnBanner();
     }
     G.waitAt = 0;
+    savedWrite();
   } else if (G.humans[p]) {
     G.waitAt = G.waitAt || performance.now(); G.turnUnseen = false;
     resetTimer();                                   // another person's turn (online): the clock still runs for everyone to see
@@ -7370,7 +7380,7 @@ function commitColor(c, prefix) {
     if (G.local[p]) SFX.pick(c); else SFX.opp(c);
     G.msg = (prefix ? prefix + ' ' : '') + `${G.names[p]} drafted ${PAL_NAMES[c]}.` + (inDraft(s) ? '' : ' The draft is done.');
     G.hintC = null; G.inspect = null; G.mode = null; G.tip = '';
-    G.busy = true; renderAll();
+    G.busy = true; savedMove(p); renderAll();
     later(beginMove, G.humans[p] ? 160 : 420);
     return;
   }
@@ -7386,7 +7396,7 @@ function commitColor(c, prefix) {
   const heard = fogVague(p) ? 3 : s.lastCount;   // under the clouds every hidden move sounds the same size
   if (lk) SFX.legend(lk, heard, !!G.local[p]); else SFX.claim(heard, !!G.local[p]);
   G.msg = (prefix ? prefix + ' ' : '') + describeMove(p, pre, gained); G.hintC = null; G.inspect = null; G.mode = null; G.tip = '';
-  G.busy = true; renderAll();
+  G.busy = true; savedMove(p); renderAll();   // kept at once, so a reload never takes the move back (u98_save.js)
   // looks with the lift animation hand over to the next player while the tiles are still settling, so nobody waits for it
   const A = LOOKS[LOOK].anim, quick = A && A.group && !REDUCED;
   later(beginMove, quick ? A.up + A.hold + 20 : G.animMs + (G.humans[p] ? 140 : 380));
@@ -7405,7 +7415,7 @@ function doPower(a) {
   const gain = s.score[p] - pre.score;
   G.msg = `${G.names[p]} used ${a.type === 'double' ? 'an extra move' : 'a ' + name}${gain > 0 && !fogVague(p) ? ` (+${gain})` : ''}.${fogVague(p) ? '' : payoutNote()}`;
   G.mode = null; G.hintC = null; G.tip = '';
-  G.busy = true; renderAll();
+  G.busy = true; savedMove(p); renderAll();
 }
 function usePower(a) {
   if (!canAct()) return;
@@ -7435,7 +7445,7 @@ function fireFlare(i) {
   G.flareFx = { i, t0: performance.now() };
   G.mode = null; G.inspect = null;
   SFX.flare();
-  updateVisibility(); renderAll(); boardWake();
+  updateVisibility(); savedWrite(); renderAll(); boardWake();
 }
 function onPick(c) {
   if (!canAct()) return;
@@ -7479,11 +7489,11 @@ function undo() {
   bossUndo();
   if (snap.flareBy) G.fl.by = snap.flareBy.slice();   // flares found since then lie on the board again; used ones stay used
   if (G.s.turn !== was) passDevice(G.s.turn);   // back to somebody else's turn: they get the device first
-  updateVisibility(); renderAll();
+  updateVisibility(); savedWrite(); renderAll();
 }
 function hint() {
   if (!canAct() || G.online || G.ghost || G.puzzle) return;
-  G.assisted = true;
+  G.assisted = true; savedWrite();
   const h = hintColor(fogView(G.s, G.s.turn));   // under fog Hint knows only what you can see
   G.hintC = h.color;
   G.tip = G.fogOn ? `From what you can see, try ${PAL_NAMES[h.color]}.` : `Try ${PAL_NAMES[h.color]}${h.now > 0 ? `: claims ${h.count} tile${h.count === 1 ? '' : 's'} (+${h.now}) now` : ' to set up a bigger move'}.`;
@@ -7503,6 +7513,7 @@ function resultTitle() {
 }
 function finishGame() {
   if (G.finished) return;
+  if (savedIsThis()) savedDrop();
   G.finished = true; G.busy = false; G.mode = null;
   updateVisibility(); renderAll();
   if (G.puzzle) { puzzleFinish(); return; }   // the daily puzzle has its own result and its own XP (u98_puzzle.js)
@@ -7585,6 +7596,8 @@ function showResult() {
   if (!G.celebrated) { G.celebrated = true; progWinMoment(); }
 }
 function leaveGame() {
+  if (G && G.kept && G.s.over) finishGame();   // left while the last move was still being shown: the result counts all the same
+  savedWrite();
   if (G) clearTimers();
   const online = !!(G && G.online), saved = online ? G.online.saved : null;
   if (online) olLeaveRoom(!G.s.over);        // an unfinished game keeps the seat, so "Rejoin" works later
@@ -7596,7 +7609,7 @@ function leaveGame() {
 function askLeave() {
   if (!G) return;
   if (G.s.over) { leaveGame(); return; }
-  overlay(`<h3>Leave this game?</h3><p class="sub">${G.online ? (G.online.async ? 'The game waits for you. Open it again from My games on the start screen, whenever it is your turn.' : 'The game goes on without you. Come back with the room code and you pick up where you left off.') : G.puzzle && !G.puzzle.practice ? 'Your moves are kept. Open the daily puzzle again today to carry on where you are.' : 'Your progress on this board will be lost.'}</p><div class="btns"><button class="btn ink" id="lvOk" type="button">Leave</button><button class="btn" id="lvNo" type="button">Keep playing</button></div>`);
+  overlay(`<h3>Leave this game?</h3><p class="sub">${G.online ? (G.online.async ? 'The game waits for you. Open it again from My games on the start screen, whenever it is your turn.' : 'The game goes on without you. Come back with the room code and you pick up where you left off.') : G.puzzle && !G.puzzle.practice ? 'Your moves are kept. Open the daily puzzle again today to carry on where you are.' : savedIsThis() ? 'Your game is saved. You can continue it from the start screen until you play another one.' : G.saveId && !G.kept ? 'You have not made a move yet, so this game is not saved.' : G.puzzle ? 'Practice rounds are not saved.' : 'This game is not saved.'}</p><div class="btns"><button class="btn ink" id="lvOk" type="button">Leave</button><button class="btn" id="lvNo" type="button">Keep playing</button></div>`);
   $('#lvOk').onclick = leaveGame; $('#lvNo').onclick = closeOverlay;
 }
 function showCode() {
@@ -7686,7 +7699,7 @@ buildSetup();
 const ONLINE_BUILD = true;
 const FIREBASE_CONFIG = {"apiKey":"AIzaSyBgSDxIfh56BmPGUO2fzPTXaFQQMD9KTeg","authDomain":"killerfiller-d8a07.firebaseapp.com","databaseURL":"https://killerfiller-d8a07-default-rtdb.europe-west1.firebasedatabase.app","projectId":"killerfiller-d8a07","storageBucket":"killerfiller-d8a07.firebasestorage.app","messagingSenderId":"254294312082","appId":"1:254294312082:web:a5a9dd5ff21f856022d24b"};
 const FB_VERSION = '10.12.2';
-const BUILD_ID = '3079e6f962e5'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
+const BUILD_ID = '399636121aa4'; // the hosted file: a hash of its contents, set by make_online.js (see olCheckBuild)
 
 /*
   Every backend (Firebase, or the test double the test-suite injects as window.__NET_TEST) offers exactly this:
@@ -9922,7 +9935,7 @@ function bossAiTurn() {
     : a.type === 'hammer' ? `${b.god}'s hammer smashes ${plural(walls, 'wall')}${gain > 0 ? ` (+${gain})` : ''}.`
     : `${b.god} breathes frost: ${PAL_NAMES[a.color]} is frozen for your next turn.`;
   G.mode = null; G.hintC = null; G.tip = '';
-  G.busy = true; renderAll(); requestDraw();
+  G.busy = true; savedMove(p); renderAll(); requestDraw();
   if (s.over) { later(finishGame, G.animMs + 300); return true; }
   later(aiMove, Math.max(G.animMs + 520, 1300));
   return true;
@@ -11057,6 +11070,106 @@ function puzzleBoardOpen(day) {
 }
 
 if (/[#&]daily\b/.test(location.hash)) setTimeout(() => { if (!G) puzzleOpen(); }, 0);
+/* ===== KillerFiller interface: save and resume offline games (Dec 2026) =====
+   An offline game is kept on this device while it is played, so a reload, a closed tab or Leave does not lose it: the start
+   screen then offers "Continue your game" (#btnContinue, savedTile). One game is kept, the last one somebody played a move in.
+   It goes when the game is over (finishGame) or when a move is played in another offline game. Online games live in the database
+   and the daily puzzle keeps its own moves (u98_puzzle.js), so neither is kept here; nor is a game nobody has moved in yet.
+   What is kept, under hexfill.saved: the settings (the board is built again from them), the engine's state after the last move, and what
+   the interface knows on top of it (undo history, fog memory, flares, the ghost and its record, the god's turns, the time left).
+   It is written straight after every move and power, so a reload never takes a move back, and undo or a hint stays noted.
+   key is a fingerprint of the board as it was built: if a newer build makes another board from the same seed, the game cannot be
+   continued and is dropped (savedOpen says so).
+   (No top-level constants here: renderSetup calls savedTile while the page is still starting, before this part has run.) */
+function savedLoad() {
+  const v = LS.get('hexfill.saved', null);
+  return v && v.v === 1 && v.cfg && Array.isArray(v.cfg.slots) && v.s && Array.isArray(v.s.col) && Array.isArray(v.hist) ? v : null;
+}
+function savedDrop() { LS.set('hexfill.saved', null); }
+// is the game on screen the one that is kept?
+function savedIsThis() { const v = G && G.saveId ? savedLoad() : null; return !!v && v.id === G.saveId; }
+// the fingerprint of a new board (generate's answer), before the first move
+function savedKey(gen) { const s = gen.state; return hashStr(JSON.stringify([s.N, s.K, s.nbr, s.col, s.kind, s.val, s.item, s.gold, s.liv, gen.starts])); }
+
+// The engine's state as plain data, and back. What never changes during a game (neighbours, golden tiles, the living board's plan)
+// comes from the board that is built again.
+function savedPack(s) {
+  const o = {};
+  for (const k of Object.keys(s)) if (!['nbr', 'bombNbr', 'gold', 'liv'].includes(k)) o[k] = ArrayBuffer.isView(s[k]) ? Array.from(s[k]) : s[k];
+  return o;
+}
+function savedUnpack(o, fresh) {
+  const t = cloneState(fresh);
+  for (const k of Object.keys(o)) {
+    if (!ArrayBuffer.isView(t[k])) { t[k] = o[k]; continue; }
+    if (!Array.isArray(o[k]) || o[k].length !== t[k].length) throw new Error('saved game: ' + k);
+    t[k] = t[k].constructor.from(o[k]);
+  }
+  return t;
+}
+
+// startGame: may this game be kept?
+function savedBegin(gen, opts) {
+  G.saveId = opts && (opts.online || opts.puzzle) || !G.humans.some(Boolean) ? null : Date.now().toString(36) + randomSeed();
+  G.saveKey = G.saveId ? savedKey(gen) : 0;
+  G.kept = false;                           // true once a person has moved
+}
+// after every move or power of seat p
+function savedMove(p) { if (G && G.saveId && G.humans[p]) G.kept = true; savedWrite(); }
+function savedWrite() {
+  if (!G || !G.saveId || !G.kept || G.finished) return;
+  const fog = !!G.cfg.fog, arr = a => Array.from(a);
+  LS.set('hexfill.saved', {
+    v: 1, id: G.saveId, key: G.saveKey, cfg: G.cfg, starter: G.starter, s: savedPack(G.s), hist: G.history.slice(-12).map(savedPack),
+    daily: G.daily, boss: G.boss ? { id: G.boss.id, given: arr(G.boss.given) } : null, ghost: G.ghost, rec: G.rec,
+    assisted: G.assisted, viewer: G.viewer, px: G.px || null, flBy: G.fl.by, flareUsed: G.flareUsed, flare: G.flare,
+    seen: fog ? G.explored.map(arr) : null, mem: fog && G.mem ? G.mem.map(m => m && Object.fromEntries(Object.keys(m).map(k => [k, arr(m[k])]))) : null,
+    tm: timerOn() && (G.s.used || !G.busy) ? Math.max(1, Math.round(G.tmLeft)) : 0   // the time left for the turn under way (0: a new turn)
+  });
+}
+// the time left, and whatever else changed since the last move, when the page is put away
+addEventListener('pagehide', savedWrite);
+document.addEventListener('visibilitychange', () => { if (document.hidden) savedWrite(); });
+
+/* ---------- carrying on ---------- */
+function savedTile() {
+  const b = $('#btnContinue'), v = savedLoad(); if (!b) return;
+  b.hidden = !v; if (!v) return;
+  const god = v.boss && BOSSES[v.boss.id];
+  const what = v.daily ? 'Daily duel' : god ? `Boss fight: ${god.god}` : v.ghost ? `${v.ghost.name}'s ghost` : seatLine(v.cfg);
+  $('#contSub').textContent = `${what} · ${v.s.over ? 'see the result' : `move ${Math.floor(v.s.moves / v.cfg.players) + 1}`}`;
+  b.setAttribute('aria-label', 'Continue your game: ' + $('#contSub').textContent);
+}
+function savedOpen() {
+  const v = savedLoad(); if (!v) { savedTile(); return; }
+  let cfg = null;
+  try {                                                                // try it on a spare board first, so nothing half loaded is ever shown
+    cfg = normalizeCfg(v.cfg);
+    const gen = generate(cfg, 0);
+    if (savedKey(gen) !== v.key || (v.boss && !BOSSES[v.boss.id])) throw new Error('saved game: another board');
+    if (gen.state.draftPool) setDraftOrder(gen.state, v.starter);
+    [v.s].concat(v.hist).forEach(o => savedUnpack(o, gen.state));
+  } catch (e) { savedDrop(); savedTile(); toast('This game was saved by an older version and cannot be continued.'); return; }
+  startGame(cfg, { daily: v.daily, boss: v.boss && v.boss.id, ghost: v.ghost, resume: v });
+}
+// startGame, in place of its first beginMove: put everything back, then go on with whoever's turn it is
+function savedResume(v) {
+  const fresh = G.s, s = G.s = savedUnpack(v.s, fresh), typed = (to, from) => { if (from && from.length === to.length) to.set(from); };
+  G.saveId = v.id; G.kept = true; G.starterShown = true; G.assisted = !!v.assisted; G.viewer = v.viewer; G.msg = 'Welcome back.';
+  G.history = v.hist.map(o => savedUnpack(o, fresh));
+  G.rec = G.rec && v.rec; if (v.px) G.px = v.px;
+  if (G.boss) v.boss.given.forEach(n => G.boss.given.add(n));
+  G.fl.by = v.flBy; G.flareUsed = v.flareUsed; G.flare = v.flare;
+  if (v.seen) G.explored.forEach((e, p) => typed(e, v.seen[p]));
+  if (v.mem) v.mem.forEach((m, p) => { if (m) { const to = fogMem(p); for (const k of Object.keys(to)) typed(to[k], m[k]); } });
+  // beginMove notes the position for undo. If this turn's start is noted already, it must not be there twice
+  const top = G.history[G.history.length - 1], noted = !!top && G.local[s.turn] && top.turn === s.turn && top.moves === s.moves && top.draftIx === s.draftIx;
+  if (noted && !s.used) G.history.pop();
+  if (!G.local[s.turn] && !s.over) { G.lastHuman = G.viewer; passDevice(G.viewer); }   // fog, several people: the computer is thinking, but who holds the device?
+  beginMove();
+  if (noted && s.used) G.history.pop();
+  if (v.tm && timerOn()) { G.tmLeft = Math.min(v.tm, G.tmLeft); renderTimer(); }
+}
 
 </script>
 <script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
