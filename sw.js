@@ -3,17 +3,17 @@
    and the old one is removed.
    - The page itself: network first (so a new version arrives as before), the cached copy when offline or the network
      takes longer than 4 seconds.
-   - Fonts (fonts.googleapis.com, fonts.gstatic.com): the cached copy at once, refreshed in the background.
+   - The fonts are inside the page.
    - Icons and the manifest: from the cache.
    - Everything else (Firebase, sign-in, the database) goes straight to the network: online play needs a connection. */
-const BUILD = '7ab94fb6c3eb';
-const CACHE = 'killerfiller-' + BUILD, FONTS = 'killerfiller-fonts';
+const BUILD = 'a3996c4b0849';
+const CACHE = 'killerfiller-' + BUILD;
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('killerfiller-') && k !== CACHE && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('killerfiller-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const scopePath = () => new URL(self.registration.scope).pathname;
 function isPage(url) { const p = url.pathname, s = scopePath(); return p === s || p === s + 'index.html'; }
@@ -30,11 +30,6 @@ async function pageFirst(req) {
   const hit = await cache.match(key);
   return hit || net;
 }
-async function fontFirst(req) {
-  const cache = await caches.open(FONTS), hit = await cache.match(req);
-  const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') cache.put(req, r.clone()); return r; }).catch(() => hit);
-  return hit || net;
-}
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
@@ -42,7 +37,5 @@ self.addEventListener('fetch', e => {
     if (isPage(url)) { e.respondWith(pageFirst(req)); return; }
     if (req.mode === 'navigate') { e.respondWith(fetch(req).catch(() => caches.match(scopePath()))); return; }   // join.html and the like: from the server (offline: the game)
     e.respondWith(caches.match(req, { ignoreSearch: false }).then(hit => hit || fetch(req)));
-    return;
   }
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') e.respondWith(fontFirst(req));
 });
