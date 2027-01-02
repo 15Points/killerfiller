@@ -6,7 +6,7 @@
    - The fonts are inside the page.
    - Icons and the manifest: from the cache.
    - Everything else (Firebase, sign-in, the database) goes straight to the network: online play needs a connection. */
-const BUILD = '5d64e86f67f3';
+const BUILD = '33e1411c7d7a';
 const CACHE = 'killerfiller-' + BUILD;
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
